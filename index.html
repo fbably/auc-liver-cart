@@ -44,6 +44,35 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .red{color:#F3331F}.grn{color:#2E8A04}
 .lbl{font-weight:900;font-size:12px;letter-spacing:1.2px;color:#5B4A9E;margin-bottom:6px}
 .hero{font-weight:900;font-size:30px;line-height:1.1;text-align:center;margin:40px 20px 0;color:#fff;text-shadow:0 3px 0 #28027B}
+
+/* join screen v2 */
+.jn{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 0 22px;overflow:hidden}
+.jbrand{text-align:center;padding:22px 0 0;color:#fff;font-weight:900;font-size:15px;letter-spacing:4px;text-shadow:0 2px 0 #28027B}
+.jbrand b{display:block;font-size:34px;letter-spacing:1px;line-height:1.05;margin-top:2px;text-shadow:0 4px 0 #28027B}
+.jlogo{display:block;width:66%;max-width:290px;margin:16px auto 0;filter:drop-shadow(0 6px 0 rgba(40,2,123,.35)) drop-shadow(0 12px 18px rgba(40,2,123,.25))}
+.jhero{position:relative;height:148px;margin-top:0}
+.jhero::before{content:'';position:absolute;left:0;right:0;bottom:0;height:24px;background:rgba(59,30,154,.16)}
+.jhero svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+.jtag{position:absolute;right:22px;top:14px;background:#28027B;color:#FED70B;font-weight:900;font-size:13px;letter-spacing:2px;border-radius:10px;padding:6px 10px;box-shadow:0 3px 0 #160046;transform:rotate(4deg)}
+.jh{color:#fff;font-weight:900;font-size:25px;line-height:1.12;text-align:center;margin:12px 22px 0;text-shadow:0 3px 0 #28027B}
+.js{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.js span{background:rgba(40,2,123,.85);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px}
+.js span b{color:#FED70B}
+.jcard{background:#FFF8EC;border-radius:22px;margin:14px 16px 0;padding:14px 16px 10px;box-shadow:0 5px 0 #F0E2C8}
+.jlbl{font-weight:900;font-size:12px;letter-spacing:1.6px;color:#5B4A9E;margin:0 0 8px}
+.jcode{width:100%;font-family:inherit;font-weight:900;font-size:34px;letter-spacing:22px;text-indent:22px;text-align:center;color:#28027B;border:none;outline:none;border-radius:16px;padding:10px 0;
+ background:#fff;box-shadow:inset 0 0 0 3px #E6E0FF}
+.jcode:focus,.jname:focus{box-shadow:inset 0 0 0 3px #3B1E9A}
+.jname{width:100%;font-family:inherit;font-weight:900;font-size:22px;color:#28027B;border:none;outline:none;border-radius:16px;padding:12px 16px;background:#fff;box-shadow:inset 0 0 0 3px #E6E0FF}
+.jname::placeholder,.jcode::placeholder{color:#C9C1EE}
+.jgo{margin:14px 16px 0;width:calc(100% - 32px);border:none;border-radius:22px;padding:16px 0;font-family:inherit;font-weight:900;font-size:22px;letter-spacing:1.5px;color:#fff;cursor:pointer;
+ background:linear-gradient(180deg,#7ED83A,#40B604);box-shadow:0 6px 0 #2E8A04;text-shadow:0 2px 0 #2E8A04}
+.jgo:active{transform:translateY(3px);box-shadow:0 3px 0 #2E8A04}
+.jfoot{text-align:center;color:#28027B;font-weight:800;font-size:12.5px;margin-top:12px;opacity:.8}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-16px)}}
+.stm{animation:steam 2.4s ease-in-out infinite}.stm2{animation-delay:.8s}.stm3{animation-delay:1.6s}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+.jhero svg{animation:bob 3s ease-in-out infinite}
 /* projector */
 .pj{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(180deg,#46A0FE,#8CCBFF);display:flex;flex-direction:column;overflow:hidden}
 .pjh{background:linear-gradient(180deg,#4A2FB8,#28027B);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:18px 36px;flex:none}
@@ -108,11 +137,13 @@ if(q.has('host'))host();else student();
 function student(){
  let me=JSON.parse(localStorage.getItem('auc_me')||'null');const code=q.get('g')||(me&&me.code)||'';
  if(me&&me.code!==code)me=null;
- if(!me){app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">EGYPTIAN TYCOON</div><div class="rd">🥪 SHUBRA</div></div>
-  <div class="hero">You just inherited a liver cart in Shubra.</div>
-  <div class="card" style="margin-top:24px"><div class="lbl">GAME CODE</div><input id="c" class="inp" inputmode="numeric" maxlength="4" value="${esc(code)}" placeholder="1234">
-  <div class="lbl" style="margin-top:14px">YOUR NAME</div><input id="n" class="inp" maxlength="20" placeholder="Sara M." autocomplete="off"><div class="err" id="e"></div></div>
-  <button class="btn" id="j">JOIN THE STREET</button></div>`;
+ if(!me){app.innerHTML=`<div class="jn"><img class="jlogo" src="logo.png" alt="Egyptian Tycoon · عربية كبدة">
+  <div class="jhero"><svg width="200" height="145" viewBox="0 0 330 240" aria-hidden="true"><ellipse cx="165" cy="226" rx="128" ry="10" fill="#28027B" opacity=".18"/><g class="stm"><path d="M120 92 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></g><g class="stm stm2"><path d="M150 88 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="stm stm3"><path d="M180 92 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><rect x="62" y="20" width="8" height="118" rx="4" fill="#fff"/><rect x="260" y="20" width="8" height="118" rx="4" fill="#fff"/><path d="M40 22 h250 l-10 34 h-230 z" fill="#FED70B"/><path d="M65 22 h25 l-4 34 h-25z M115 22 h25 l-2 34 h-25z M165 22 h25 v34 h-25z M215 22 h25 l2 34 h-25z" fill="#fff"/><path d="M50 56 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0" fill="#FED70B"/><rect x="125" y="2" width="80" height="22" rx="7" fill="#28027B"/><text x="165" y="18" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#FED70B">KEBDA · 40</text><rect x="88" y="104" width="84" height="20" rx="6" fill="#3a2a5a"/><circle cx="102" cy="104" r="7" fill="#8E3A22"/><circle cx="118" cy="102" r="7" fill="#9C4426"/><circle cx="134" cy="104" r="7" fill="#8E3A22"/><circle cx="150" cy="102" r="7" fill="#9C4426"/><circle cx="164" cy="104" r="6" fill="#8E3A22"/><rect x="190" y="98" width="46" height="26" rx="6" fill="#F5D9A8"/><rect x="194" y="92" width="38" height="10" rx="5" fill="#F0C98A"/><rect x="44" y="122" width="242" height="14" rx="7" fill="#FFF8EC"/><rect x="52" y="136" width="226" height="64" rx="14" fill="#F3331F"/><rect x="52" y="136" width="226" height="12" fill="#C3200F" opacity=".45"/><rect x="128" y="154" width="74" height="30" rx="8" fill="#FFF8EC"/><text x="165" y="175" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#F3331F">كبدة</text><circle cx="92" cy="204" r="20" fill="#3B1E9A"/><circle cx="92" cy="204" r="8" fill="#B6A9F5"/><circle cx="238" cy="204" r="20" fill="#3B1E9A"/><circle cx="238" cy="204" r="8" fill="#B6A9F5"/><rect x="286" y="146" width="30" height="8" rx="4" fill="#3B1E9A"/></svg></div>
+  <div class="jh">You just inherited<br>a liver cart in <span style="color:#FED70B">Shubra</span>.</div>
+  <div class="js"><span><b>3</b> days</span><span><b>3</b> decisions</span><span><b>1</b> winner</span></div>
+  <div class="jcard"><div class="jlbl">GAME CODE</div><input id="c" class="jcode" inputmode="numeric" maxlength="4" value="${esc(code)}" placeholder="····">
+  <div class="jlbl" style="margin-top:10px">YOUR NAME</div><input id="n" class="jname" maxlength="20" placeholder="Your name" autocomplete="off"><div class="err" id="e"></div></div>
+  <button class="jgo" id="j">JOIN THE STREET  ▶</button><div class="jfoot">The code is on the big screen</div></div>`;
   const go=async()=>{const c=document.getElementById('c').value.trim(),n=document.getElementById('n').value.trim(),e=document.getElementById('e');
    if(!/^\d{4}$/.test(c)){e.textContent='Enter the 4-digit code on the screen';return}if(!n){e.textContent='Enter your name';return}
    e.textContent='Joining…';try{const r=await rpc('auc_join',{p_code:c,p_name:n});me={code:c,name:n,id:r.id,token:r.token};localStorage.setItem('auc_me',JSON.stringify(me));run()}catch(x){e.textContent=x.message==='no game'?'No game with that code':'Could not join: '+x.message}};
