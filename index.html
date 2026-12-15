@@ -143,6 +143,19 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .names3 span.nw{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 .ft3{position:absolute;left:26px;bottom:8px;display:flex;gap:18px;align-items:baseline;font-weight:800;font-size:14px}
 .ft3 a{color:#28027B}.ft3 span{color:#28027B;opacity:.55;font-size:12px}
+
+.sec{font-weight:900;font-size:12px;letter-spacing:2px;color:#28027B;margin:12px 16px 0}
+.t3{grid-template-columns:1fr 1fr 1fr}.t3 .tv{font-size:26px}.u{font-weight:800;font-size:10.5px;color:#8A7FBF}
+.tiles{margin-top:6px}.arr{text-align:center;color:#28027B;font-size:14px;margin-top:6px;opacity:.6}
+.dd2{color:#fff;font-weight:900;font-size:16px;margin-top:8px}
+.pbox{margin:10px 14px 0;background:#28027B;border-radius:18px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 #160046}
+.pbox span{color:#CFC6FF;font-weight:900;font-size:16px;letter-spacing:1px}.pbox b{color:#7ED83A;font-weight:900;font-size:34px}.pbox b small{font-size:14px;color:#CFC6FF}
+.pbox.neg b{color:#FF8A7A}
+.rk{display:block;width:max-content;margin:10px auto 0;background:#FED70B;color:#28027B;font-weight:900;font-size:15px;border-radius:999px;padding:5px 14px;box-shadow:0 3px 0 #C99A00}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}.tot span{color:#CFC6FF;font-weight:900;font-size:14px;letter-spacing:1px}.tot b{font-weight:900;font-size:36px}.tot b small{font-size:14px;color:#CFC6FF}
+.dnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.dnav button{width:40px;height:40px;border-radius:14px;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;font-family:inherit;cursor:pointer}
+.dnav button.off{opacity:.3}.dnav .dd{text-align:center;color:#fff;font-weight:900;font-size:17px}.dnav .dd small{display:block;color:#CFC6FF;font-size:11px;letter-spacing:1.5px}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -173,6 +186,13 @@ function play(day,price,liver,mk){
  const profit=sales-mk-portions*liver-SIM.RENT*sales-SIM.FIXED;
  return{passers:Math.round(day.crowd),stopped:Math.round(stopped),customers:Math.round(cust*served),wanted:Math.round(want),made:portions,sold:Math.round(sold),missed:Math.round(want-sold),waste:Math.max(0,portions-Math.round(sold)),sales:Math.round(sales),costs:Math.round(sales-profit),profit:Math.round(profit),happy:Math.round(100*hv*served)}}
 const DEF=[40,18,300];
+function moneyPage(R){const c=R.choice||DEF,food=R.made*c[1],rent=R.sales-R.profit-food-c[2]-SIM.FIXED;
+ return `<div class="sec">YOU DECIDED</div><div class="tiles t3"><div class="tile"><div class="tl">🏷️ Price</div><div class="tv">${c[0]}</div><div class="u">EGP</div></div><div class="tile"><div class="tl">🥩 Liver</div><div class="tv">${c[1]}</div><div class="u">EGP / sandwich</div></div><div class="tile"><div class="tl">📣 Marketing</div><div class="tv">${c[2]}</div><div class="u">EGP</div></div></div>
+ <div class="arr">▼</div><div class="sec">YOU GOT</div><div class="tiles"><div class="tile"><div class="tl">💷 Sales</div><div class="tv grn">${f(R.sales)}</div></div><div class="tile"><div class="tl">🥩 Liver bought</div><div class="tv red">−${f(food)}</div></div>
+ <div class="tile"><div class="tl">📣 Marketing</div><div class="tv red">−${f(c[2])}</div></div><div class="tile"><div class="tl">🏠 Rent 8%</div><div class="tv red">−${f(rent)}</div></div>
+ <div class="tile"><div class="tl">👨‍🍳 Staff</div><div class="tv red">−350</div></div><div class="tile"><div class="tl">🔧 Running</div><div class="tv red">−800</div></div></div>
+ <div class="pbox ${R.profit<0?'neg':''}"><span>Profit</span><b>${fs(R.profit)}<small> EGP</small></b></div>`}
+
 // timings (seconds)
 const q=new URLSearchParams(location.search);
 const T=q.has('fast')?{decide:10,report:6,board:10,final:60}:{decide:180,report:90,board:30,final:600};
@@ -226,15 +246,18 @@ function student(){
   function report(r){const res=(my.results||[]).find(x=>x.round===r);const d=DAYS[r-1];
    if(!res){app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">ROUND ${r} · REPORT</div><div class="clk" id="clk"></div></div><div class="hero">The day is closing…</div></div>`;view='';return}
    const R=res.report,[rk,of]=rankOf(r);
-   app.innerHTML=`<div class="ph"><div class="hd" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><div class="rd">ROUND ${r} · REPORT</div><div class="clk" id="clk">${mmss(left(st))}</div></div>
-   <div class="sub">📍 ${d.title} · closed</div><div class="prof ${R.profit<0?'red':''}" style="color:${R.profit<0?'#FF8A7A':'#7ED83A'}">${fs(R.profit)}<small>EGP profit</small></div><div class="rank">🏆 Rank ${rk} of ${of}</div></div>
-   <div class="tiles"><div class="tile"><div class="tl">🧍 Served</div><div class="tv">${f(R.sold)}</div></div><div class="tile"><div class="tl">❌ Missed</div><div class="tv red">${f(R.missed)}</div></div>
-   <div class="tile"><div class="tl">💷 Sales</div><div class="tv">${f(R.sales)}</div></div><div class="tile"><div class="tl">🧾 Costs</div><div class="tv">${f(R.costs)}</div></div></div>
-   <div class="card"><div class="lbl">THE DAY</div><div class="bl"><span>🚶 ${f(R.passers)} walked past</span><span>👀 ${f(R.stopped)} stopped</span></div><div class="bl"><span>🥪 ${f(R.made)} made</span><span>🗑️ ${f(R.waste)} left over</span></div></div>
-   <div class="card"><div class="lbl">HOW THEY FELT</div><div class="bar" style="height:16px"><i style="width:${R.happy}%;background:#14B8A6"></i><i style="width:${100-R.happy}%;background:#B9B4CC"></i></div><div class="bl"><span>🙂 ${R.happy}% left happy</span><span>😐 ${100-R.happy}%</span></div></div>
-   <div class="note">Facts only. Work out the why yourself.</div></div>`}
-  function board(fin){const r=st.round,[rk,of,tot]=rankOf(r);app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">${fin?'FINAL RESULT':'AFTER ROUND '+r}</div><div class="clk" id="clk">${mmss(left(st))}</div></div>
-   <div class="hero">👀 Look at the big screen</div><div class="card" style="margin-top:24px;text-align:center"><div class="lbl">YOUR TOTAL</div><div class="prof" style="color:${tot<0?'#F3331F':'#2E8A04'}">${fs(tot)}</div><div class="rank">🏆 ${rk} of ${of}</div></div>${fin?'<div class="note" style="font-size:16px">Thanks for playing Egyptian Tycoon · عربية كبدة</div>':''}</div>`}
+   app.innerHTML=`<div class="ph"><div class="hd" style="display:block;padding-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="rd">ROUND ${r} · REPORT</div><div class="clk" id="clk">${mmss(left(st))}</div></div><div class="dd2">📍 ${d.title}</div></div>
+   ${moneyPage(R)}<div class="rk">🏆 Rank ${rk} of ${of}</div><div style="height:20px"></div></div>`}
+  let fd=0;function board(fin){const r=st.round,[rk,of,tot]=rankOf(r);
+   if(!fin){app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">AFTER ROUND ${r}</div><div class="clk" id="clk">${mmss(left(st))}</div></div>
+   <div class="hero">👀 Look at the big screen</div><div class="card" style="margin-top:24px;text-align:center"><div class="lbl">YOUR TOTAL</div><div class="prof" style="color:${tot<0?'#F3331F':'#2E8A04'}">${fs(tot)}</div><div class="rank">🏆 ${rk} of ${of}</div></div></div>`;return}
+   const rs=(my.results||[]).slice().sort((a,b)=>a.round-b.round);if(!rs.length){app.innerHTML=`<div class="ph"><div class="hero">Thanks for playing</div></div>`;return}
+   fd=Math.max(0,Math.min(rs.length-1,fd));const R=rs[fd].report,d=DAYS[rs[fd].round-1];
+   app.innerHTML=`<div class="ph"><div class="hd" style="display:block;padding-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="rd">FINAL RESULT</div><span class="rank" style="margin:0">🏆 ${rk} of ${of}</span></div>
+   <div class="tot"><span>3-day total</span><b style="color:${tot<0?'#FF8A7A':'#7ED83A'}">${fs(tot)}<small> EGP</small></b></div>
+   <div class="dnav"><button id="pv" class="${fd?'':'off'}">◀</button><div class="dd"><small>DAY ${fd+1} OF ${rs.length}</small>📍 ${d.title.replace('Shubra · ','')}</div><button id="nx" class="${fd<rs.length-1?'':'off'}">▶</button></div></div>
+   ${moneyPage(R)}<div class="note" style="font-size:14px">Egyptian Tycoon · عربية كبدة</div><div style="height:20px"></div></div>`;
+   document.getElementById('pv').onclick=()=>{if(fd>0){fd--;board(true)}};document.getElementById('nx').onclick=()=>{if(fd<rs.length-1){fd++;board(true)}}}
  }
 }
 
