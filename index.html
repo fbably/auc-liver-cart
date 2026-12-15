@@ -123,7 +123,7 @@ function student(){
    if(s.phase!=='decide'||!my||view!=='decide')my=await rpc('auc_my',{p_player:me.id,p_token:me.token});render()}catch(e){}};
   tick();setInterval(tick,1500);setInterval(()=>{const c=document.getElementById('clk');if(c&&st)c.textContent=mmss(left(st))},250);
   function render(){const s=st,ph=s.phase;const key=ph+s.round;
-   if(ph==='lobby'){if(view!==key){view=key;app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">EGYPTIAN TYCOON</div><div class="rd">🥪 SHUBRA</div></div><div class="hero">You're in, ${esc(me.name)}.</div><div class="note" style="font-size:17px;margin-top:16px">Your cart opens when the game starts. Watch the big screen.</div><div class="note">${s.players} carts on the street</div></div>`}return}
+   if(ph==='lobby'){if(view!==key){view=key;app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">EGYPTIAN TYCOON</div><div class="rd">🥪 SHUBRA</div></div><div class="hero">You're in, ${esc(me.name)}.</div><div class="note" style="font-size:17px;margin-top:16px">Your cart opens when the game starts. Watch the big screen.</div><div class="note">${s.players} ${s.players===1?'cart':'carts'} on the street</div></div>`}return}
    if(ph==='decide'){if(view!==key){view=key;decide(s.round)}return}
    if(ph==='report'){if(view!==key){view=key;report(s.round)}return}
    if(ph==='board'||ph==='final'){view=key;board(ph==='final')}}
@@ -181,9 +181,9 @@ function host(){
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
   $('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
-  if(ph==='lobby'){$('tt').textContent='Join the street';$('fr').textContent=s.players+' carts';if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:7,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:240px;text-align:center">Type the link</div>'}
+  if(ph==='lobby'){$('tt').textContent='Join the street';$('fr').innerHTML=s.players+(s.players===1?' cart':' carts')+' · <a href="#" id="ng" style="color:#FED70B">new game</a>';const ng=$('ng');if(ng)ng.onclick=e=>{e.preventDefault();if(confirm('Start a brand-new game with a new code?'))newGame()};if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:7,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:240px;text-align:center">Type the link</div>'}
     bd.innerHTML=`<div class="lobby"><div class="qr">${svgq}</div><div class="join"><div class="k">SCAN OR GO TO</div><div class="u">${esc(join.replace(/^https?:\/\//,'').replace(/\?.*/,''))}</div><div class="k">GAME CODE</div><div class="code">${g.code}</div><div class="n" id="pn"></div><button class="pbtn" id="go">▶ START THE DAY</button></div></div>`;
-    $('go').onclick=async()=>{$('go').disabled=true;await setp('decide',1,T.decide)}}$('pn').textContent=s.players+' carts on the street';return}
+    $('go').onclick=async()=>{$('go').disabled=true;await setp('decide',1,T.decide)}}$('pn').textContent=s.players+(s.players===1?' cart':' carts')+' on the street';return}
   if(ph==='decide'){$('tt').textContent='Round '+s.round+' of 3 · decide';$('fr').textContent='';const d=DAYS[s.round-1];if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;
     bd.innerHTML=`<div class="dayb"><div class="t">📍 ${d.title}</div><div class="c">${d.chips.map(c=>`<span>${c}</span>`).join('')}${d.rivals.map(x=>`<span class="r">🛒 Rival sells at ${x}</span>`).join('')}</div><div class="s">Price · Liver · Marketing — on your phone now</div></div>`}return}
   if(ph==='report'){$('tt').textContent='Round '+s.round+' · read your report';if(boardDrawn!=='r'+s.round){boardDrawn='r'+s.round;bd.innerHTML=`<div class="dayb"><div class="t">📱 Read your day</div><div class="s">The race is next</div></div>`}return}
