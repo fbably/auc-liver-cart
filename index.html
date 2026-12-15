@@ -77,7 +77,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .pj{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(180deg,#46A0FE,#8CCBFF);display:flex;flex-direction:column;overflow:hidden}
 .pjh{background:linear-gradient(180deg,#4A2FB8,#28027B);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:18px 36px;flex:none}
 .pjt{font-weight:900;font-size:34px}.pjt small{display:block;font-size:16px;color:#CFC6FF;letter-spacing:2px;font-weight:800}
-.pjc{background:#FED70B;color:#28027B;border-radius:999px;padding:4px 22px;font-weight:900;font-size:40px;box-shadow:0 5px 0 #C99A00;font-variant-numeric:tabular-nums}
+.pjc{background:#FED70B;color:#28027B;border-radius:999px;padding:6px 24px;font-weight:900;font-size:30px;box-shadow:0 5px 0 #C99A00;font-variant-numeric:tabular-nums}
 .pjb{flex:1;position:relative}
 .pjf{background:#28027B;color:#CFC6FF;font-weight:800;font-size:16px;letter-spacing:1.5px;padding:10px 36px;display:flex;justify-content:space-between;flex:none}.pjf b{color:#FED70B}
 .lobby{display:flex;gap:40px;align-items:center;justify-content:center;height:100%}
@@ -156,6 +156,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .dnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .dnav button{width:40px;height:40px;border-radius:14px;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:900;font-family:inherit;cursor:pointer}
 .dnav button.off{opacity:.3}.dnav .dd{text-align:center;color:#fff;font-weight:900;font-size:17px}.dnav .dd small{display:block;color:#CFC6FF;font-size:11px;letter-spacing:1.5px}
+.btn.off{background:#B9B4CC;box-shadow:0 5px 0 #8E89A6;text-shadow:none;cursor:default}
+.clk{display:none!important}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -186,7 +188,7 @@ function play(day,price,liver,mk){
  const profit=sales-mk-portions*liver-SIM.RENT*sales-SIM.FIXED;
  return{passers:Math.round(day.crowd),stopped:Math.round(stopped),customers:Math.round(cust*served),wanted:Math.round(want),made:portions,sold:Math.round(sold),missed:Math.round(want-sold),waste:Math.max(0,portions-Math.round(sold)),sales:Math.round(sales),costs:Math.round(sales-profit),profit:Math.round(profit),happy:Math.round(100*hv*served)}}
 const DEF=[40,18,300];
-function moneyPage(R){const c=R.choice||DEF,food=R.made*c[1],rent=R.sales-R.profit-food-c[2]-SIM.FIXED;
+function moneyPage(R){if(R.closed)return `<div class="card" style="margin-top:14px;text-align:center;padding:22px 16px"><div style="font-size:44px">🔒</div><div style="font-weight:900;font-size:22px;margin-top:6px">Your cart stayed closed</div><div style="font-weight:800;font-size:14px;margin-top:6px;opacity:.75">No price and liver were set before the round closed.</div></div><div class="pbox"><span>Profit</span><b style="color:#fff">0<small> EGP</small></b></div>`;const c=R.choice,food=R.made*c[1],rent=R.sales-R.profit-food-c[2]-SIM.FIXED;
  return `<div class="sec">YOU DECIDED</div><div class="tiles t3"><div class="tile"><div class="tl">🏷️ Price</div><div class="tv">${c[0]}</div><div class="u">EGP</div></div><div class="tile"><div class="tl">🥩 Liver</div><div class="tv">${c[1]}</div><div class="u">EGP / sandwich</div></div><div class="tile"><div class="tl">📣 Marketing</div><div class="tv">${c[2]}</div><div class="u">EGP</div></div></div>
  <div class="arr">▼</div><div class="sec">YOU GOT</div><div class="tiles"><div class="tile"><div class="tl">💷 Sales</div><div class="tv grn">${f(R.sales)}</div></div><div class="tile"><div class="tl">🥩 Liver bought</div><div class="tv red">−${f(food)}</div></div>
  <div class="tile"><div class="tl">📣 Marketing</div><div class="tv red">−${f(c[2])}</div></div><div class="tile"><div class="tl">🏠 Rent 8%</div><div class="tv red">−${f(rent)}</div></div>
@@ -195,7 +197,7 @@ function moneyPage(R){const c=R.choice||DEF,food=R.made*c[1],rent=R.sales-R.prof
 
 // timings (seconds)
 const q=new URLSearchParams(location.search);
-const T=q.has('fast')?{decide:10,report:6,board:10,final:60}:{decide:180,report:90,board:30,final:600};
+const T={decide:86400,report:86400,board:86400,final:86400}; // no clock: Faisal moves the game on by hand
 const app=document.getElementById('app');
 let off=0; // server clock offset
 const left=s=>{if(!s.ends_at)return 0;return Math.max(0,Math.ceil((new Date(s.ends_at)-(Date.now()+off))/1000))};
@@ -228,20 +230,20 @@ function student(){
    if(ph==='report'){if(view!==key){view=key;report(s.round)}return}
    if(ph==='board'||ph==='final'){view=key;board(ph==='final')}}
   function rankOf(rnd){const b=st.board.map(p=>({n:p.name,t:p.r.filter(x=>x.round<=rnd).reduce((a,x)=>a+x.profit,0)}));b.sort((a,c)=>c.t-a.t);const mineT=(my.results||[]).filter(x=>x.round<=rnd).reduce((a,x)=>a+x.profit,0);return[1+b.filter(x=>x.t>mineT).length,b.length,mineT]}
-  function decide(r){const d=DAYS[r-1];const prev=(my&&my.choices||[]).find(c=>c.round===r)||(my&&my.choices||[]).slice(-1)[0];
-   cur=prev?{p:prev.price,l:prev.liver,m:prev.marketing}:{p:DEF[0],l:DEF[1],m:DEF[2]};
+  function decide(r){const d=DAYS[r-1];const prev=(my&&my.choices||[]).find(c=>c.round===r&&c.price!=null);
+   cur=prev?{p:prev.price,l:prev.liver,m:prev.marketing}:{p:0,l:0,m:0};
    app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">ROUND ${r} OF 3</div><div class="clk" id="clk">${mmss(left(st))}</div></div>
    <div class="card day"><div class="dayt">📍 ${d.title}</div><div class="chips">${d.chips.map(c=>`<span class="chip">${c}</span>`).join('')}${d.rivals.map(x=>`<span class="chip r">🛒 Rival sells at ${x}</span>`).join('')}</div></div>
-   ${sl('p','🏷️ Price per sandwich',25,60,1,cur.p)}${sl('l','🥩 Liver per sandwich',12,30,1,cur.l)}${sl('m','📣 Marketing',0,1500,50,cur.m)}
+   ${sl('p','🏷️ Price per sandwich',0,60,1,cur.p)}${sl('l','🥩 Liver per sandwich',0,30,1,cur.l)}${sl('m','📣 Marketing',0,1500,50,cur.m)}
    <div class="card"><div class="bl"><span>🪙 Budget ${f(SIM.BUDGET)}</span><span><span id="om2">${f(cur.m)}</span> marketing</span></div><div class="bar"><i id="bm" style="background:#F3331F"></i><i id="bl" style="background:#40B604"></i></div>
    <div class="big">Liver <span id="lv"></span> → <b><span id="n"></span> sandwiches</b></div></div>
-   <button class="btn" id="lk">LOCK IN</button><div class="note" id="sv">Your choices save as you move. When the clock hits zero, they're played.</div></div>`;
-   const upd=()=>{['p','l','m'].forEach(k=>cur[k]=+document.getElementById('i'+k).value);document.getElementById('op').textContent=cur.p;document.getElementById('ol').textContent=cur.l;document.getElementById('om').textContent=f(cur.m);document.getElementById('om2').textContent=f(cur.m);
-    const lv=SIM.BUDGET-cur.m;document.getElementById('lv').textContent=f(lv);document.getElementById('n').textContent=Math.floor(lv/cur.l);document.getElementById('bm').style.width=cur.m/SIM.BUDGET*100+'%';document.getElementById('bl').style.width=lv/SIM.BUDGET*100+'%';
+   <button class="btn" id="lk">LOCK IN</button><div class="note" id="sv">Set a price and liver to open your cart. Your choices save as you move and are played when the round closes.</div></div>`;
+   const MINS={p:25,l:12};const upd=()=>{['p','l','m'].forEach(k=>{const el=document.getElementById('i'+k);let v=+el.value;if(MINS[k]&&v>0&&v<MINS[k]){v=MINS[k];el.value=v}cur[k]=v});const ok=cur.p>0&&cur.l>0;const lkb=document.getElementById('lk');lkb.disabled=!ok;lkb.classList.toggle('off',!ok);document.getElementById('op').textContent=cur.p;document.getElementById('ol').textContent=cur.l;document.getElementById('om').textContent=f(cur.m);document.getElementById('om2').textContent=f(cur.m);
+    const lv=SIM.BUDGET-cur.m;document.getElementById('lv').textContent=f(lv);document.getElementById('n').textContent=cur.l?Math.floor(lv/cur.l):0;document.getElementById('bm').style.width=cur.m/SIM.BUDGET*100+'%';document.getElementById('bl').style.width=lv/SIM.BUDGET*100+'%';
     document.querySelectorAll('input[type=range]').forEach(x=>{const pc=(x.value-x.min)/(x.max-x.min)*100;x.style.background=`linear-gradient(90deg,#3B1E9A ${pc}%,#E6E0FF ${pc}%)`})};
-   const save=async(final)=>{try{await rpc('auc_submit',{p_player:me.id,p_token:me.token,p_round:r,p_price:cur.p,p_liver:cur.l,p_marketing:cur.m});document.getElementById('sv').textContent=final?'Locked in. You can still change it until the clock ends.':'Saved ✓'}catch(e){document.getElementById('sv').textContent=e.message==='closed'?'Time is up for this round.':'Not saved yet, retrying…'}};
+   const save=async(final)=>{if(!(cur.p>0&&cur.l>0))return;try{await rpc('auc_submit',{p_player:me.id,p_token:me.token,p_round:r,p_price:cur.p,p_liver:cur.l,p_marketing:cur.m});document.getElementById('sv').textContent=final?'Locked in. You can still change it until the clock ends.':'Saved ✓'}catch(e){document.getElementById('sv').textContent=e.message==='closed'?'Time is up for this round.':'Not saved yet, retrying…'}};
    document.querySelectorAll('input[type=range]').forEach(x=>x.oninput=()=>{upd();clearTimeout(saveT);saveT=setTimeout(()=>save(false),500);document.getElementById('lk').classList.remove('done');document.getElementById('lk').textContent='LOCK IN'});
-   document.getElementById('lk').onclick=()=>{save(true);const b=document.getElementById('lk');b.classList.add('done');b.textContent='LOCKED ✓'};upd();save(false)}
+   document.getElementById('lk').onclick=()=>{if(!(cur.p>0&&cur.l>0))return;save(true);const b=document.getElementById('lk');b.classList.add('done');b.textContent='LOCKED ✓'};upd();save(false)}
   function sl(k,label,mn,mx,stp,v){return`<div class="card"><div class="slh"><span class="sll">${label}</span><span class="slv"><span id="o${k}">${v}</span><small>EGP</small></span></div><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}"></div>`}
   function report(r){const res=(my.results||[]).find(x=>x.round===r);const d=DAYS[r-1];
    if(!res){app.innerHTML=`<div class="ph"><div class="hd"><div class="rd">ROUND ${r} · REPORT</div><div class="clk" id="clk"></div></div><div class="hero">The day is closing…</div></div>`;view='';return}
@@ -271,19 +273,22 @@ function host(){
  (async()=>{if(!g){g=await rpc('auc_create_game');localStorage.setItem('auc_host',JSON.stringify(g))}loop()})();
  window.newGame=()=>{localStorage.removeItem('auc_host');location.reload()};
  async function loop(){try{st=await rpc('auc_state',{p_code:g.code});off=new Date(st.now)-Date.now();await drive();draw()}catch(e){$('fr').textContent='Reconnecting…'}setTimeout(loop,1000)}
- setInterval(()=>{if(st)$('ck').textContent=st.phase==='lobby'?'READY':mmss(left(st))},250);
+ let ready=null;setInterval(async()=>{if(st&&st.phase==='decide'){try{const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:st.round});ready=[rows.filter(x=>x.price>0&&x.liver>0).length,rows.length]}catch(e){}}},2000);
+ setInterval(()=>{if(!st)return;const ph=st.phase;$('ck').textContent=ph==='lobby'?'READY':ph==='decide'?(ready?ready[0]+' of '+ready[1]+' set':'Deciding'):ph==='report'?'Reading':ph==='board'?'The race':'Final'},300);
+ addEventListener('keydown',e=>{if(!st||st.phase==='lobby')return;if(['Space','ArrowRight','PageDown','Enter'].includes(e.code)){e.preventDefault();advance()}});
  const setp=(ph,r,s)=>rpc('auc_set_phase',{p_code:g.code,p_secret:g.secret,p_phase:ph,p_round:r,p_seconds:s});
- async function drive(){if(busy||!st||st.phase==='lobby'||st.phase==='final')return;if(left(st)>0)return;busy=true;try{
-  if(st.phase==='decide'){await settle(st.round);await setp('report',st.round,T.report)}
+ async function drive(){}
+ async function advance(){if(busy||!st||st.phase==='lobby'||st.phase==='final')return;busy=true;try{
+  if(st.phase==='decide'){ready=null;await settle(st.round);await setp('report',st.round,T.report)}
   else if(st.phase==='report')await setp('board',st.round,T.board);
   else if(st.phase==='board'){if(st.round<3)await setp('decide',st.round+1,T.decide);else await setp('final',3,T.final)}
   st=await rpc('auc_state',{p_code:g.code})}finally{busy=false}}
  async function settle(r){const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:r});let prev={};
-  if(r>1){const pr=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:r-1});pr.forEach(x=>{if(x.price!=null)prev[x.player]=x})}
-  const out=rows.map(x=>{let c=x.price!=null?x:prev[x.player]||{price:DEF[0],liver:DEF[1],marketing:DEF[2]};const rep=play(DAYS[r-1],c.price,c.liver,c.marketing);rep.choice=[c.price,c.liver,c.marketing];return{player:x.player,profit:rep.profit,report:rep}});
+  
+  const out=rows.map(x=>{if(x.price==null||!(x.price>0&&x.liver>0))return{player:x.player,profit:0,report:{closed:true,choice:[0,0,0],sales:0,made:0,sold:0,missed:0,waste:0,costs:0,profit:0,passers:0,stopped:0,customers:0,wanted:0,happy:0}};const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v)));const ch=[cl(x.price,25,60),cl(x.liver,12,30),cl(x.marketing||0,0,1500)];const rep=play(DAYS[r-1],...ch);rep.choice=ch;return{player:x.player,profit:rep.profit,report:rep}});
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
-  $('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
+  if(ph==='final')$('fr').innerHTML='<a href="engine.html" style="color:#FED70B">▶ open the engine</a>';else $('fr').textContent='Press → or Space for next';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
   page.classList.toggle('lob',ph==='lobby');
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:6,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:200px;text-align:center">Type the link</div>'}
     bd.innerHTML=`<div class="lob3"><img class="art" src="lobby_art.webp" alt="Egyptian Tycoon · عربية كبدة"><div class="vd"></div>
@@ -295,7 +300,7 @@ function host(){
     $('go').onclick=async e=>{if(e)e.preventDefault();if($('go').dataset.on)return;$('go').dataset.on=1;await setp('decide',1,T.decide)}}
    $('pn').textContent=s.players;$('pl').textContent=s.players===1?'cart on the street':'carts on the street';
    const nm=$('nm'),names=(s.board||[]).map(p=>p.name),seen=+(nm.dataset.n||0);for(let i=seen;i<names.length;i++){const sp=document.createElement('span');sp.className='nw';sp.textContent=names[i];nm.appendChild(sp)}nm.dataset.n=names.length;return}
-  if(ph==='decide'){$('tt').textContent='Round '+s.round+' of 3 · decide';$('fr').textContent='';const d=DAYS[s.round-1];if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;
+  if(ph==='decide'){$('tt').textContent='Round '+s.round+' of 3 · decide';const d=DAYS[s.round-1];if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;
     bd.innerHTML=`<div class="dayb"><div class="t">📍 ${d.title}</div><div class="c">${d.chips.map(c=>`<span>${c}</span>`).join('')}${d.rivals.map(x=>`<span class="r">🛒 Rival sells at ${x}</span>`).join('')}</div><div class="s">📱 Set <b>price · liver · marketing</b> on your phone now</div></div>`}return}
   if(ph==='report'){$('tt').textContent='Round '+s.round+' · read your report';if(boardDrawn!=='r'+s.round){boardDrawn='r'+s.round;bd.innerHTML=`<div class="dayb"><div class="t">📱 Read your day</div><div class="s">The race is next</div></div>`}return}
   if(ph==='board'||ph==='final'){const k=(ph==='final'?'f':'b')+s.round;$('tt').textContent=ph==='final'?'Final result':'The race after round '+s.round;if(boardDrawn!==k){boardDrawn=k;race(s.round)}}}

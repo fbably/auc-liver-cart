@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The day engine · Egyptian Tycoon</title>
+<style>
+@font-face{font-family:Oswald;src:url(fonts/Oswald.ttf);font-weight:200 700}
+@font-face{font-family:JBMono;src:url(fonts/JetBrainsMono-Bold.ttf);font-weight:700}
+@font-face{font-family:JBMono;src:url(fonts/JetBrainsMono-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:InterV;src:url(fonts/InterVariable.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{margin:0;height:100%;background:#DCE0E7;overflow:hidden}
+#stage{width:1600px;height:900px;overflow:hidden;position:absolute;left:0;top:0;transform-origin:0 0;color:#1B2330;font-family:InterV,sans-serif;
+ background:radial-gradient(ellipse 70% 75% at 50% 42%,#FFFFFF 0%,#F1F3F6 45%,#DCE0E7 100%)}
+#gl{position:absolute;inset:0}svg{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translateY(-50%);white-space:nowrap}
+.tag .r{display:flex;align-items:baseline;gap:10px}
+.tag.L .r{flex-direction:row-reverse}.tag.L{text-align:right}
+.tag .n{font-family:Oswald;font-weight:700;font-size:40px;line-height:.9;color:#3B1E9A}
+.tag .nm{font-family:Oswald;font-weight:700;font-size:26px;letter-spacing:.05em;line-height:1}
+.tag .sp{font-family:InterV;font-weight:500;font-size:19px;letter-spacing:0;color:#2E3644;margin-top:6px;white-space:nowrap;line-height:1.3}
+.tag.L .sp{margin-left:auto}
+.mark{position:absolute;left:56px;bottom:44px}
+.mark .e{font-family:JBMono;font-weight:800;font-size:13px;letter-spacing:.32em;color:#3B1E9A}
+.mark .t{font-family:Oswald;font-weight:700;font-size:64px;line-height:1;letter-spacing:.02em;margin-top:6px}
+.mark .s{font-family:InterV;font-weight:500;font-size:18px;color:#3a4352;margin-top:8px}
+</style><style>
+.crumb{position:absolute;left:64px;top:52px;font-family:JBMono;font-weight:800;font-size:13px;letter-spacing:.3em;color:#3B1E9A}
+.pan{position:absolute;left:930px;top:0;width:600px}
+.pan .n{font-family:Oswald;font-weight:700;font-size:96px;line-height:.85;color:#3B1E9A}
+.pan .h{font-family:Oswald;font-weight:700;font-size:56px;line-height:1;letter-spacing:.03em;margin-left:14px}
+.pan .eq{font-family:JBMono;font-weight:800;font-size:13px;letter-spacing:.06em;color:#3a4352;margin:16px 0 22px;line-height:1.6}
+.pan .eq b{color:#3B1E9A}
+.row{display:grid;grid-template-columns:34px 1fr 96px;align-items:center;column-gap:12px;padding:9px 0;border-top:1px solid #C9CFD8}
+.row .b{width:26px;height:26px;border-radius:50%;background:#3B1E9A;color:#fff;font-family:Oswald;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.row .k{font-family:Oswald;font-weight:700;font-size:22px;letter-spacing:.04em;line-height:1}
+.row .r{font-family:JBMono;font-weight:700;font-size:11.5px;letter-spacing:.08em;color:#5b6575;margin-top:4px}
+.row .v{font-family:Oswald;font-weight:700;font-size:28px;text-align:right}
+.row .bar{grid-column:2/4;height:6px;background:#DDE1E8;margin-top:7px}.row .bar i{display:block;height:100%;background:#1B2330}
+.row.sales .v{color:#1B2330}.row.profit{border-top:2px solid #1B2330}.row.profit .v,.row.profit .k{color:#3B8F12}.row.res .v,.row.res .k{color:#3B1E9A}.row.profit .bar i{background:#3B8F12}
+.note{font-family:JBMono;font-weight:700;font-size:11px;letter-spacing:.12em;color:#7b8494;margin-top:14px}
+.tag2{position:absolute;transform:translateY(-50%);text-align:right;white-space:nowrap}
+.tag2 .k{font-family:Oswald;font-weight:700;font-size:26px;letter-spacing:.05em}
+.tag2 .s{font-family:JBMono;font-weight:800;font-size:12.5px;letter-spacing:.08em;color:#3B1E9A;margin-top:4px}
+</style>
+<style>
+#ui,#fui,#mk{transition:none}.ctl{position:absolute;right:24px;bottom:18px;display:flex;gap:8px;z-index:9}
+.ctl button{font-family:JBMono;font-weight:800;font-size:12px;letter-spacing:.18em;background:rgba(255,255,255,.6);border:1.5px solid #1B2330;color:#1B2330;padding:8px 12px;cursor:pointer}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><div id="stage">
+<canvas id="gl" width="1600" height="900"></canvas><svg id="ln" width="1600" height="900"></svg>
+<div id="ui"></div><div id="fui"></div>
+<div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
+<div id="mk2" class="mark" style="opacity:0"><div class="e">TEARDOWN · ENGINE SPEC V3.15 · NINE PARTS, ONE DAY</div></div>
+<div class="ctl"><button id="bp">◀</button><button id="pp">❚❚</button><button id="bn">▶</button></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const FLOORY=-4.6;
+const stage=document.getElementById('stage');function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(${(innerWidth-1600*k)/2}px,${(innerHeight-900*k)/2}px) scale(${k})`}addEventListener('resize',fit);fit();
+const W=1600,H=900;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W,H,false);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.85;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.ShadowMaterial({opacity:.09}));floor.rotation.x=-Math.PI/2;floor.position.y=FLOORY;floor.receiveShadow=true;scene.add(floor);
+const key=new THREE.DirectionalLight('#fff',1.4);key.position.set(5,22,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=9;key.shadow.blurSamples=16;key.shadow.bias=-.0006;Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:80});key.shadow.radius=14;scene.add(key);
+scene.add(new THREE.HemisphereLight('#fff','#c9ced6',.55));
+const M={alu:(r=.3)=>new THREE.MeshPhysicalMaterial({color:'#C9CED6',metalness:1,roughness:r}),steel:(r=.2)=>new THREE.MeshPhysicalMaterial({color:'#9AA3AE',metalness:1,roughness:r}),
+ anod:(c,r=.35)=>new THREE.MeshPhysicalMaterial({color:c,metalness:.6,roughness:r,clearcoat:.4}),graph:(r=.55)=>new THREE.MeshPhysicalMaterial({color:'#2A2F38',metalness:.3,roughness:r,clearcoat:.25}),
+ dark:()=>new THREE.MeshPhysicalMaterial({color:'#14171c',roughness:.55,metalness:.2}),glass:()=>new THREE.MeshPhysicalMaterial({color:'#e4edf7',roughness:.03,transparent:true,opacity:.26,clearcoat:1,depthWrite:false}),
+ glow:(c,i=1)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.4})};
+const C={sky:'#2F86E8',violet:'#5B2BC9',red:'#B8301E',green:'#3B8F12',sun:'#E5B800',purple:'#3B1E9A'};
+const mesh=(g,m)=>{const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=true;return x};
+const cyl=(r,h,m,s=96,open=false)=>mesh(new THREE.CylinderGeometry(r,r,h,s,1,open),m);
+const lathe=(p,m,s=128)=>{const x=mesh(new THREE.LatheGeometry(p.map(([r,y])=>new THREE.Vector2(r,y)),s),m);return x};
+const at=(o,x,y,z)=>{o.position.set(x,y,z);return o};const G=(...o)=>{const g=new THREE.Group();o.forEach(x=>g.add(x));return g};
+const band=(r,h,m,t=.1)=>lathe([[r-t,-h/2],[r,-h/2],[r,h/2],[r-t,h/2],[r-t,-h/2]],m);
+function hub(h){const g=G(cyl(.24,h,M.steel(.18),48));for(let i=0;i<8;i++){const a=i/8*Math.PI*2,s=mesh(new THREE.BoxGeometry(.06,h*.7,.08),M.steel(.25));s.position.set(Math.cos(a)*.26,0,Math.sin(a)*.26);s.rotation.y=-a;g.add(s)}return g}
+function teeth(r,n,h,m,inward=false,depth=.14){const g=new THREE.Group(),geo=new THREE.BoxGeometry(depth,h,r*Math.PI*2/n*.5);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,t=mesh(geo,m);const rr=inward?r-depth/2:r+depth/2;t.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr);t.rotation.y=-a;g.add(t)}return g}
+function gear(r,n,h,m){return G(cyl(r,h,m,64),teeth(r,n,h,m),cyl(.22,h+.02,M.steel(),32))}
+const parts=[];
+// 01 CONTROLS: what the player sets
+{const g=G(lathe([[0,-.12],[1.95,-.12],[2.02,-.06],[2.02,.06],[1.92,.12],[0,.12]],M.alu(.28)));
+ const sel=[[-1.05,-.55,5,2],[0,-1.05,3,1],[1.05,-.55,4,0]];sel.forEach(([x,z,n,v])=>{const k=G(cyl(.36,.26,M.anod(C.purple,.3),48),at(mesh(new THREE.BoxGeometry(.05,.03,.26),M.glow('#F2C200',.7)),0,.145,-.18));
+  const a0=Math.PI*.8,span=Math.PI*1.4;k.position.set(x,.25,z);k.rotation.y=-(a0+v/(n-1)*span)+Math.PI/2;g.add(k);
+  for(let j=0;j<n;j++){const ta=a0+j/(n-1)*span;const t=mesh(new THREE.BoxGeometry(.14,.025,.035),j===v?M.glow('#F2C200',.7):M.dark());t.position.set(x+Math.cos(ta)*.52,.13,z+Math.sin(ta)*.52);t.rotation.y=-ta;g.add(t)}});
+ for(let i=0;i<5;i++){const x=-.9+i*.45,z=.75;g.add(at(mesh(new THREE.BoxGeometry(.24,.06,.36),M.dark()),x,.15,z));const on=i<2;const sw=mesh(new THREE.BoxGeometry(.12,.12,.14),on?M.glow('#F2C200',.6):M.steel());sw.position.set(x,.22,z+(on?-.08:.08));g.add(sw)}
+ g.add(at(hub(.4),0,0,0));parts.push([g,'01','CONTROLS','What the player sets. Nothing else is theirs.','PRICE · RECIPE · MENU · STOCK<br>GEAR · FORMAT · CAMPAIGN · MOVE'])}
+// 02 CROWD: intake turbine
+{const g=G(lathe([[1.9,-.24],[2.0,-.24],[2.0,.24],[1.9,.24],[1.9,-.24]],M.alu(.3)),band(2.04,.1,M.anod(C.sky,.3)));
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,b=mesh(new THREE.BoxGeometry(1.42,.03,.4),M.alu(.24));b.position.set(Math.cos(a)*1.08,0,Math.sin(a)*1.08);b.rotation.set(.6,-a,0,'YXZ');g.add(b)}
+ g.add(cyl(.46,.32,M.steel(.2),48));for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.4,s=mesh(new THREE.BoxGeometry(1.9,.05,.08),M.graph());s.position.set(Math.cos(a)*.95,-.22,Math.sin(a)*.95);s.rotation.y=-a;g.add(s)}
+ parts.push([g,'02','CROWD','Passers-by, split by session, day kind and weather.','50 STREETS · 1,500–14,500 A DAY'])}
+// 03 PULL: stator ring of copper coils that draws customers in
+{const cu=new THREE.MeshPhysicalMaterial({color:'#B8733A',metalness:1,roughness:.32});const g=G(lathe([[1.55,-.16],[2.0,-.16],[2.0,.16],[1.55,.16],[1.55,-.16]],M.graph(.45)),band(2.04,.1,M.anod(C.violet,.3)));
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const c=mesh(new THREE.TorusGeometry(.2,.09,12,24),cu);c.scale.set(1,1,1.6);c.position.set(Math.cos(a)*1.32,.02,Math.sin(a)*1.32);c.rotation.y=-a;g.add(c);
+  const core=mesh(new THREE.BoxGeometry(.5,.14,.12),M.steel(.3));core.position.set(Math.cos(a)*1.32,.02,Math.sin(a)*1.32);core.rotation.y=-a;g.add(core)}
+ g.add(at(hub(.34),0,0,0));parts.push([g,'03','PULL','How hard the stand draws people in.','LOOKS × FORMAT × LAST WEEK’S SCORE × CAMPAIGN'])}
+// 04 VALUE: funnel sieve, four hole sizes for the four customer types
+{const cone=lathe([[.4,-.3],[1.95,.16],[2.02,.16],[2.02,.24],[1.9,.24],[.36,-.22]],Object.assign(M.alu(.3),{side:THREE.DoubleSide}));const g=G(cone,band(2.06,.1,M.anod(C.purple,.3)));g.children[1].position.y=.2;
+ const disc=new THREE.CircleGeometry(1,20),dm=new THREE.MeshBasicMaterial({color:'#8B6FE8',side:THREE.DoubleSide});const zones=[[1.72,26,.13],[1.4,22,.105],[1.08,18,.08],[.76,13,.055]];
+ zones.forEach(([rr,n,hs],z)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+z*.2,y=-.3+(rr-.4)*(.46/1.55)+.105;const d=new THREE.Mesh(disc,dm);d.scale.setScalar(hs);d.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);
+  const nrm=new THREE.Vector3(-.297*Math.cos(a),1,-.297*Math.sin(a)).normalize();d.lookAt(d.position.clone().add(nrm));g.add(d)}});
+ g.add(at(hub(.5),0,-.1,0));parts.push([g,'04','VALUE','Price against each type’s sensitivity, times recipe quality.','4 TYPES · SENSITIVITY 0.8–2.5 · CAP 1.6'])}
+// 05 KITCHEN: grill grate over the stock tank
+{const g=G(cyl(1.6,.8,M.glass(),96,true),at(cyl(1.5,.44,new THREE.MeshPhysicalMaterial({color:'#7E2416',roughness:.22,clearcoat:1}),96),0,-.16,0),
+  at(lathe([[1.3,-.05],[1.92,-.05],[1.92,.05],[1.3,.05],[1.3,-.05]],M.alu()),0,.43,0),at(cyl(1.92,.1,M.alu(),128),0,-.43,0),at(band(1.96,.06,M.anod(C.red,.3)),0,.49,0));
+ for(let i=0;i<4;i++){const a=(i+.5)/4*Math.PI*2;g.add(at(cyl(.06,.8,M.steel(),16),Math.cos(a)*1.78,0,Math.sin(a)*1.78))}
+ for(let i=-4;i<=4;i++){const L=2*Math.sqrt(Math.max(0,1.3*1.3-(i*.28)**2));if(L>0)g.add(at(cyl(.04,L,M.steel(.25),12),i*.28,.5,0)).children.slice(-1)[0].rotation.z=Math.PI/2}
+ g.add(at(hub(.9),0,0,0));parts.push([g,'05','KITCHEN','Orders cut by grill speed first, then by stock bought.','LINES × 40 AN HOUR × GRILL × TILL × CREW'])}
+// 06 MONEY: layered so it can be taken apart in the close-up
+{const ringG=G(lathe([[1.62,-.14],[2.0,-.14],[2.0,.14],[1.62,.14],[1.62,-.14]],M.alu(.28)),teeth(1.62,60,.24,M.alu(.28),true,.11),at(band(2.05,.1,M.anod(C.green,.3)),0,-.02,0));
+ const carrier=G();const planets=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const p=gear(.34,10,.24,M.alu(.24));p.position.set(Math.cos(a)*1.16,0,Math.sin(a)*1.16);carrier.add(p);planets.push(p);
+  const arm=mesh(new THREE.BoxGeometry(1.16,.05,.12),M.steel(.25));arm.position.set(Math.cos(a)*.58,-.17,Math.sin(a)*.58);arm.rotation.y=-a;carrier.add(arm)}
+ carrier.add(at(cyl(.36,.08,M.steel(.2),48),0,-.17,0));
+ const stub=at(cyl(.2,1.6,M.steel(.15),32),0,-.95,0);stub.scale.y=.001;const sunG=G(gear(.62,15,.28,M.anod(C.green,.26)),stub);
+ const plate=at(cyl(1.98,.08,M.graph(.5),128),0,-.22,0);
+ const g=G(ringG,carrier,sunG,plate);g.userData.L={ringG,carrier,sunG,plate,stub,planets};
+ parts.push([g,'06','MONEY','Sales drive the ring; six costs take their cut.','FOOD · RENT · WAGES · RUNNING · LEAK · APP'])}
+// 07 SCORE: gauge with three arcs (value, quality, experience), needle on the average
+{const g=G(cyl(2.0,.22,M.graph(.4),128),band(2.05,.1,M.anod(C.sun,.3)));const lv=[.5,.41,.30];
+ for(let s=0;s<3;s++){const a0=Math.PI*.75+s*Math.PI*.5;const n=11;for(let i=0;i<n;i++){const a=a0+.06+i/(n-1)*(Math.PI*.5-.12);const on=i/(n-1)<=lv[s];const l=mesh(new THREE.BoxGeometry(.22,.05,.08),on?M.glow('#F2C200',.85):M.dark());l.position.set(Math.cos(a)*1.6,.12,Math.sin(a)*1.6);l.rotation.y=-a;g.add(l)}}
+ const avg=(lv[0]+lv[1]+lv[2])/3,na=Math.PI*.75+avg*Math.PI*1.5;const nd=mesh(new THREE.BoxGeometry(1.25,.04,.07),M.anod(C.purple,.3));nd.position.set(Math.cos(na)*.62,.14,Math.sin(na)*.62);nd.rotation.y=-na;g.add(nd);g.add(at(cyl(.2,.1,M.steel(),32),0,.14,0));
+ g.add(at(hub(.4),0,0,0));parts.push([g,'07','SCORE','Three parts, each against the street standard of 50.','VALUE · QUALITY · EXPERIENCE · 0–100'])}
+// 08 REPUTATION: flywheel, only ever gains momentum
+{const rim=mesh(new THREE.TorusGeometry(1.74,.21,24,128),M.steel(.24));rim.rotation.x=Math.PI/2;const g=G(rim,band(1.98,.14,M.anod('#6D28D9',.3)),cyl(.5,.34,M.steel(.2),64));
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2,s=mesh(new THREE.BoxGeometry(1.3,.1,.16),M.alu(.3));s.position.set(Math.cos(a)*1.05,0,Math.sin(a)*1.05);s.rotation.y=-a;g.add(s)}
+ g.add(at(hub(.45),0,0,0));parts.push([g,'08','REPUTATION','Served × score ÷ 100. Never falls; opens the next street.','441 TO OPEN LEVEL 2 · 10.73M TO FINISH'])}
+// 09 CHASSIS: every typed number
+{const g=G(lathe([[0,0],[2.05,0],[2.16,.06],[2.18,.9],[2.1,.98],[1.95,.98],[1.95,.12],[0,.12]],M.graph()));
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const b=mesh(new THREE.CylinderGeometry(.07,.07,.08,6),M.steel(.18));b.position.set(Math.cos(a)*2.04,1.01,Math.sin(a)*2.04);g.add(b)}
+ g.add(at(hub(1.1),0,.55,0));parts.push([g,'09','CHASSIS','Every typed number the engine runs on.','517 NUMBERS · 412 IN THE DAY’S RULES'])}
+
+
+const HT=[.24,.48,.32,.54,.9,.4,.22,.44,1.0];const N=parts.length;
+let yy=0;const closedY=[];for(let i=N-1;i>=0;i--){if(i===N-1){closedY[i]=0;yy=1.0}else{closedY[i]=yy+HT[i]/2+.02;yy+=HT[i]+.04}}const TOP=yy;
+const OPEN=[[-3.6,13.0,1.2,.55,.3,.22],[3.9,11.3,-.8,.42,1.1,-.3],[-4.3,9.5,-.6,.72,2.0,.12],[3.5,7.8,1.4,.5,.4,-.2],[-3.8,5.9,.9,.36,.9,.27],[4.2,4.1,-.4,.66,2.4,-.33],[-4.1,1.9,-.5,.6,1.5,.1],[3.6,.7,1.2,.48,.2,-.25],[-.6,-3.6,0,.14,.3,0]];
+const root=new THREE.Group();scene.add(root);parts.forEach(([g])=>root.add(g));
+function world(devPos,devRot,lp,lr,ls=1){const d=new THREE.Object3D();d.position.copy(devPos);d.rotation.copy(devRot);d.updateMatrixWorld();const c=new THREE.Object3D();c.position.copy(lp);c.rotation.copy(lr);c.scale.setScalar(ls);d.add(c);d.updateMatrixWorld(true);const p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();c.matrixWorld.decompose(p,q,s);return{p,q,s:s.x}}
+const CL=parts.map((_,i)=>world(new THREE.Vector3(1.3,0,0),new THREE.Euler(.16,-.55,.06),new THREE.Vector3(0,closedY[i],0),new THREE.Euler()));
+const OP=parts.map((_,i)=>{const [x,y,z,rx,ry,rz]=OPEN[i];return world(new THREE.Vector3(),new THREE.Euler(0,-.18,0),new THREE.Vector3(x,y,z),new THREE.Euler(rx,ry,rz))});
+const FO={p:new THREE.Vector3(-2.3,.75*.82-.15,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.5,.35,-.12)),s:.82};
+const CAM={closed:{p:new THREE.Vector3(2.2,9.5,17.5),t:new THREE.Vector3(.9,TOP*.42,0),f:30},open:{p:new THREE.Vector3(4,10.5,37),t:new THREE.Vector3(0,5.0,0),f:34},focus:{p:new THREE.Vector3(0,2.2,17.5),t:new THREE.Vector3(0,.4,0),f:30}};
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,200);
+const cl=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ob=(x,s=1.5)=>1+(s+1)*Math.pow(x-1,3)+s*Math.pow(x-1,2);
+
+const ML=parts[5][0].userData.L;
+function blend(A,B,u){return{p:A.p.clone().lerp(B.p,u),q:A.q.clone().slerp(B.q,cl(u)),s:A.s+(B.s-A.s)*u}}
+const LINE={"01": "What the player decides each day.", "02": "How many people walk past.", "03": "How many of them stop.", "04": "Whether the price feels worth it.", "05": "How many orders the cart can serve.", "06": "What’s left after the costs.", "07": "How the day felt to customers.", "08": "What builds up and opens new streets.", "09": "Every number the engine runs on."};const ui=document.getElementById('ui'),fui=document.getElementById('fui'),svg=document.getElementById('ln');
+const DATA={sales:6000,costs:[['FOOD','UNITS × (FILLING × RECIPE + BREAD)',2775],['RENT','8% OF WALK-UP SALES',480],['WAGES','1 STAFF × 350',350],['RUNNING','CART · 800 A DAY',800],['CASH LEAK','5% AT TILL LEVEL 1',300],['APP','20% OF APP SALES · NOT LISTED',0]]};
+const profit=DATA.sales-DATA.costs.reduce((a,c)=>a+c[2],0),fm=v=>v.toLocaleString('en-US');
+let rows=`<div class="row sales"><span></span><div><div class="k">SALES</div><div class="r">UNITS × PRICE × STREET LEVEL × PRICE STEP</div></div><div class="v">${fm(DATA.sales)}</div><div class="bar"><i style="width:100%"></i></div></div>`;
+DATA.costs.forEach(([k,r,v],i)=>{rows+=`<div class="row"><span class="b">${i+1}</span><div><div class="k">${k}</div><div class="r">${r}</div></div><div class="v">${v?'−'+fm(v):'0'}</div><div class="bar"><i style="width:${v/DATA.sales*100}%;background:#9AA3AE"></i></div></div>`});
+rows+=`<div class="row profit"><span></span><div><div class="k">PROFIT</div><div class="r">${Math.round(profit/DATA.sales*100)}% MARGIN · CART TARGET 15%</div></div><div class="v">${fm(profit)}</div><div class="bar"><i style="width:${profit/DATA.sales*100}%"></i></div></div>`;
+const MONEYPAN=`<div class="crumb">THE DAY ENGINE · 06 / 09</div><div class="pan"><div style="display:flex;align-items:flex-end"><span class="n">06</span><span class="h">MONEY</span></div><div class="eq"><b>PROFIT</b> = SALES − FOOD − RENT − WAGES − RUNNING − CASH LEAK − APP</div>${rows}<div class="note">ONE CART DAY IN SHUBRA · EGP · ILLUSTRATIVE, RULES FROM ENGINE SPEC V3.15</div></div>`;
+const tagEls=parts.map(([g,num,name,fn,sp],i)=>{const side=OPEN[i][0]<0&&i!==N-1?-1:1;const d=document.createElement('div');d.className='tag '+(side<0?'L':'R');d.innerHTML=`<div class="r"><span class="n">${num}</span><span class="nm">${name}</span></div><div class="sp">${LINE[num]}</div>`;ui.appendChild(d);return[d,side]});
+const pv=new THREE.Vector3();const proj=v=>{pv.copy(v).project(cam);return[(pv.x+1)/2*W,(1-pv.y)/2*H]};
+
+const S0=9.5,BEAT=8,SB=k=>S0+k*BEAT,S9=SB(9),REA=S9+5,LEN=REA+4.6;
+const MARKS=[0,3,...[0,1,2,3,4,5,6,7,8].map(SB),S9,REA];
+const R_=(k,r,v,c)=>({k,r,v,c});
+const MOD=[
+ {eq:'THE PLAYER SETS ONLY THESE. THE ENGINE DOES THE REST.',rows:[R_('PRICE STEP','−20% · −10% · STANDARD · +10% · +20%','STANDARD'),R_('RECIPE','LEAN · CLASSIC · GENEROUS','CLASSIC'),R_('MENU','LIVER ALWAYS ON; OTHERS NEED A KIT','LIVER'),R_('STOCK','PORTIONS BOUGHT THIS MORNING','150'),R_('GEAR','4 STATIONS × 25 LEVELS','LEVEL 1'),R_('FORMAT','CART → KIOSK → SHOP → RESTAURANT → CHAIN','CART'),R_('CAMPAIGN','SMALL · MEDIUM · BIG','NONE'),R_('MOVE','WHEN THE NEXT STREET OPENS','STAY')],
+  tags:[[-1.05,.3,-.55,'THREE DIALS','PRICE STEP · RECIPE · CAMPAIGN'],[-.9,.2,.8,'FIVE SWITCHES','THE MENU']]},
+ {eq:'CROWD = STREET × SESSION SHARE × DAY KIND × WEATHER',rows:[R_('STREET','SHUBRA · POPULAR KIND','2,500'),R_('MORNING','25% OF THE CROWD','625'),R_('AFTERNOON','30%','750'),R_('EVENING','45%','1,125'),R_('DAY KIND','WEEKDAY','×1.00'),R_('WEATHER','FAIR','×1.00')],res:['PASSERS-BY','THE DAY’S CROWD','2,500'],
+  tags:[[-1.2,.1,-1.3,'BLADES','DRAW THE STREET IN'],[-1.75,.12,1.0,'BLUE RING','DAY KIND AND WEATHER']]},
+ {eq:'PULL = LOOKS × FORMAT × LAST WEEK’S SCORE × CAMPAIGN × PRODUCTS',rows:[R_('LOOKS','LEVEL 1','×1.00'),R_('FORMAT','CART','×0.68'),R_('LAST WEEK’S SCORE','50 = THE STANDARD','×1.00'),R_('CAMPAIGN','NONE','×1.00'),R_('EXTRA PRODUCTS','LIVER ONLY','×1.00')],res:['PULL','HOW HARD THE STAND DRAWS','×0.68'],
+  tags:[[-1.0,.05,-1.0,'COPPER COILS','ONE PER PULL FACTOR'],[-1.9,0,.6,'VIOLET HOUSING','HOLDS THE FIELD']]},
+ {eq:'VALUE = (1 ÷ PRICE STEP) ^ SENSITIVITY × RECIPE QUALITY · CAPPED AT 1.6',rows:[R_('STUDENT','SENSITIVITY 2.5 · FINEST HOLES','2.5'),R_('WORKER','SENSITIVITY 1.8','1.8'),R_('FAMILY','SENSITIVITY 1.5','1.5'),R_('TOURIST','SENSITIVITY 0.8 · WIDEST HOLES','0.8'),R_('PRICE & RECIPE','STANDARD · CLASSIC','×1.00')],res:['CUSTOMERS','2,500 × 4% STOP × 0.68 × 1.00','68'],
+  tags:[[-1.25,.05,-1.2,'WIDE HOLES','LESS PRICE-SENSITIVE'],[-.55,-.1,.6,'FINE HOLES','THE MOST PRICE-SENSITIVE']]},
+ {eq:'SOLD = ORDERS, CUT FIRST BY GRILL SPEED, THEN BY STOCK',rows:[R_('SANDWICHES WANTED','68 CUSTOMERS × THEIR BASKETS','167'),R_('GRILL CAPACITY','1 LINE × 40 AN HOUR × 16 HOURS','640'),R_('STOCK BOUGHT','THIS MORNING','150'),R_('SOLD','THE SMALLER OF THE THREE','150'),R_('MISSED','RAN OUT OF STOCK','17')],res:['SERVED','61 CUSTOMERS, 150 SANDWICHES','150'],
+  tags:[[-1.0,.5,-1.0,'GRILL GRATE','SPEED · 40 AN HOUR'],[-1.6,-.1,1.0,'LIVER TANK','STOCK · 150 PORTIONS']]},
+ null,
+ {eq:'SCORE = AVERAGE OF THREE PARTS · STREET STANDARD = 50',rows:[R_('VALUE FOR MONEY','STANDARD PRICE','50'),R_('QUALITY','GRILL BELOW SHUBRA’S LEVEL 3','41'),R_('EXPERIENCE & WAIT','SEATING BELOW LEVEL 3 · 10% OF ORDERS SHORT','30')],res:['DAY SCORE','0–100','40'],
+  tags:[[-1.45,.12,-.9,'THREE ARCS','VALUE · QUALITY · EXPERIENCE'],[-.5,.14,.6,'NEEDLE','THE DAY’S SCORE · 40']]},
+ {eq:'REPUTATION += SERVED × SCORE ÷ 100 · IT NEVER FALLS',rows:[R_('SERVED','CUSTOMERS HANDED THEIR ORDER','61'),R_('DAY SCORE','FROM STAGE 07','40'),R_('EARNED TODAY','61 × 40 ÷ 100','+24'),R_('TO OPEN MOSTOROD','LEVEL 2','441')],res:['DAYS TO MOVE ON','AT THIS PACE','~18'],
+  tags:[[-1.7,0,-.7,'STEEL RIM','MOMENTUM ONLY BUILDS'],[-.9,0,.95,'SPOKES','EACH DAY ADDS A PUSH']]},
+ {eq:'EVERY NUMBER IS TYPED IN ONE SHEET. CHANGE ONE, AND THE ENGINE MOVES.',rows:[R_('TYPED NUMBERS','THE WHOLE SHEET','517'),R_('IN THE DAY’S RULES','THE REST ARE LABELS AND TARGETS','412'),R_('STREETS','SHUBRA TO THE PYRAMIDS','50'),R_('CUSTOMER TYPES','STUDENT · WORKER · FAMILY · TOURIST','4'),R_('FORMATS','CART TO CHAIN','5'),R_('GEAR','4 STATIONS × 25 LEVELS','100')],
+  tags:[[-1.9,1.0,-.8,'BOLT RING','HOLDS EVERY MODULE'],[-.25,.7,.2,'HUB','WHERE THE DAY TURNS']]}];
+const fm2=v=>v;
+const pans=MOD.map((m,k)=>{const d=document.createElement('div');d.style.opacity=0;d.style.position='absolute';d.style.inset='0';d.style.pointerEvents='none';
+ if(k===5){d.innerHTML=MONEYPAN}else{const p=parts[k];let r='';m.rows.forEach(x=>{r+=`<div class="row"><span></span><div><div class="k">${x.k}</div><div class="r">${x.r}</div></div><div class="v">${x.v}</div></div>`});
+  if(m.res)r+=`<div class="row profit res"><span></span><div><div class="k">${m.res[0]}</div><div class="r">${m.res[1]}</div></div><div class="v">${m.res[2]}</div></div>`;
+  d.innerHTML=`<div class="crumb">THE DAY ENGINE · ${p[1]} / 09</div><div class="pan"><div style="display:flex;align-items:flex-end"><span class="n">${p[1]}</span><span class="h">${p[2]}</span></div><div class="eq">${m.eq}</div>${r}<div class="note">ONE CART DAY IN SHUBRA · ILLUSTRATIVE, RULES FROM ENGINE SPEC V3.15</div></div>`}
+ fui.appendChild(d);return d});
+fui.style.opacity=1;
+function centrePans(){pans.forEach(d=>{const p=d.querySelector('.pan');p.style.top=Math.round((900-p.offsetHeight)/2+10)+'px'})}
+const TG=MOD.map((m,k)=>{const L=k===5?[['RING GEAR · SALES IN','SALES DRIVE THE RING'],['SIX PLANETS · COSTS','EACH TAKES ITS CUT'],['SUN GEAR · PROFIT OUT','WHAT’S LEFT TURNS THE SHAFT']]:m.tags.map(x=>[x[3],x[4]]);
+ return L.map(([a,b])=>{const d=document.createElement('div');d.className='tag2';d.style.opacity=0;d.innerHTML=`<div class="k">${a}</div><div class="s">${b}</div>`;fui.appendChild(d);return d})});
+const FOC=parts.map((_,k)=>k===5?FO:{p:new THREE.Vector3(-2.05,k===8?-.1:.45,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(k===8?.55:.8,.3,-.1)),s:k===4?.9:.98});
+const HID=OP.map(o=>({p:o.p,q:o.q,s:.001}));
+function pose(i,t){
+ if(t<3||t>=REA+1.9+.5)return CL[i];
+ if(t<S0){if(t<4.8){const u=ob(seg(t,3+i*.05,4.4+i*.05),1.3);const P=blend(CL[i],OP[i],u);const sp=Math.sin(Math.PI*cl(seg(t,3+i*.05,4.4+i*.05)))*1.6*(i%2?1:-1);P.q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sp,0)));return P}return OP[i]}
+ if(t<S9){const s=SB(i),e=SB(i+1);
+  if(t<s){return i===0?OP[i]:blend(OP[i],HID[i],io(seg(t,S0,S0+1)))}
+  if(t<e){return blend(i===0?OP[i]:HID[i],FOC[i],io(seg(t,s+(i?.35:0),s+1.4)))}
+  if(i===8)return FOC[i];return blend(FOC[i],HID[i],io(seg(t,e,e+.9)))}
+ if(t<REA){return blend(i===8?FOC[i]:HID[i],OP[i],io(seg(t,S9+i*.04,S9+1.5+i*.04)))}
+ return blend(OP[i],CL[i],io(seg(t,REA+(N-1-i)*.06,REA+1.9+(N-1-i)*.06)))}
+function frame(t){
+ parts.forEach(([g],i)=>{const P=pose(i,t);g.position.copy(P.p);g.quaternion.copy(P.q);g.scale.setScalar(Math.max(.001,P.s));g.visible=P.s>.01});
+ const s5=SB(5);const sep=io(seg(t,s5+1.4,s5+2.4))*(1-io(seg(t,SB(6)-.9,SB(6)-.1)));
+ ML.ringG.position.y=3.55*sep;ML.carrier.position.y=.75*sep;ML.sunG.position.y=-1.62*sep;ML.plate.scale.setScalar(Math.max(.001,1-sep));ML.stub.scale.y=Math.max(.001,sep);
+ ML.planets.forEach((p,k)=>p.rotation.y=t*(k%2?.6:-.6));ML.ringG.rotation.y=t*.12;ML.sunG.rotation.y=-t*.4;
+ const fl=(t<3||t>REA+2.4)?1:0;root.position.y=Math.sin(t*1.1)*.07;root.rotation.y=Math.sin(t*.35)*.05*fl;
+ let A,B,u;if(t<3||t>=REA+2.4){A=B=CAM.closed;u=0}else if(t<S0){A=CAM.closed;B=CAM.open;u=io(seg(t,3,4.3))}else if(t<S9){A=CAM.open;B=CAM.focus;u=io(seg(t,S0,S0+1.6))}else if(t<REA){A=CAM.focus;B=CAM.open;u=io(seg(t,S9,S9+1.6))}else{A=CAM.open;B=CAM.closed;u=io(seg(t,REA,REA+1.9))}
+ cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();cam.lookAt(A.t.clone().lerp(B.t,u));cam.updateMatrixWorld();
+ R.render(scene,cam);
+ document.getElementById('mk').style.opacity=1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2);
+ document.getElementById('mk2').style.opacity=Math.min(seg(t,4.8,5.6),1-seg(t,S0-.6,S0-.1))+Math.min(seg(t,S9+1.6,S9+2.2),1-seg(t,REA-.5,REA-.1));
+ svg.innerHTML='';
+ const la=i=>Math.max(cl(seg(t,4.6+i*.12,5.2+i*.12))*(1-seg(t,S0-.6,S0-.1)),cl(seg(t,S9+1.6+i*.05,S9+2.2+i*.05))*(1-seg(t,REA-.5,REA-.1)));
+ parts.forEach(([g],i)=>{const [d,side]=tagEls[i];const a=la(i);d.style.opacity=a;if(a<=0)return;const c=g.getWorldPosition(new THREE.Vector3());const [ex,ey]=proj(c.clone().add(new THREE.Vector3(side*2.15,0,0)));const tx=side<0?530:1070;
+  const lx=ex+((tx+(side<0?8:-8))-ex)*cl(a*1.4);svg.insertAdjacentHTML('beforeend',`<g opacity="${a}"><line x1="${ex}" y1="${ey}" x2="${lx}" y2="${ey}" stroke="#1B2330" stroke-width="1.5"/><circle cx="${ex}" cy="${ey}" r="5" fill="#3B1E9A"/></g>`);
+  d.style.top=ey+'px';if(side<0){d.style.right=(W-tx+18)+'px';d.style.left='auto'}else{d.style.left=(tx+18)+'px'}});
+ MOD.forEach((m,k)=>{const s=SB(k);const fa=seg(t,s+1.4,s+2.0)*(1-seg(t,s+BEAT-.6,s+BEAT-.05));pans[k].style.opacity=fa;TG[k].forEach(d=>d.style.opacity=fa);if(fa<=0)return;
+  const g=parts[k][0];let anchors;
+  if(k===5){ML.planets.forEach((p,j)=>{const [x,y]=proj(p.getWorldPosition(new THREE.Vector3()));svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><circle cx="${x}" cy="${y-30}" r="14" fill="#3B1E9A"/><text x="${x}" y="${y-25}" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="16" fill="#fff">${j+1}</text></g>`)});
+   anchors=[ML.ringG,ML.carrier,ML.sunG].map(o=>o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(-2.0*.82,0,0)))}
+  else anchors=m.tags.map(([x,y,z])=>g.localToWorld(new THREE.Vector3(x,y,z)));
+  anchors.forEach((w,j)=>{const [ex,ey]=proj(w);const tx=330;svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><line x1="${ex}" y1="${ey}" x2="${tx+10}" y2="${ey}" stroke="#1B2330" stroke-width="1.5"/><circle cx="${ex}" cy="${ey}" r="5" fill="#3B1E9A"/></g>`);TG[k][j].style.right=(W-tx+8)+'px';TG[k][j].style.top=ey+'px'})});
+}
+let T=1.5,playing=false,target=null,last=performance.now(); // manual: each press plays to the next stop and holds
+const STOPS=[1.5,9.3,...[0,1,2,3,4,5,6,7,8].map(k=>SB(k)+6.8),S9+4.5,LEN-0.05];
+window.__seek=t=>{T=t;playing=false;frame(T)};
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
+const next=()=>{const i=STOPS.findIndex(x=>x>T+.01);if(i<0){T=STOPS[0];playing=false;return}target=STOPS[i];playing=true};
+const prev=()=>{const done=STOPS.filter(x=>x<T-.01);T=done.length?done[done.length-1]:STOPS[0];playing=false;target=null};
+document.getElementById('pp').onclick=next;document.getElementById('pp').textContent='▶︎';
+const jump=d=>d>0?next():prev();
+document.getElementById('bn').onclick=()=>jump(1);document.getElementById('bp').onclick=()=>jump(-1);
+addEventListener('keydown',e=>{if([' ','ArrowRight','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
+document.fonts.ready.then(()=>{centrePans();document.body.dataset.ready='1';if(!location.search.includes('still'))requestAnimationFrame(loop);else frame(0)});
+</script></body></html>
