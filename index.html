@@ -190,6 +190,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .rpan .br .mv{width:42px;text-align:center;font-size:15px;color:#B9B4CC}.rpan .br .mv.up{color:#2E8A04}.rpan .br .mv.dn{color:#E0301E}.rpan .br .nm{font-size:17px}.rpan .br .k{font-size:16px}.rpan .br .f{font-size:14px}.rpan .br .t{width:350px}
 .rpan .area{inset:16px 26px 16px 30px}
 .rpan::after{content:'';position:absolute;left:50%;top:18px;bottom:18px;width:2px;background:#F0E2C8}
+
+.be .ber{display:flex;justify-content:space-between;gap:10px;margin:4px 0 8px}.be .bev{font-weight:900;font-size:30px;color:#28027B;line-height:1}.be .bev.red{color:#E0301E}
+.be .bek{font-weight:800;font-size:12px;color:#8A7FBF;margin-top:2px}.be .ber>div:last-child{text-align:right}.be .bem{font-weight:800;font-size:13.5px;color:#28027B;margin-top:6px}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -269,9 +272,14 @@ function student(){
    ${sl('p','🏷️ Price per sandwich',0,60,1,cur.p)}${sl('l','🥩 Liver per sandwich',0,30,1,cur.l)}${sl('m','📣 Marketing',0,1500,50,cur.m)}
    <div class="card"><div class="bl"><span>🪙 Budget ${f(SIM.BUDGET)}</span><span><span id="om2">${f(cur.m)}</span> marketing</span></div><div class="bar"><i id="bm" style="background:#F3331F"></i><i id="bl" style="background:#40B604"></i></div>
    <div class="big">Liver <span id="lv"></span> → <b><span id="n"></span> sandwiches</b></div></div>
+   <div class="card be" id="be"></div>
    <button class="btn" id="lk">LOCK IN</button><div class="note" id="sv">Set a price and liver to open your cart. Your choices save as you move and are played when the round closes.</div></div>`;
    const MINS={p:25,l:12};const upd=()=>{['p','l','m'].forEach(k=>{const el=document.getElementById('i'+k);let v=+el.value;if(MINS[k]&&v>0&&v<MINS[k]){v=MINS[k];el.value=v}cur[k]=v});const ok=cur.p>0&&cur.l>0;const lkb=document.getElementById('lk');lkb.disabled=!ok;lkb.classList.toggle('off',!ok);document.getElementById('op').textContent=cur.p;document.getElementById('ol').textContent=cur.l;document.getElementById('om').textContent=f(cur.m);document.getElementById('om2').textContent=f(cur.m);
     const lv=SIM.BUDGET-cur.m;document.getElementById('lv').textContent=f(lv);document.getElementById('n').textContent=cur.l?Math.floor(lv/cur.l):0;document.getElementById('bm').style.width=cur.m/SIM.BUDGET*100+'%';document.getElementById('bl').style.width=lv/SIM.BUDGET*100+'%';
+    {const be=document.getElementById('be'),n=cur.l?Math.floor(lv/cur.l):0,cpu=cur.p-cur.l-SIM.RENT*cur.p,fix=SIM.FIXED+cur.m;
+     if(!(cur.p>0&&cur.l>0)){be.innerHTML='<div class="lbl">⚖️ BREAK-EVEN</div><div class="bem">Set a price and liver to see it</div>'}
+     else if(cpu<=0){be.innerHTML='<div class="lbl">⚖️ BREAK-EVEN</div><div class="bev red">Never</div><div class="bem">Each sandwich loses '+f(-cpu)+' EGP</div>'}
+     else{const k=Math.ceil(fix/cpu),ok=k<=n;be.innerHTML=`<div class="lbl">⚖️ BREAK-EVEN</div><div class="ber"><div><div class="bev ${ok?'':'red'}">${f(k)}</div><div class="bek">sandwiches to sell</div></div><div><div class="bev">${cpu.toFixed(1)}</div><div class="bek">EGP each sandwich earns</div></div></div><div class="bar" style="height:12px;position:relative"><i style="width:${Math.min(100,k/Math.max(n,k)*100)}%;background:${ok?'#14B8A6':'#F3331F'}"></i></div><div class="bem">${ok?'Sell '+f(k)+' of your '+f(n)+' to start making a profit':'You can only make '+f(n)+'. You can’t break even'}</div>`}}
     document.querySelectorAll('input[type=range]').forEach(x=>{const pc=(x.value-x.min)/(x.max-x.min)*100;x.style.background=`linear-gradient(90deg,#3B1E9A ${pc}%,#E6E0FF ${pc}%)`})};
    const save=async(final)=>{if(!(cur.p>0&&cur.l>0))return;try{await rpc('auc_submit',{p_player:me.id,p_token:me.token,p_round:r,p_price:cur.p,p_liver:cur.l,p_marketing:cur.m});document.getElementById('sv').textContent=final?'Locked in. You can still change it until the clock ends.':'Saved ✓'}catch(e){document.getElementById('sv').textContent=e.message==='closed'?'Time is up for this round.':'Not saved yet, retrying…'}};
    document.querySelectorAll('input[type=range]').forEach(x=>x.oninput=()=>{upd();clearTimeout(saveT);saveT=setTimeout(()=>save(false),500);document.getElementById('lk').classList.remove('done');document.getElementById('lk').textContent='LOCK IN'});
@@ -310,7 +318,7 @@ function host(){
  addEventListener('keydown',e=>{if(!st||st.phase==='lobby')return;if(['Space','ArrowRight','PageDown','Enter'].includes(e.code)){e.preventDefault();advance()}});
  const setp=(ph,r,s)=>rpc('auc_set_phase',{p_code:g.code,p_secret:g.secret,p_phase:ph,p_round:r,p_seconds:s});
  async function drive(){}
- async function advance(){if(busy||!st||st.phase==='lobby'||st.phase==='final')return;busy=true;try{
+ async function advance(){if(st&&st.phase==='final'){location.href='lessons.html';return}if(busy||!st||st.phase==='lobby')return;busy=true;try{
   if(st.phase==='decide'){ready=null;await settle(st.round);await setp('report',st.round,T.report)}
   else if(st.phase==='report')await setp('board',st.round,T.board);
   else if(st.phase==='board'){if(st.round<3)await setp('decide',st.round+1,T.decide);else await setp('final',3,T.final)}
@@ -320,7 +328,7 @@ function host(){
   const out=rows.map(x=>{if(x.price==null||!(x.price>0&&x.liver>0))return{player:x.player,profit:0,report:{closed:true,choice:[0,0,0],sales:0,made:0,sold:0,missed:0,waste:0,costs:0,profit:0,passers:0,stopped:0,customers:0,wanted:0,happy:0}};const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v)));const ch=[cl(x.price,25,60),cl(x.liver,12,30),cl(x.marketing||0,0,1500)];const rep=play(DAYS[r-1],...ch);rep.choice=ch;return{player:x.player,profit:rep.profit,report:rep}});
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
-  if(ph==='final')$('fr').innerHTML='<a href="engine.html" style="color:#FED70B">▶ open the engine</a>';else $('fr').textContent='Press → or Space for next';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
+  $('fr').textContent='';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
   page.classList.toggle('lob',true);
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:6,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:200px;text-align:center">Type the link</div>'}
     bd.innerHTML=`<div class="lob3"><img class="art" src="lobby_art.webp" alt="Egyptian Tycoon · عربية كبدة"><div class="vd"></div>
@@ -358,7 +366,7 @@ function host(){
  let P=[];function race(r){const bd=$('bd'),fin=st.phase==='final',nd=DAYS[r];
   bd.innerHTML=`<div class="brf"><img class="brl" src="logo.png" alt=""><div class="brh"><span class="pill">${fin?'FINAL RESULT':'AFTER DAY '+r+' OF 3'}</span><div class="bt">${fin?'🏆 The <b>winner</b>':'🏁 The <b>race</b>'}</div></div>
   <div class="rpan"><div class="area" id="ar"></div></div>
-  <div class="bbar"><div class="hint" style="font-size:28px">${fin?'Thanks for playing · Egyptian Tycoon':'Next: Day '+(r+1)+' · '+nd.title.replace('Shubra · ','')}</div>${fin?'<a class="eng" href="engine.html">▶ open the engine</a>':''}</div></div>`;const ar=$('ar');
+  <div class="bbar"><div class="hint" style="font-size:28px">${fin?'Thanks for playing · Egyptian Tycoon':'Next: Day '+(r+1)+' · '+nd.title.replace('Shubra · ','')}</div></div></div>`;const ar=$('ar');
   const tot=(p,n)=>p.r.filter(x=>x.round<=n).reduce((a,x)=>a+x.profit,0);
   const data=st.board.map(p=>({n:p.name,a:tot(p,r-1),b:tot(p,r)}));const N=data.length,PER=Math.max(10,Math.ceil(N/2)),ROW=Math.min(40,Math.floor(400/PER)),COLX=600;
   const MAX=Math.max(1,...data.map(d=>Math.max(Math.abs(d.a),Math.abs(d.b))));
