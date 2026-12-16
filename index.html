@@ -174,6 +174,12 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .bbar{position:absolute;left:0;right:0;bottom:0;height:86px;border-top:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
 .bbar b{font-size:54px;color:#fff;font-weight:900;text-shadow:0 3px 0 rgba(40,2,123,.5);font-variant-numeric:tabular-nums}.bbar span{font-size:30px;color:#28027B;font-weight:900;margin-left:12px}
 .bbar .hint{color:#28027B;font-weight:900;font-size:28px}
+
+.rst{position:absolute;left:30px;right:30px;top:200px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rs i{position:absolute;right:26px;top:26px;font-style:normal;font-size:84px}.rs{position:relative;background:#FFF0DA;border-radius:28px;padding:22px 26px;box-shadow:0 6px 18px rgba(40,2,123,.12);display:flex;flex-direction:column}
+.rs b{font-size:150px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.rs span{font-weight:900;font-size:32px;color:#28027B;margin-top:6px}
+.rs.g b{color:#2E8A04}.rs.r b{color:#E0301E}.rs.c b{color:#8A7FBF}
+.rsub{position:absolute;left:30px;right:30px;top:520px;color:#28027B;font-weight:900;font-size:28px;text-align:center}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -305,7 +311,7 @@ function host(){
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
   if(ph==='final')$('fr').innerHTML='<a href="engine.html" style="color:#FED70B">▶ open the engine</a>';else $('fr').textContent='Press → or Space for next';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
-  page.classList.toggle('lob',ph==='lobby'||ph==='decide');
+  page.classList.toggle('lob',ph==='lobby'||ph==='decide'||ph==='report');
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:6,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:200px;text-align:center">Type the link</div>'}
     bd.innerHTML=`<div class="lob3"><img class="art" src="lobby_art.webp" alt="Egyptian Tycoon · عربية كبدة"><div class="vd"></div>
     <div class="rt3"><div class="hl3">You just inherited<br>a liver cart in <b>Shubra</b>.</div><div class="jc3"><div class="qr3">${svgq}</div><div><div class="k">GAME CODE</div><div class="code">${String(g.code).split('').map(c=>`<i>${c}</i>`).join('')}</div></div></div></div>
@@ -331,7 +337,12 @@ function host(){
     <div class="ru"><i>🏆</i><span>Highest <b>3-day profit</b> wins</span></div></div>
     <div class="bbar"><div><b id="rdy">0</b><span id="rdl">carts set</span></div><div class="hint">📱 Decide on your phone now</div></div></div>`}
    if(ready){$('rdy').textContent=ready[0];$('rdl').textContent='of '+ready[1]+' carts set'}return}
-  if(ph==='report'){$('tt').textContent='Round '+s.round+' · read your report';if(boardDrawn!=='r'+s.round){boardDrawn='r'+s.round;bd.innerHTML=`<div class="dayb"><div class="t">📱 Read your day</div><div class="s">The race is next</div></div>`}return}
+  if(ph==='report'){const d=DAYS[s.round-1],dn=d.title.replace('Shubra · ','');const pr=(s.board||[]).map(p=>(p.r.find(x=>x.round===s.round)||{}).profit).filter(x=>x!=null);
+   const up=pr.filter(x=>x>0).length,dn2=pr.filter(x=>x<0).length,cl=pr.filter(x=>x===0).length;const key='r'+s.round+':'+pr.length;
+   if(boardDrawn!==key){boardDrawn=key;bd.innerHTML=`<div class="brf"><img class="brl" src="logo.png" alt=""><div class="brh"><span class="pill">DAY ${s.round} OF 3 · CLOSED</span><div class="bt">📱 Read your <b>report</b></div></div>
+    <div class="rst"><div class="rs g"><i>💰</i><b>${up}</b><span>carts made money</span></div><div class="rs r"><i>📉</i><b>${dn2}</b><span>carts lost money</span></div><div class="rs c"><i>🔒</i><b>${cl}</b><span>${cl===1?'cart':'carts'} stayed closed</span></div></div>
+    <div class="rsub">${dn} is over. On your phone: what you decided, what it earned, and your rank.</div>
+    <div class="bbar"><div class="hint" style="font-size:30px">🏁 Next: the race</div><div class="hint">${s.round<3?'Day '+(s.round+1)+' after that':'Then the final result'}</div></div></div>`}return}
   if(ph==='board'||ph==='final'){const k=(ph==='final'?'f':'b')+s.round;$('tt').textContent=ph==='final'?'Final result':'The race after round '+s.round;if(boardDrawn!==k){boardDrawn=k;race(s.round)}}}
  // locked race board: totals count up, bars swap only on overtakes
  let P=[];function race(r){const bd=$('bd');bd.innerHTML='<div class="area" id="ar"></div>';const ar=$('ar');
