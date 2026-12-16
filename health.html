@@ -1,4 +1,5 @@
-<title>Sheet City (Copy)</title>
+<meta charset="utf-8">
+<title>Model health · Egyptian Tycoon</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one full-window WebGL canvas; the spreadsheet is a child of the canvas and is the only content. */
@@ -2525,7 +2526,7 @@ void main(){
         common(depth, sunVP);
         drawBoxes(depth, false);
         gl.useProgram(meshDepth.p); gl.uniformMatrix4fv(meshDepth.u.uVP, false, sunVP); gl.uniformMatrix4fv(meshDepth.u.uM, false, pen.M);
-        gl.bindVertexArray(pencil.vao); gl.drawArrays(gl.TRIANGLES, 0, pencil.count);
+        /* no pencil (Faisal) */
         gl.uniformMatrix4fv(meshDepth.u.uM, false, IDENT);
         
         gl.bindVertexArray(null);
@@ -2568,7 +2569,7 @@ void main(){
       gl.uniformMatrix4fv(mesh.u.uVP, false, VP);
       gl.uniformMatrix4fv(mesh.u.uM, false, pen.M);
       lighting(mesh);
-      gl.bindVertexArray(pencil.vao); gl.drawArrays(gl.TRIANGLES, 0, pencil.count);
+      /* no pencil (Faisal) */
       gl.uniformMatrix4fv(mesh.u.uM, false, IDENT);
       
       gl.bindVertexArray(null);
