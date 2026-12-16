@@ -180,6 +180,16 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .rs b{font-size:150px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.rs span{font-weight:900;font-size:32px;color:#28027B;margin-top:6px}
 .rs.g b{color:#2E8A04}.rs.r b{color:#E0301E}.rs.c b{color:#8A7FBF}
 .rsub{position:absolute;left:30px;right:30px;top:520px;color:#28027B;font-weight:900;font-size:28px;text-align:center}
+
+.rpan{position:absolute;left:30px;right:30px;top:178px;bottom:104px;background:#FFF0DA;border-radius:24px;box-shadow:0 6px 18px rgba(40,2,123,.12)}
+.rpan .area{inset:14px 20px}
+.rpan .br{color:#28027B}.rpan .br .nm{width:130px;font-size:15px}.rpan .br .k{font-size:15px;width:26px}.rpan .br .t{width:360px}
+.eng{color:#28027B;font-weight:900;font-size:22px;background:#FED70B;border-radius:999px;padding:8px 20px;box-shadow:0 4px 0 #C99A00;text-decoration:none}
+
+.rpan .br{gap:10px}.rpan .br .k{width:28px;text-align:right;color:#5B4A9E}.rpan .br .nm{width:124px;font-weight:900}
+.rpan .br .mv{width:42px;text-align:center;font-size:15px;color:#B9B4CC}.rpan .br .mv.up{color:#2E8A04}.rpan .br .mv.dn{color:#E0301E}.rpan .br .nm{font-size:17px}.rpan .br .k{font-size:16px}.rpan .br .f{font-size:14px}.rpan .br .t{width:350px}
+.rpan .area{inset:16px 26px 16px 30px}
+.rpan::after{content:'';position:absolute;left:50%;top:18px;bottom:18px;width:2px;background:#F0E2C8}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -311,7 +321,7 @@ function host(){
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
   if(ph==='final')$('fr').innerHTML='<a href="engine.html" style="color:#FED70B">▶ open the engine</a>';else $('fr').textContent='Press → or Space for next';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
-  page.classList.toggle('lob',ph==='lobby'||ph==='decide'||ph==='report');
+  page.classList.toggle('lob',true);
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:6,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:200px;text-align:center">Type the link</div>'}
     bd.innerHTML=`<div class="lob3"><img class="art" src="lobby_art.webp" alt="Egyptian Tycoon · عربية كبدة"><div class="vd"></div>
     <div class="rt3"><div class="hl3">You just inherited<br>a liver cart in <b>Shubra</b>.</div><div class="jc3"><div class="qr3">${svgq}</div><div><div class="k">GAME CODE</div><div class="code">${String(g.code).split('').map(c=>`<i>${c}</i>`).join('')}</div></div></div></div>
@@ -345,17 +355,20 @@ function host(){
     <div class="bbar"><div class="hint" style="font-size:30px">🏁 Next: the race</div><div class="hint">${s.round<3?'Day '+(s.round+1)+' after that':'Then the final result'}</div></div></div>`}return}
   if(ph==='board'||ph==='final'){const k=(ph==='final'?'f':'b')+s.round;$('tt').textContent=ph==='final'?'Final result':'The race after round '+s.round;if(boardDrawn!==k){boardDrawn=k;race(s.round)}}}
  // locked race board: totals count up, bars swap only on overtakes
- let P=[];function race(r){const bd=$('bd');bd.innerHTML='<div class="area" id="ar"></div>';const ar=$('ar');
+ let P=[];function race(r){const bd=$('bd'),fin=st.phase==='final',nd=DAYS[r];
+  bd.innerHTML=`<div class="brf"><img class="brl" src="logo.png" alt=""><div class="brh"><span class="pill">${fin?'FINAL RESULT':'AFTER DAY '+r+' OF 3'}</span><div class="bt">${fin?'🏆 The <b>winner</b>':'🏁 The <b>race</b>'}</div></div>
+  <div class="rpan"><div class="area" id="ar"></div></div>
+  <div class="bbar"><div class="hint" style="font-size:28px">${fin?'Thanks for playing · Egyptian Tycoon':'Next: Day '+(r+1)+' · '+nd.title.replace('Shubra · ','')}</div>${fin?'<a class="eng" href="engine.html">▶ open the engine</a>':''}</div></div>`;const ar=$('ar');
   const tot=(p,n)=>p.r.filter(x=>x.round<=n).reduce((a,x)=>a+x.profit,0);
-  const data=st.board.map(p=>({n:p.name,a:tot(p,r-1),b:tot(p,r)}));const N=data.length,PER=Math.max(10,Math.ceil(N/2)),ROW=Math.min(29,Math.floor(560/PER)),COLX=600;
+  const data=st.board.map(p=>({n:p.name,a:tot(p,r-1),b:tot(p,r)}));const N=data.length,PER=Math.max(10,Math.ceil(N/2)),ROW=Math.min(40,Math.floor(400/PER)),COLX=600;
   const MAX=Math.max(1,...data.map(d=>Math.max(Math.abs(d.a),Math.abs(d.b))));
-  P=data.map(d=>{const el=document.createElement('div');el.className='br';el.innerHTML='<span class="k"></span><span class="nm"></span><div class="t"><div class="f"></div></div><span class="mv"></span>';el.querySelector('.nm').textContent=d.n;ar.appendChild(el);return{...d,v:d.a,el,k:el.querySelector('.k'),fl:el.querySelector('.f'),mv:el.querySelector('.mv'),rank:0}});
+  P=data.map(d=>{const el=document.createElement('div');el.className='br';el.innerHTML='<span class="k"></span><span class="nm"></span><span class="mv"></span><div class="t"><div class="f"></div></div>';el.querySelector('.nm').textContent=d.n;ar.appendChild(el);return{...d,v:d.a,el,k:el.querySelector('.k'),fl:el.querySelector('.f'),mv:el.querySelector('.mv'),rank:0}});
   const pos=(p,rk)=>{const i=rk-1;p.el.style.transform=`translate(${Math.floor(i/PER)*COLX}px,${(i%PER)*ROW}px)`};
   const paint=()=>{const so=[...P].sort((x,y)=>y.v-x.v||x.n.localeCompare(y.n));so.forEach((p,i)=>{const nr=i+1;if(nr!==p.rank){p.rank=nr;pos(p,nr);p.k.textContent=nr}
    p.fl.style.width=Math.max(12,Math.abs(p.v)/MAX*100)+'%';p.fl.textContent=fs(p.v);p.fl.style.background=p.v<0?'#F3331F':nr<=3&&p.v>0?'#40B604':'#3B1E9A'})};
   [...P].sort((x,y)=>y.a-x.a||x.n.localeCompare(y.n)).forEach((p,i)=>{p.rank=i+1;pos(p,i+1);p.k.textContent=i+1});const before=new Map(P.map(p=>[p,p.rank]));paint();
   P.forEach((p,i)=>p.sp=.75+((i*37)%50)/100);const t0=performance.now(),DUR=8000;
   (function step(now){const gg=Math.min(1,(now-t0)/DUR);P.forEach(p=>{const gi=Math.min(1,gg/p.sp);p.v=p.a+(p.b-p.a)*(1-Math.pow(1-gi,2))});paint();
-   if(gg<1&&P.some(p=>p.v!==p.b))requestAnimationFrame(step);else{P.forEach(p=>{p.v=p.b});paint();P.forEach(p=>{const d=before.get(p)-p.rank;p.mv.textContent=d===0?'·':(d>0?'▲':'▼')+Math.abs(d);p.mv.className='mv '+(d>0?'up':d<0?'dn':'')});ar.classList.add('done')}})(t0)}
+   if(gg<1&&P.some(p=>p.v!==p.b))requestAnimationFrame(step);else{P.forEach(p=>{p.v=p.b});paint();P.forEach(p=>{const d=before.get(p)-p.rank;p.mv.textContent=d===0?'–':(d>0?'▲':'▼')+Math.abs(d);p.mv.className='mv '+(d>0?'up':d<0?'dn':'')});ar.classList.add('done');if(fin){const w=[...P].sort((x,y)=>y.b-x.b)[0];const bt=document.querySelector('.brf .bt');if(w&&bt){bt.innerHTML='🏆 <b></b> wins!';bt.querySelector('b').textContent=w.n}}}})(t0)}
 }
 </script></body></html>
