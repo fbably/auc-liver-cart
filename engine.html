@@ -42,11 +42,63 @@ html,body{margin:0;height:100%;background:#DCE0E7;overflow:hidden}
 .tag2 .s{font-family:JBMono;font-weight:800;font-size:12.5px;letter-spacing:.08em;color:#3B1E9A;margin-top:4px}
 </style>
 <style>
+
+/* v3: dark void */
+#stage.v3{background:radial-gradient(ellipse 60% 55% at 50% 62%,#1b1640 0%,#0b0b22 45%,#05060f 100%);color:#EEF0FF}
+#void{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}#stage.v3 #void{display:block}
+#void .grid{position:absolute;left:-60%;right:-60%;top:52%;height:120%;transform:perspective(700px) rotateX(72deg);transform-origin:50% 0;
+ background-image:linear-gradient(rgba(140,110,255,.55) 2px,transparent 2px),linear-gradient(90deg,rgba(140,110,255,.55) 2px,transparent 2px);background-size:120px 120px;
+ -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.15),#000 30%,#000 60%,transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.15),#000 30%,#000 60%,transparent)}
+#void .glow{position:absolute;left:10%;right:10%;top:46%;height:30%;background:radial-gradient(ellipse at 50% 50%,rgba(120,80,255,.35),transparent 70%);filter:blur(20px)}
+.pan.v3pan{left:0;top:0;width:1600px;height:900px;padding:0;background:none;border:0;box-shadow:none}
+.v3h{position:absolute;left:72px;top:64px;right:72px}
+.v3h .h{margin-left:-5px;font:700 88px/.9 Oswald;letter-spacing:.015em;color:#fff;text-transform:uppercase}
+.v3h .lead{font:500 24px/1.35 InterV;color:#A9AECB;margin-top:14px}
+.v3h .h .n{color:var(--acc);margin-right:22px}.v3h .ix{position:absolute;right:0;top:4px;font:700 24px/1 'Courier New',monospace;letter-spacing:.12em;color:var(--acc)}
+.v3z{position:absolute;top:262px;display:flex;flex-direction:column;gap:14px}
+.v3cap{font:700 13px/1 'Courier New',monospace;letter-spacing:.16em;color:#7F86A8;text-transform:uppercase;margin:6px 0 -4px 2px}
+.v3g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.v3s{position:relative;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-radius:8px;
+ background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.07);border-left:4px solid var(--acc);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 30px -20px #000}
+.v3s .k{font:600 22px/1 InterV;color:#D9DCF0}.v3s .v{font:700 30px/1 Oswald;color:var(--acc);letter-spacing:.01em}
+.v3s i{position:absolute;left:18px;bottom:8px;height:4px;border-radius:2px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.v3s.hero{height:76px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 26%,transparent),rgba(255,255,255,.04))}
+.v3s.hero .k{font:800 22px/1 InterV;letter-spacing:.08em;color:#fff;text-transform:uppercase}.v3s.hero .v{font-size:44px}
+.v3ref{position:absolute;font:700 13px/1 'Courier New',monospace;letter-spacing:.16em;color:#7F86A8;text-align:center;width:300px}
+
+.v3t{position:absolute;white-space:nowrap}
+.v3t .h{font:700 96px/.9 Oswald;letter-spacing:.015em;color:#fff;text-transform:uppercase}.v3t .h .n{color:var(--acc);margin-inline-end:24px}
+.v3t .lead{font:500 24px/1.35 InterV;color:#A9AECB;margin-top:14px;white-space:normal;max-width:600px}
+.v3t.vl{left:56px;bottom:80px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.v3t.vl .h,.v3t.vr .h{font-size:130px}
+.v3t.vr{right:56px;top:80px;writing-mode:vertical-rl}
+.v3t.tl{left:72px;top:64px}.v3t.tr{right:72px;top:64px;text-align:right}.v3t.tr .lead{margin-left:auto}
+.v3t.tc{left:0;right:0;top:56px;text-align:center}.v3t.tc .lead{margin:14px auto 0}
+.v3t.bl{left:72px;bottom:56px}.v3t.br{right:72px;bottom:56px;text-align:right}.v3t.br .lead{margin-left:auto}
+.v3t.bc{left:0;right:0;bottom:48px;text-align:center}.v3t.bc .lead{margin:14px auto 0}
+.v3lead{font:500 24px/1.35 InterV;color:#A9AECB;margin-bottom:10px}
+#stage.v3 .tag .n{color:var(--acc)}#stage.v3 .tag .nm{color:#fff}#stage.v3 .tag .sp{color:#A9AECB}#stage.v3 .mark .e{color:#9B8BFF}#stage.v3 .mark .t{color:#fff}#stage.v3 .mark .s{color:#A9AECB}
 #ui,#fui,#mk{transition:none}.ctl{position:absolute;right:24px;bottom:18px;display:flex;gap:8px;z-index:9}
 .ctl button{font-family:JBMono;font-weight:800;font-size:12px;letter-spacing:.18em;background:rgba(255,255,255,.6);border:1.5px solid #1B2330;color:#1B2330;padding:8px 12px;cursor:pointer}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-</head><body><div id="stage">
+<style>
+.pan.glass{left:900px;width:640px;padding:36px 38px 26px;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.22));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 30px 60px -28px rgba(27,35,48,.45),0 2px 6px rgba(27,35,48,.06)}
+.pan.glass .hd{display:flex;align-items:flex-end;gap:14px}.pan.glass .hd .n{font:700 88px/.85 Oswald;color:#3B1E9A}.pan.glass .hd .h{font:700 52px/1 Oswald;letter-spacing:.03em}
+.pan.glass .lead{font:500 18px/1.4 InterV;color:#3a4352;margin:14px 0 16px}
+.gr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 0;border-top:1px solid rgba(27,35,48,.10)}
+.gr .k{font:700 23px/1 Oswald;letter-spacing:.03em}.gr .d{font:500 15.5px/1.3 InterV;color:#56606f;margin-top:5px}.gr .v{font:700 25px Oswald;color:#3B1E9A}
+</style>
+<style>
+.hd2{position:absolute;left:64px;top:78px}.hd2 .n{font:700 112px/.85 Oswald;color:#3B1E9A}.hd2 .h{font:700 96px/.85 Oswald;margin-left:18px;color:#141821;letter-spacing:.01em}
+.hd2 .lead{font:600 27px/1.3 InterV;color:#1B2330;margin-top:16px}.hd2 .bar{display:block;width:124px;height:10px;background:#F7CB2D;margin-top:18px}
+.pan.strips{left:946px;width:620px;top:0;background:none;border:0;box-shadow:none;padding:0}
+.st{position:relative;height:60px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);box-shadow:0 1px 0 rgba(27,35,48,.06),0 10px 24px -18px rgba(27,35,48,.35)}
+.st .k{font:700 34px/1 Oswald;letter-spacing:.01em;color:#141821;margin-left:28px}
+.st.res{background:#3B1E9A;margin-top:22px}.st.res .k{color:#fff}.st .v{position:relative;height:60px;display:flex;align-items:center;padding:0 20px 0 52px;font:700 34px/1 Oswald;color:#3B1E9A;background:#F9DC6B;clip-path:polygon(34px 0,100% 0,100% 100%,0 100%)}
+</style>
+</head><body><div id="stage"><div id="void"><div class="glow"></div><div class="grid"></div></div>
 <canvas id="gl" width="1600" height="900"></canvas><svg id="ln" width="1600" height="900"></svg>
 <div id="ui"></div><div id="fui"></div>
 <div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
@@ -61,12 +113,13 @@ const stage=document.getElementById('stage');function fit(){const k=Math.min(inn
 const W=1600,H=900;
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W,H,false);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
+const V3=true;if(V3)document.getElementById('stage').classList.add('v3');
 const scene=new THREE.Scene();
-const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.85;
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=V3?.28:.85;if(V3)R.toneMappingExposure=.85;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.ShadowMaterial({opacity:.09}));floor.rotation.x=-Math.PI/2;floor.position.y=FLOORY;floor.receiveShadow=true;scene.add(floor);
-const key=new THREE.DirectionalLight('#fff',1.4);key.position.set(5,22,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=9;key.shadow.blurSamples=16;key.shadow.bias=-.0006;Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:80});key.shadow.radius=14;scene.add(key);
-scene.add(new THREE.HemisphereLight('#fff','#c9ced6',.55));
-const M={alu:(r=.3)=>new THREE.MeshPhysicalMaterial({color:'#C9CED6',metalness:1,roughness:r}),steel:(r=.2)=>new THREE.MeshPhysicalMaterial({color:'#9AA3AE',metalness:1,roughness:r}),
+const key=new THREE.DirectionalLight(V3?'#cfc8ff':'#fff',V3?.75:1.4);key.position.set(5,22,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=9;key.shadow.blurSamples=16;key.shadow.bias=-.0006;Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:80});key.shadow.radius=14;scene.add(key);
+scene.add(new THREE.HemisphereLight(V3?'#9d8cff':'#fff',V3?'#120c2a':'#c9ced6',V3?.25:.55));
+const M={alu:(r=.3)=>new THREE.MeshPhysicalMaterial({color:V3?'#262A36':'#C9CED6',metalness:V3?.55:1,roughness:V3?Math.max(r,.5):r,clearcoat:V3?.15:0}),steel:(r=.2)=>new THREE.MeshPhysicalMaterial({color:V3?'#3A4050':'#9AA3AE',metalness:V3?.7:1,roughness:V3?Math.max(r,.32):r}),
  anod:(c,r=.35)=>new THREE.MeshPhysicalMaterial({color:c,metalness:.6,roughness:r,clearcoat:.4}),graph:(r=.55)=>new THREE.MeshPhysicalMaterial({color:'#2A2F38',metalness:.3,roughness:r,clearcoat:.25}),
  dark:()=>new THREE.MeshPhysicalMaterial({color:'#14171c',roughness:.55,metalness:.2}),glass:()=>new THREE.MeshPhysicalMaterial({color:'#e4edf7',roughness:.03,transparent:true,opacity:.26,clearcoat:1,depthWrite:false}),
  glow:(c,i=1)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.4})};
@@ -80,61 +133,145 @@ function hub(h){const g=G(cyl(.24,h,M.steel(.18),48));for(let i=0;i<8;i++){const
 function teeth(r,n,h,m,inward=false,depth=.14){const g=new THREE.Group(),geo=new THREE.BoxGeometry(depth,h,r*Math.PI*2/n*.5);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,t=mesh(geo,m);const rr=inward?r-depth/2:r+depth/2;t.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr);t.rotation.y=-a;g.add(t)}return g}
 function gear(r,n,h,m){return G(cyl(r,h,m,64),teeth(r,n,h,m),cyl(.22,h+.02,M.steel(),32))}
 const parts=[];
-// 01 CONTROLS: what the player sets
-{const g=G(lathe([[0,-.12],[1.95,-.12],[2.02,-.06],[2.02,.06],[1.92,.12],[0,.12]],M.alu(.28)));
- const sel=[[-1.05,-.55,5,2],[0,-1.05,3,1],[1.05,-.55,4,0]];sel.forEach(([x,z,n,v])=>{const k=G(cyl(.36,.26,M.anod(C.purple,.3),48),at(mesh(new THREE.BoxGeometry(.05,.03,.26),M.glow('#F2C200',.7)),0,.145,-.18));
-  const a0=Math.PI*.8,span=Math.PI*1.4;k.position.set(x,.25,z);k.rotation.y=-(a0+v/(n-1)*span)+Math.PI/2;g.add(k);
-  for(let j=0;j<n;j++){const ta=a0+j/(n-1)*span;const t=mesh(new THREE.BoxGeometry(.14,.025,.035),j===v?M.glow('#F2C200',.7):M.dark());t.position.set(x+Math.cos(ta)*.52,.13,z+Math.sin(ta)*.52);t.rotation.y=-ta;g.add(t)}});
- for(let i=0;i<5;i++){const x=-.9+i*.45,z=.75;g.add(at(mesh(new THREE.BoxGeometry(.24,.06,.36),M.dark()),x,.15,z));const on=i<2;const sw=mesh(new THREE.BoxGeometry(.12,.12,.14),on?M.glow('#F2C200',.6):M.steel());sw.position.set(x,.22,z+(on?-.08:.08));g.add(sw)}
- g.add(at(hub(.4),0,0,0));parts.push([g,'01','CONTROLS','What the player sets. Nothing else is theirs.','PRICE · RECIPE · MENU · STOCK<br>GEAR · FORMAT · CAMPAIGN · MOVE'])}
-// 02 CROWD: intake turbine
-{const g=G(lathe([[1.9,-.24],[2.0,-.24],[2.0,.24],[1.9,.24],[1.9,-.24]],M.alu(.3)),band(2.04,.1,M.anod(C.sky,.3)));
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2,b=mesh(new THREE.BoxGeometry(1.42,.03,.4),M.alu(.24));b.position.set(Math.cos(a)*1.08,0,Math.sin(a)*1.08);b.rotation.set(.6,-a,0,'YXZ');g.add(b)}
- g.add(cyl(.46,.32,M.steel(.2),48));for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.4,s=mesh(new THREE.BoxGeometry(1.9,.05,.08),M.graph());s.position.set(Math.cos(a)*.95,-.22,Math.sin(a)*.95);s.rotation.y=-a;g.add(s)}
- parts.push([g,'02','CROWD','Passers-by, split by session, day kind and weather.','50 STREETS · 1,500–14,500 A DAY'])}
-// 03 PULL: stator ring of copper coils that draws customers in
-{const cu=new THREE.MeshPhysicalMaterial({color:'#B8733A',metalness:1,roughness:.32});const g=G(lathe([[1.55,-.16],[2.0,-.16],[2.0,.16],[1.55,.16],[1.55,-.16]],M.graph(.45)),band(2.04,.1,M.anod(C.violet,.3)));
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const c=mesh(new THREE.TorusGeometry(.2,.09,12,24),cu);c.scale.set(1,1,1.6);c.position.set(Math.cos(a)*1.32,.02,Math.sin(a)*1.32);c.rotation.y=-a;g.add(c);
-  const core=mesh(new THREE.BoxGeometry(.5,.14,.12),M.steel(.3));core.position.set(Math.cos(a)*1.32,.02,Math.sin(a)*1.32);core.rotation.y=-a;g.add(core)}
- g.add(at(hub(.34),0,0,0));parts.push([g,'03','PULL','How hard the stand draws people in.','LOOKS × FORMAT × LAST WEEK’S SCORE × CAMPAIGN'])}
+// 01 CONTROLS: eight controls, one per decision on the card
+{const g=G(lathe([[0,-.12],[1.95,-.12],[2.02,-.06],[2.02,.06],[1.92,.12],[0,.12]],M.alu(.28)));const Y=.12;const A={};
+ const knob=(x,z,n,v,key)=>{const k=G(cyl(.3,.24,M.anod(C.purple,.3),48),at(mesh(new THREE.BoxGeometry(.045,.03,.22),M.glow('#F2C200',.7)),0,.135,-.15));const a0=Math.PI*.8,span=Math.PI*1.4;
+  k.position.set(x,Y+.12,z);k.rotation.y=-(a0+v/(n-1)*span)+Math.PI/2;g.add(k);
+  for(let j=0;j<n;j++){const ta=a0+j/(n-1)*span;const t=mesh(new THREE.BoxGeometry(.12,.025,.03),j===v?M.glow('#F2C200',.7):M.dark());t.position.set(x+Math.cos(ta)*.44,Y+.01,z+Math.sin(ta)*.44);t.rotation.y=-ta;g.add(t)}A[key]=[x,Y+.26,z]};
+ knob(-.7,-1.0,5,2,'PRICE STEP');knob(.7,-1.0,3,1,'RECIPE');knob(-.7,-.25,4,0,'CAMPAIGN');
+ // menu: five switches, liver on
+ for(let i=0;i<5;i++){const x=-1.3+i*.3,z=.45;g.add(at(mesh(new THREE.BoxGeometry(.22,.06,.32),M.dark()),x,Y+.03,z));const on=i<1;const sw=mesh(new THREE.BoxGeometry(.11,.11,.12),on?M.glow('#F2C200',.6):M.steel());sw.position.set(x,Y+.1,z+(on?-.07:.07));g.add(sw)}A['MENU']=[-1.3,Y+.15,.45];
+ // format: five stepped blocks, cart to chain, the cart lit
+ for(let i=0;i<5;i++){const x=.3+i*.22,h=.08+i*.07;g.add(at(mesh(new THREE.BoxGeometry(.17,h,.26),i===0?M.glow('#F2C200',.55):M.anod(C.purple,.35)),x,Y+h/2,-.25))}A['FORMAT']=[1.18,Y+.4,-.25];
+ // stock: a slider in a track
+ g.add(at(mesh(new THREE.BoxGeometry(1.1,.03,.1),M.dark()),-.6,Y+.015,1.1));g.add(at(mesh(new THREE.BoxGeometry(.16,.12,.24),M.glow('#F2C200',.55)),-.8,Y+.06,1.1));A['STOCK']=[-1.15,Y+.03,1.1];
+ // gear: four level bars, one per station
+ [.25,.25,.25,.25].forEach((l,i)=>{const x=.4+i*.24;g.add(at(mesh(new THREE.BoxGeometry(.14,.5,.14),M.dark()),x,Y+.25,.45));g.add(at(mesh(new THREE.BoxGeometry(.15,.5*l,.15),M.glow('#F2C200',.55)),x,Y+.25*l,.45))});A['GEAR']=[1.12,Y+.5,.45];
+ // move: a two-way lever, set to stay
+ g.add(at(mesh(new THREE.BoxGeometry(.6,.05,.26),M.dark()),.65,Y+.025,1.1));const lev=G(at(cyl(.035,.42,M.steel(.2),16),0,.21,0),at(new THREE.Mesh(new THREE.SphereGeometry(.08,24,16),M.anod(C.purple,.3)),0,.42,0));lev.position.set(.65,Y+.05,1.1);lev.rotation.z=.5;g.add(lev);A['MOVE']=[.95,Y+.05,1.1];
+ g.add(at(hub(.4),0,0,0));g.userData.A=A;parts.push([g,'01','CONTROLS','What the player sets. Nothing else is theirs.',''])}
+// 02 CROWD: six elements, one per row on the card
+{const g=G(lathe([[0,-.14],[1.95,-.14],[2.02,-.08],[2.02,.08],[1.92,.14],[0,.14]],M.alu(.3)),band(2.06,.1,M.anod(C.sky,.3)));const Y=.14;
+ // street: the intake fan at the centre
+ const fan=G(cyl(.62,.08,M.dark(),64));for(let i=0;i<10;i++){const a=i/10*Math.PI*2,bl=mesh(new THREE.BoxGeometry(.5,.03,.16),M.anod(C.sky,.28));bl.position.set(Math.cos(a)*.32,.06,Math.sin(a)*.32);bl.rotation.set(.5,-a,0,'YXZ');fan.add(bl)}
+ fan.add(at(cyl(.12,.14,M.steel(.2),32),0,.06,0));fan.position.set(0,Y+.04,.05);g.add(fan);
+ // sessions: three arcs over the top, sized by their share of the day (25 · 30 · 45)
+ const arc=(a0,a1,col)=>{const sh=new THREE.Shape();sh.absarc(0,0,1.62,a0,a1,false);sh.absarc(0,0,1.08,a1,a0,true);const geo=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:false,curveSegments:48});geo.rotateX(Math.PI/2);const m=mesh(geo,M.anod(col,.3));m.position.y=Y+.16;g.add(m)};
+ if(V3){[.25,.30,.45].forEach((f,i)=>{const z=-1.25+i*.3,L=1.9,x0=-1.05;g.add(at(mesh(new THREE.BoxGeometry(L,.08,.16),M.dark()),x0+L/2,Y+.05,z));const b=mesh(new THREE.BoxGeometry(L*f/.45,.11,.17),M.glow('#4FB3FF',.6));b.position.set(x0+L*f/.45/2,Y+.07,z);g.add(b)})}
+ else{const gap=.06,span=Math.PI-gap*2;let a0=Math.PI+gap;[[.25,'#9EC9FF'],[.30,'#4C9BF0'],[.45,'#1F4FB8']].forEach(([sh,col])=>{const a1=a0+span*sh-gap;arc(a0,a1,col);a0=a1+gap})}
+ // day kind: a four-way selector, on weekday
+ const dial=(x,z,n,v,col)=>{const k=G(cyl(.26,.22,M.anod(col,.3),48),at(mesh(new THREE.BoxGeometry(.04,.03,.2),M.glow('#F2C200',.7)),0,.125,-.13));const a0=Math.PI*.8,sp=Math.PI*1.4;k.position.set(x,Y+.11,z);k.rotation.y=-(a0+v/(n-1)*sp)+Math.PI/2;g.add(k);
+  for(let j=0;j<n;j++){const ta=a0+j/(n-1)*sp,t=mesh(new THREE.BoxGeometry(.11,.025,.03),j===v?M.glow('#F2C200',.7):M.dark());t.position.set(x+Math.cos(ta)*.38,Y+.01,z+Math.sin(ta)*.38);t.rotation.y=-ta;g.add(t)}};
+ dial(-.85,1.05,4,0,C.purple);
+ // weather: a little sun over a cloud bank, on fair
+ const sun=G(new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),M.glow('#F2C200',.9)));for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=mesh(new THREE.BoxGeometry(.12,.03,.035),M.glow('#F2C200',.7));r.position.set(Math.cos(a)*.29,0,Math.sin(a)*.29);r.rotation.y=-a;sun.add(r)}
+ sun.position.set(.85,Y+.2,.98);g.add(sun);g.add(at(mesh(new THREE.BoxGeometry(.56,.1,.2),M.steel(.25)),.9,Y+.05,1.16));
+ g.add(at(hub(.3),0,0,0));parts.push([g,'02','CROWD','How many people walk past.',''])}
+// 03 PULL: five coils, one per factor on the card, around the core they feed
+{const cu=new THREE.MeshPhysicalMaterial({color:'#B8733A',metalness:1,roughness:.32});const Y=.14;
+ const g=G(lathe([[0,-.14],[1.95,-.14],[2.02,-.08],[2.02,.08],[1.92,.14],[0,.14]],M.graph(.45)),band(2.06,.1,M.anod(C.violet,.3)));
+ const F=[1.0,.68,1.0,1.0,1.0];
+ F.forEach((f,i)=>{const a=-Math.PI/2+i/5*Math.PI*2,r=1.25,sc=.75+.35*f;const c=G(mesh(new THREE.TorusGeometry(.26,.12,16,32),cu),at(mesh(new THREE.BoxGeometry(.62,.16,.14),M.steel(.3)),0,0,0));
+  c.children[0].rotation.x=Math.PI/2;c.children[0].scale.set(1,1.6,1);c.scale.setScalar(sc);c.position.set(Math.cos(a)*r,Y+.14*sc,Math.sin(a)*r);c.rotation.y=-a;g.add(c);
+  g.add(at(mesh(new THREE.BoxGeometry(.06,.02,.06),M.glow('#F2C200',.6)),Math.cos(a)*(r-.5),Y+.01,Math.sin(a)*(r-.5)))});
+ const core=G(cyl(.42,.24,M.anod(C.violet,.3),48),at(cyl(.3,.06,M.glow('#8B6FE8',.9),48),0,.14,0));core.position.y=Y+.12;g.add(core);
+ g.add(at(hub(.34),0,0,0));parts.push([g,'03','PULL','How many of them stop.',''])}
 // 04 VALUE: funnel sieve, four hole sizes for the four customer types
 {const cone=lathe([[.4,-.3],[1.95,.16],[2.02,.16],[2.02,.24],[1.9,.24],[.36,-.22]],Object.assign(M.alu(.3),{side:THREE.DoubleSide}));const g=G(cone,band(2.06,.1,M.anod(C.purple,.3)));g.children[1].position.y=.2;
- const disc=new THREE.CircleGeometry(1,20),dm=new THREE.MeshBasicMaterial({color:'#8B6FE8',side:THREE.DoubleSide});const zones=[[1.72,26,.13],[1.4,22,.105],[1.08,18,.08],[.76,13,.055]];
- zones.forEach(([rr,n,hs],z)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+z*.2,y=-.3+(rr-.4)*(.46/1.55)+.105;const d=new THREE.Mesh(disc,dm);d.scale.setScalar(hs);d.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);
+ const disc=new THREE.CircleGeometry(1,20),ZC=['#CDBEFF','#A58CF5','#7B57E6','#4A22B8'].map(c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));const zones=[[1.72,26,.13],[1.4,22,.105],[1.08,18,.08],[.76,13,.055]];
+ zones.forEach(([rr,n,hs],z)=>{hs*=1.25;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+z*.2,y=-.3+(rr-.4)*(.46/1.55)+.105;const d=new THREE.Mesh(disc,ZC[z]);d.scale.setScalar(hs);d.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);
   const nrm=new THREE.Vector3(-.297*Math.cos(a),1,-.297*Math.sin(a)).normalize();d.lookAt(d.position.clone().add(nrm));g.add(d)}});
- g.add(at(hub(.5),0,-.1,0));parts.push([g,'04','VALUE','Price against each type’s sensitivity, times recipe quality.','4 TYPES · SENSITIVITY 0.8–2.5 · CAP 1.6'])}
-// 05 KITCHEN: grill grate over the stock tank
-{const g=G(cyl(1.6,.8,M.glass(),96,true),at(cyl(1.5,.44,new THREE.MeshPhysicalMaterial({color:'#7E2416',roughness:.22,clearcoat:1}),96),0,-.16,0),
-  at(lathe([[1.3,-.05],[1.92,-.05],[1.92,.05],[1.3,.05],[1.3,-.05]],M.alu()),0,.43,0),at(cyl(1.92,.1,M.alu(),128),0,-.43,0),at(band(1.96,.06,M.anod(C.red,.3)),0,.49,0));
- for(let i=0;i<4;i++){const a=(i+.5)/4*Math.PI*2;g.add(at(cyl(.06,.8,M.steel(),16),Math.cos(a)*1.78,0,Math.sin(a)*1.78))}
- for(let i=-4;i<=4;i++){const L=2*Math.sqrt(Math.max(0,1.3*1.3-(i*.28)**2));if(L>0)g.add(at(cyl(.04,L,M.steel(.25),12),i*.28,.5,0)).children.slice(-1)[0].rotation.z=Math.PI/2}
- g.add(at(hub(.9),0,0,0));parts.push([g,'05','KITCHEN','Orders cut by grill speed first, then by stock bought.','LINES × 40 AN HOUR × GRILL × TILL × CREW'])}
+ // price & recipe: the valve at the bottom of the funnel, set to standard
+ const v=G(cyl(.3,.2,M.anod(C.purple,.3),48),at(mesh(new THREE.BoxGeometry(.045,.03,.24),M.glow('#F2C200',.7)),0,.115,-.12));v.position.set(0,-.12,0);g.add(v);
+ g.add(at(hub(.5),0,-.35,0));parts.push([g,'04','VALUE','Whether the price feels worth it.',''])}
+// 05 KITCHEN: five inputs: the orders, the grill line, its speed, the hours, the stock
+{const Y=.14;const g=G(lathe([[0,-.14],[1.95,-.14],[2.02,-.08],[2.02,.08],[1.92,.14],[0,.14]],M.alu(.3)),band(2.06,.1,M.anod(C.red,.3)));
+ // orders wanted: an order counter reading 167
+ {const oc=G();oc.position.set(.1,Y,-1.15);g.add(oc);
+  oc.add(at(mesh(new THREE.BoxGeometry(1.15,.16,.5),M.steel(.18)),0,.08,0));
+  oc.add(at(mesh(new THREE.BoxGeometry(1.0,.02,.38),M.dark()),0,.165,0));
+  '167'.split('').forEach((d,n)=>{const cv=document.createElement('canvas');cv.width=160;cv.height=200;const x=cv.getContext('2d');const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#C9C3B6');gr.addColorStop(.3,'#FBF7EE');gr.addColorStop(.7,'#FBF7EE');gr.addColorStop(1,'#C9C3B6');x.fillStyle=gr;x.fillRect(0,0,160,200);x.fillStyle='#14121F';x.font='bold 170px Oswald, Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d,80,110);
+   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const p=mesh(new THREE.PlaneGeometry(.27,.33),new THREE.MeshBasicMaterial({map:tx}));p.rotation.x=-Math.PI/2;p.position.set(-.31+n*.31,.18,0);oc.add(p)});
+  oc.add(at(new THREE.Mesh(new THREE.SphereGeometry(.08,24,16),M.anod(C.red,.3)),.66,.12,0))}
+ // grill line: one grate
+ g.add(at(mesh(new THREE.BoxGeometry(.9,.1,.7),M.dark()),.9,Y+.05,-.4));for(let i=0;i<6;i++)g.add(at(mesh(new THREE.BoxGeometry(.78,.05,.04),M.glow('#E2551E',.55)),.9,Y+.12,-.65+i*.1));
+ // stock: the liver tank, filled to 150 portions
+ g.add(at(cyl(.44,.7,M.glass(),48,true),-.95,Y+.35,-.4));g.add(at(cyl(.4,.5,new THREE.MeshPhysicalMaterial({color:'#7E2416',roughness:.22,clearcoat:1}),48),-.95,Y+.25,-.4));
+ // speed: a dial set to 40 an hour
+ const k=G(cyl(.28,.22,M.anod(C.red,.3),48),at(mesh(new THREE.BoxGeometry(.045,.03,.22),M.glow('#F2C200',.7)),0,.125,-.13));const a0=Math.PI*.8,sp=Math.PI*1.4;k.position.set(-.8,Y+.11,.85);k.rotation.y=-(a0+.45*sp)+Math.PI/2;g.add(k);
+ for(let j=0;j<9;j++){const ta=a0+j/8*sp,t=mesh(new THREE.BoxGeometry(.1,.025,.03),j<=3?M.glow('#F2C200',.6):M.dark());t.position.set(-.8+Math.cos(ta)*.4,Y+.01,.85+Math.sin(ta)*.4);t.rotation.y=-ta;g.add(t)}
+ // hours: a clock face with 16 of 24 hours lit
+ {const cx=.6,cz=.85,ck=G();ck.position.set(cx,Y,cz);g.add(ck);
+  const bez=mesh(new THREE.TorusGeometry(.47,.05,16,64),M.steel(.15));bez.rotation.x=Math.PI/2;bez.position.y=.07;ck.add(bez);
+  ck.add(at(cyl(.46,.08,M.graph(.35),64),0,.04,0));
+  const track=mesh(new THREE.TorusGeometry(.34,.035,12,96),M.dark());track.rotation.x=Math.PI/2;track.position.y=.1;ck.add(track);
+  const lit=mesh(new THREE.TorusGeometry(.34,.045,12,96,Math.PI*2*16/24),M.glow('#F2C200',.85));lit.rotation.x=Math.PI/2;const lw=G(lit);lw.rotation.y=Math.PI/2;lw.position.y=.11;ck.add(lw);
+  for(let h=0;h<24;h+=6){const ta=-Math.PI/2+h/24*Math.PI*2,t=mesh(new THREE.BoxGeometry(.08,.02,.025),M.steel(.2));t.position.set(Math.cos(ta)*.42,.1,Math.sin(ta)*.42);t.rotation.y=-ta;ck.add(t)}
+  const na=-Math.PI/2+16/24*Math.PI*2,nd=mesh(new THREE.BoxGeometry(.3,.025,.035),M.anod(C.red,.3));nd.position.set(Math.cos(na)*.15,.13,Math.sin(na)*.15);nd.rotation.y=-na;ck.add(nd);
+  ck.add(at(cyl(.06,.05,M.steel(.15),24),0,.14,0))}
+ parts.push([g,'05','KITCHEN','How many orders the cart can serve.',''])}
 // 06 MONEY: layered so it can be taken apart in the close-up
-{const ringG=G(lathe([[1.62,-.14],[2.0,-.14],[2.0,.14],[1.62,.14],[1.62,-.14]],M.alu(.28)),teeth(1.62,60,.24,M.alu(.28),true,.11),at(band(2.05,.1,M.anod(C.green,.3)),0,-.02,0));
- const carrier=G();const planets=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const p=gear(.34,10,.24,M.alu(.24));p.position.set(Math.cos(a)*1.16,0,Math.sin(a)*1.16);carrier.add(p);planets.push(p);
+{const ringG=G(lathe([[1.62,-.14],[2.0,-.14],[2.0,.14],[1.62,.14],[1.62,-.14]],M.anod(C.green,.3)),teeth(1.62,60,.24,M.anod(C.green,.3),true,.11),at(band(2.05,.1,M.anod(C.green,.3)),0,-.02,0));
+ const carrier=G();const planets=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const p=gear(.34,10,.24,M.alu(.24));p.position.set(Math.cos(a)*1.16,0,Math.sin(a)*1.16);carrier.add(p);planets.push(p);{const n=[9,2,1,3,1,0][i];for(let c=0;c<n;c++)p.add(at(cyl(.2,.06,new THREE.MeshPhysicalMaterial({color:'#D9A62E',metalness:.85,roughness:.28,clearcoat:.6}),40),0,.16+c*.068,0));if(!n)p.add(at(cyl(.2,.012,M.dark(),40),0,.13,0))}
   const arm=mesh(new THREE.BoxGeometry(1.16,.05,.12),M.steel(.25));arm.position.set(Math.cos(a)*.58,-.17,Math.sin(a)*.58);arm.rotation.y=-a;carrier.add(arm)}
  carrier.add(at(cyl(.36,.08,M.steel(.2),48),0,-.17,0));
- const stub=at(cyl(.2,1.6,M.steel(.15),32),0,-.95,0);stub.scale.y=.001;const sunG=G(gear(.62,15,.28,M.anod(C.green,.26)),stub);
+ const stub=at(cyl(.2,1.6,M.steel(.15),32),0,-.95,0);stub.scale.y=.001;const sunG=G(gear(.62,15,.28,M.graph(.4)),at(cyl(.3,.32,M.alu(.24),48),0,0,0),stub);
  const plate=at(cyl(1.98,.08,M.graph(.5),128),0,-.22,0);
  const g=G(ringG,carrier,sunG,plate);g.userData.L={ringG,carrier,sunG,plate,stub,planets};
  parts.push([g,'06','MONEY','Sales drive the ring; six costs take their cut.','FOOD · RENT · WAGES · RUNNING · LEAK · APP'])}
 // 07 SCORE: gauge with three arcs (value, quality, experience), needle on the average
 {const g=G(cyl(2.0,.22,M.graph(.4),128),band(2.05,.1,M.anod(C.sun,.3)));const lv=[.5,.41,.30];
- for(let s=0;s<3;s++){const a0=Math.PI*.75+s*Math.PI*.5;const n=11;for(let i=0;i<n;i++){const a=a0+.06+i/(n-1)*(Math.PI*.5-.12);const on=i/(n-1)<=lv[s];const l=mesh(new THREE.BoxGeometry(.22,.05,.08),on?M.glow('#F2C200',.85):M.dark());l.position.set(Math.cos(a)*1.6,.12,Math.sin(a)*1.6);l.rotation.y=-a;g.add(l)}}
- const avg=(lv[0]+lv[1]+lv[2])/3,na=Math.PI*.75+avg*Math.PI*1.5;const nd=mesh(new THREE.BoxGeometry(1.25,.04,.07),M.anod(C.purple,.3));nd.position.set(Math.cos(na)*.62,.14,Math.sin(na)*.62);nd.rotation.y=-na;g.add(nd);g.add(at(cyl(.2,.1,M.steel(),32),0,.14,0));
- g.add(at(hub(.4),0,0,0));parts.push([g,'07','SCORE','Three parts, each against the street standard of 50.','VALUE · QUALITY · EXPERIENCE · 0–100'])}
+ if(V3){for(let s=0;s<3;s++){const z=-.75+s*.75,L=2.6,x0=-1.3;g.add(at(mesh(new THREE.BoxGeometry(L,.1,.34),M.dark()),0,.16,z));const lit=mesh(new THREE.BoxGeometry(L*lv[s],.14,.36),M.glow('#E0A800',.6));lit.position.set(x0+L*lv[s]/2,.19,z);g.add(lit)}
+  g.add(at(mesh(new THREE.BoxGeometry(.04,.2,2.1),M.anod(C.purple,.3)),0,.2,0))}
+ else{const RR=[1.55,1.15,.75],CC=['#F2C200','#19B5A5','#E2551E'];
+ for(let s=0;s<3;s++){const r=RR[s],y=.14;const tr=mesh(new THREE.TorusGeometry(r,.13,16,128),M.dark());tr.rotation.x=-Math.PI/2;tr.position.y=y;g.add(tr);
+  const th=lv[s]*Math.PI*2,lit=mesh(new THREE.TorusGeometry(r,.15,16,128,th),M.glow(CC[s],.85));lit.rotation.x=-Math.PI/2;const w=G(lit);w.position.y=y+.01;w.rotation.y=Math.PI/2-th;g.add(w);
+  const tk=mesh(new THREE.BoxGeometry(.06,.08,.42),M.anod(C.purple,.3));tk.position.set(0,y+.1,r);g.add(tk)}
+ }
+ parts.push([g,'07','SCORE','Three parts, each against the street standard of 50.','VALUE · QUALITY · EXPERIENCE · 0–100'])}
 // 08 REPUTATION: flywheel, only ever gains momentum
-{const rim=mesh(new THREE.TorusGeometry(1.74,.21,24,128),M.steel(.24));rim.rotation.x=Math.PI/2;const g=G(rim,band(1.98,.14,M.anod('#6D28D9',.3)),cyl(.5,.34,M.steel(.2),64));
- for(let i=0;i<6;i++){const a=i/6*Math.PI*2,s=mesh(new THREE.BoxGeometry(1.3,.1,.16),M.alu(.3));s.position.set(Math.cos(a)*1.05,0,Math.sin(a)*1.05);s.rotation.y=-a;g.add(s)}
- g.add(at(hub(.45),0,0,0));parts.push([g,'08','REPUTATION','Served × score ÷ 100. Never falls; opens the next street.','441 TO OPEN LEVEL 2 · 10.73M TO FINISH'])}
+{const Y=.14;const g=G(lathe([[0,-.14],[1.95,-.14],[2.02,-.08],[2.02,.08],[1.92,.14],[0,.14]],M.alu(.3)),band(2.06,.1,M.anod('#6D28D9',.3)));
+ // ratchet rim: it only turns forward
+ for(let i=0;i<48;i++){const a=i/48*Math.PI*2,t=mesh(new THREE.BoxGeometry(.16,.1,.07),M.steel(.22));t.position.set(Math.cos(a)*1.82,Y+.05,Math.sin(a)*1.82);t.rotation.y=-a+.5;g.add(t)}
+ // served: the order counter reads 61
+ {const oc=G();oc.position.set(0,Y,-.85);g.add(oc);oc.add(at(mesh(new THREE.BoxGeometry(.85,.16,.5),M.steel(.18)),0,.08,0));oc.add(at(mesh(new THREE.BoxGeometry(.7,.02,.38),M.dark()),0,.165,0));
+  '61'.split('').forEach((d,n)=>{const cv=document.createElement('canvas');cv.width=160;cv.height=200;const x=cv.getContext('2d');const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#C9C3B6');gr.addColorStop(.3,'#FBF7EE');gr.addColorStop(.7,'#FBF7EE');gr.addColorStop(1,'#C9C3B6');x.fillStyle=gr;x.fillRect(0,0,160,200);x.fillStyle='#14121F';x.font='bold 170px Oswald, Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d,80,110);
+   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const p=mesh(new THREE.PlaneGeometry(.27,.33),new THREE.MeshBasicMaterial({map:tx}));p.rotation.x=-Math.PI/2;p.position.set(-.155+n*.31,.18,0);oc.add(p)})}
+ // day score: the ring from stage 07, 40 of 100
+ {const r=.45,th=.4*Math.PI*2,sg=G();sg.position.set(-.75,Y,.6);g.add(sg);sg.add(at(cyl(.62,.06,M.graph(.4),64),0,.03,0));
+  const tr=mesh(new THREE.TorusGeometry(r,.09,16,96),M.dark());tr.rotation.x=-Math.PI/2;tr.position.y=.12;sg.add(tr);
+  const lit=mesh(new THREE.TorusGeometry(r,.105,16,96,th),M.glow('#F2C200',.85));lit.rotation.x=-Math.PI/2;const w=G(lit);w.position.y=.13;w.rotation.y=Math.PI/2-th;sg.add(w);
+  sg.add(at(mesh(new THREE.BoxGeometry(.05,.06,.3),M.anod(C.purple,.3)),0,.2,r))}
+ // to open level 2: a gate flag on the rim at 441
+ {const fg=G();fg.position.set(.85,Y,.45);fg.rotation.x=-.7;g.add(fg);fg.add(at(cyl(.12,.06,M.steel(.2),32),0,.03,0));fg.add(at(cyl(.035,1.0,M.steel(.15),16),0,.5,0));
+  const fl=mesh(new THREE.BoxGeometry(.62,.4,.03),M.glow('#7C5CFF',.45));fl.position.set(.32,.8,0);fg.add(fl);fg.add(at(new THREE.Mesh(new THREE.SphereGeometry(.06,20,14),M.glow('#F2C200',.8)),0,1.02,0))}
+ parts.push([g,'08','REPUTATION','Served × score ÷ 100. Never falls; opens the next street.','441 TO OPEN LEVEL 2 · 10.73M TO FINISH'])}
 // 09 CHASSIS: every typed number
 {const g=G(lathe([[0,0],[2.05,0],[2.16,.06],[2.18,.9],[2.1,.98],[1.95,.98],[1.95,.12],[0,.12]],M.graph()));
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const b=mesh(new THREE.CylinderGeometry(.07,.07,.08,6),M.steel(.18));b.position.set(Math.cos(a)*2.04,1.01,Math.sin(a)*2.04);g.add(b)}
- g.add(at(hub(1.1),0,.55,0));parts.push([g,'09','CHASSIS','Every typed number the engine runs on.','517 NUMBERS · 412 IN THE DAY’S RULES'])}
+ const Y=.12;
+ // typed numbers: the counter reads 517
+ {const oc=G();oc.position.set(-.15,Y,-1.1);g.add(oc);oc.add(at(mesh(new THREE.BoxGeometry(1.15,.16,.5),M.steel(.18)),0,.08,0));oc.add(at(mesh(new THREE.BoxGeometry(1.0,.02,.38),M.dark()),0,.165,0));
+  '517'.split('').forEach((d,n)=>{const cv=document.createElement('canvas');cv.width=160;cv.height=200;const x=cv.getContext('2d');const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#C9C3B6');gr.addColorStop(.3,'#FBF7EE');gr.addColorStop(.7,'#FBF7EE');gr.addColorStop(1,'#C9C3B6');x.fillStyle=gr;x.fillRect(0,0,160,200);x.fillStyle='#14121F';x.font='bold 170px Oswald, Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d,80,110);
+   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const p=mesh(new THREE.PlaneGeometry(.27,.33),new THREE.MeshBasicMaterial({map:tx}));p.rotation.x=-Math.PI/2;p.position.set(-.31+n*.31,.18,0);oc.add(p)})}
+ // in the day's rules: a slot meter, 412 of 517 filled
+ {const L=1.0,f=412/517;g.add(at(mesh(new THREE.BoxGeometry(L+.1,.1,.22),M.steel(.2)),1.05,Y+.05,-.45));g.add(at(mesh(new THREE.BoxGeometry(L,.04,.13),M.dark()),1.05,Y+.11,-.45));g.add(at(mesh(new THREE.BoxGeometry(L*f,.06,.13),M.glow('#F2C200',.75)),1.05-L/2+L*f/2,Y+.12,-.45))}
+ // streets: fifty studs, ten by five
+ for(let r=0;r<5;r++)for(let c=0;c<10;c++)g.add(at(cyl(.035,.08,c===0&&r===0?M.glow('#F2C200',.7):M.steel(.22),12),-1.5+c*.085,Y+.04,-.2+r*.1));
+ // customer types: four pegs, coloured like the value zones
+ ['#CDBEFF','#A58CF5','#7B57E6','#4A22B8'].forEach((c,i)=>g.add(at(cyl(.1,.22,new THREE.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:1}),24),.7+i*.25,Y+.11,.3)));
+ // formats: five blocks, cart to chain
+ for(let i=0;i<5;i++){const h=.08+i*.07;g.add(at(mesh(new THREE.BoxGeometry(.17,h,.26),i===0?M.glow('#F2C200',.55):M.anod(C.purple,.35)),-1.05+i*.22,Y+h/2,.8))}
+ // gear: four stations, twenty-five levels each
+ for(let s=0;s<4;s++){const x=.45+s*.24;g.add(at(mesh(new THREE.BoxGeometry(.15,.04,.7),M.dark()),x,Y+.02,1.05));for(let l=0;l<25;l++)g.add(at(mesh(new THREE.BoxGeometry(.13,.03,.018),l<1?M.glow('#F2C200',.7):M.steel(.25)),x,Y+.055,1.38-l*.027))}
+ parts.push([g,'09','CHASSIS','Every typed number the engine runs on.','517 NUMBERS · 412 IN THE DAY’S RULES'])}
 
 
 const HT=[.24,.48,.32,.54,.9,.4,.22,.44,1.0];const N=parts.length;
 let yy=0;const closedY=[];for(let i=N-1;i>=0;i--){if(i===N-1){closedY[i]=0;yy=1.0}else{closedY[i]=yy+HT[i]/2+.02;yy+=HT[i]+.04}}const TOP=yy;
+if(V3)parts.forEach(([g],k)=>{const b=new THREE.Box3().setFromObject(g),r=Math.max(b.max.x,-b.min.x,b.max.z,-b.min.z)+.02,y0=b.min.y;
+ if(k!==8)g.add(lathe([[0,y0-.3],[r*.9,y0-.3],[r*.98,y0-.22],[r,y0-.1],[r,y0+.01],[0,y0+.01]],new THREE.MeshPhysicalMaterial({color:'#1C1F2A',metalness:.6,roughness:.45,clearcoat:.3})));
+const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.028,12,160),M.glow(['#9B8BFF','#4FB3FF','#FF9A3C','#E07BFF','#FF5F5F','#3BD98A','#F2C94C','#3FD0C9','#9FB3D9'][k],.55));ring.rotation.x=Math.PI/2;ring.position.y=b.max.y>0.5&&k!==8?0.1:b.max.y*0+0.1;g.add(ring)});
 const OPEN=[[-3.6,13.0,1.2,.55,.3,.22],[3.9,11.3,-.8,.42,1.1,-.3],[-4.3,9.5,-.6,.72,2.0,.12],[3.5,7.8,1.4,.5,.4,-.2],[-3.8,5.9,.9,.36,.9,.27],[4.2,4.1,-.4,.66,2.4,-.33],[-4.1,1.9,-.5,.6,1.5,.1],[3.6,.7,1.2,.48,.2,-.25],[-.6,-3.6,0,.14,.3,0]];
 const root=new THREE.Group();scene.add(root);parts.forEach(([g])=>root.add(g));
 function world(devPos,devRot,lp,lr,ls=1){const d=new THREE.Object3D();d.position.copy(devPos);d.rotation.copy(devRot);d.updateMatrixWorld();const c=new THREE.Object3D();c.position.copy(lp);c.rotation.copy(lr);c.scale.setScalar(ls);d.add(c);d.updateMatrixWorld(true);const p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();c.matrixWorld.decompose(p,q,s);return{p,q,s:s.x}}
@@ -161,34 +298,62 @@ const S0=9.5,BEAT=8,SB=k=>S0+k*BEAT,S9=SB(9),REA=S9+5,LEN=REA+4.6;
 const MARKS=[0,3,...[0,1,2,3,4,5,6,7,8].map(SB),S9,REA];
 const R_=(k,r,v,c)=>({k,r,v,c});
 const MOD=[
- {eq:'THE PLAYER SETS ONLY THESE. THE ENGINE DOES THE REST.',rows:[R_('PRICE STEP','−20% · −10% · STANDARD · +10% · +20%','STANDARD'),R_('RECIPE','LEAN · CLASSIC · GENEROUS','CLASSIC'),R_('MENU','LIVER ALWAYS ON; OTHERS NEED A KIT','LIVER'),R_('STOCK','PORTIONS BOUGHT THIS MORNING','150'),R_('GEAR','4 STATIONS × 25 LEVELS','LEVEL 1'),R_('FORMAT','CART → KIOSK → SHOP → RESTAURANT → CHAIN','CART'),R_('CAMPAIGN','SMALL · MEDIUM · BIG','NONE'),R_('MOVE','WHEN THE NEXT STREET OPENS','STAY')],
-  tags:[[-1.05,.3,-.55,'THREE DIALS','PRICE STEP · RECIPE · CAMPAIGN'],[-.9,.2,.8,'FIVE SWITCHES','THE MENU']]},
- {eq:'CROWD = STREET × SESSION SHARE × DAY KIND × WEATHER',rows:[R_('STREET','SHUBRA · POPULAR KIND','2,500'),R_('MORNING','25% OF THE CROWD','625'),R_('AFTERNOON','30%','750'),R_('EVENING','45%','1,125'),R_('DAY KIND','WEEKDAY','×1.00'),R_('WEATHER','FAIR','×1.00')],res:['PASSERS-BY','THE DAY’S CROWD','2,500'],
-  tags:[[-1.2,.1,-1.3,'BLADES','DRAW THE STREET IN'],[-1.75,.12,1.0,'BLUE RING','DAY KIND AND WEATHER']]},
- {eq:'PULL = LOOKS × FORMAT × LAST WEEK’S SCORE × CAMPAIGN × PRODUCTS',rows:[R_('LOOKS','LEVEL 1','×1.00'),R_('FORMAT','CART','×0.68'),R_('LAST WEEK’S SCORE','50 = THE STANDARD','×1.00'),R_('CAMPAIGN','NONE','×1.00'),R_('EXTRA PRODUCTS','LIVER ONLY','×1.00')],res:['PULL','HOW HARD THE STAND DRAWS','×0.68'],
-  tags:[[-1.0,.05,-1.0,'COPPER COILS','ONE PER PULL FACTOR'],[-1.9,0,.6,'VIOLET HOUSING','HOLDS THE FIELD']]},
- {eq:'VALUE = (1 ÷ PRICE STEP) ^ SENSITIVITY × RECIPE QUALITY · CAPPED AT 1.6',rows:[R_('STUDENT','SENSITIVITY 2.5 · FINEST HOLES','2.5'),R_('WORKER','SENSITIVITY 1.8','1.8'),R_('FAMILY','SENSITIVITY 1.5','1.5'),R_('TOURIST','SENSITIVITY 0.8 · WIDEST HOLES','0.8'),R_('PRICE & RECIPE','STANDARD · CLASSIC','×1.00')],res:['CUSTOMERS','2,500 × 4% STOP × 0.68 × 1.00','68'],
-  tags:[[-1.25,.05,-1.2,'WIDE HOLES','LESS PRICE-SENSITIVE'],[-.55,-.1,.6,'FINE HOLES','THE MOST PRICE-SENSITIVE']]},
- {eq:'SOLD = ORDERS, CUT FIRST BY GRILL SPEED, THEN BY STOCK',rows:[R_('SANDWICHES WANTED','68 CUSTOMERS × THEIR BASKETS','167'),R_('GRILL CAPACITY','1 LINE × 40 AN HOUR × 16 HOURS','640'),R_('STOCK BOUGHT','THIS MORNING','150'),R_('SOLD','THE SMALLER OF THE THREE','150'),R_('MISSED','RAN OUT OF STOCK','17')],res:['SERVED','61 CUSTOMERS, 150 SANDWICHES','150'],
-  tags:[[-1.0,.5,-1.0,'GRILL GRATE','SPEED · 40 AN HOUR'],[-1.6,-.1,1.0,'LIVER TANK','STOCK · 150 PORTIONS']]},
- null,
- {eq:'SCORE = AVERAGE OF THREE PARTS · STREET STANDARD = 50',rows:[R_('VALUE FOR MONEY','STANDARD PRICE','50'),R_('QUALITY','GRILL BELOW SHUBRA’S LEVEL 3','41'),R_('EXPERIENCE & WAIT','SEATING BELOW LEVEL 3 · 10% OF ORDERS SHORT','30')],res:['DAY SCORE','0–100','40'],
+ {eq:'Eight decisions a player makes. The engine does the rest.',glass:1,rows:[R_('PRICE STEP','How far you sit above or below the street price','STANDARD'),R_('RECIPE','How much filling goes in each sandwich','CLASSIC'),R_('CAMPAIGN','Paid advertising for the day','NONE'),R_('FORMAT','Cart, kiosk, shop, restaurant or chain','CART'),R_('MENU','Liver, plus anything you have bought the kit for','LIVER'),R_('GEAR','How good the grill, till, seats and looks are','LEVEL 1'),R_('STOCK','Portions bought this morning','150'),R_('MOVE','Stay, or move when the next street opens','STAY')],
+  tags:[]},
+ {eq:'How many people walk past the cart today.',glass:1,rows:[R_('STREET','Shubra, a popular street','2,500'),R_('MORNING','25% of the crowd','625'),R_('AFTERNOON','30%','750'),R_('EVENING','45%','1,125'),R_('DAY KIND','Weekday','WEEKDAY'),R_('WEATHER','Fair','FAIR')],
+  tags:[]},
+ {eq:'How hard the cart draws people in. Five factors, multiplied.',glass:1,rows:[R_('LOOKS','Level 1','×1.00'),R_('FORMAT','Cart','×0.68'),R_('LAST WEEK’S SCORE','50 is the standard','×1.00'),R_('CAMPAIGN','None','×1.00'),R_('EXTRA PRODUCTS','Liver only','×1.00')],
+  tags:[]},
+ {eq:'Whether the price feels worth it, for each type of customer.',glass:1,rows:[R_('STUDENT','Finest holes','2.5'),R_('WORKER','','1.8'),R_('FAMILY','','1.5'),R_('TOURIST','Widest holes','0.8'),R_('PRICE & RECIPE','Standard · classic','×1.00')],
+  tags:[]},
+ {eq:'How many orders the cart can serve. The grill and the stock set the limit.',glass:1,rows:[R_('ORDERS WANTED','68 customers, their baskets','167'),R_('GRILL LINES','Cart','1'),R_('GRILL SPEED','Sandwiches an hour','40'),R_('HOURS OPEN','A day','16'),R_('STOCK BOUGHT','This morning','150')],
+  tags:[]},
+ {eq:'What the day earns. Sales come in on the ring; six costs each take their cut.',glass:1,rows:[R_('SALES',''),R_('FOOD',''),R_('RENT',''),R_('WAGES',''),R_('RUNNING',''),R_('CASH LEAK',''),R_('APP','')].map((x,i)=>R_(x.k,'',['6,000','2,775','480','350','800','300','0'][i])),
+  tags:[]},
+ {eq:'How the day felt to customers. Three parts, each against the street standard of 50.',glass:1,rows:[R_('VALUE FOR MONEY','STANDARD PRICE','50'),R_('QUALITY','GRILL BELOW SHUBRA’S LEVEL 3','41'),R_('EXPERIENCE & WAIT','SEATING BELOW LEVEL 3 · 10% OF ORDERS SHORT','30')],
   tags:[[-1.45,.12,-.9,'THREE ARCS','VALUE · QUALITY · EXPERIENCE'],[-.5,.14,.6,'NEEDLE','THE DAY’S SCORE · 40']]},
- {eq:'REPUTATION += SERVED × SCORE ÷ 100 · IT NEVER FALLS',rows:[R_('SERVED','CUSTOMERS HANDED THEIR ORDER','61'),R_('DAY SCORE','FROM STAGE 07','40'),R_('EARNED TODAY','61 × 40 ÷ 100','+24'),R_('TO OPEN MOSTOROD','LEVEL 2','441')],res:['DAYS TO MOVE ON','AT THIS PACE','~18'],
+ {eq:'What the street remembers. It only grows, and it opens the next street.',glass:1,rows:[R_('SERVED','CUSTOMERS HANDED THEIR ORDER','61'),R_('DAY SCORE','FROM STAGE 07','40'),R_('TO OPEN MOSTOROD','LEVEL 2','441')],
   tags:[[-1.7,0,-.7,'STEEL RIM','MOMENTUM ONLY BUILDS'],[-.9,0,.95,'SPOKES','EACH DAY ADDS A PUSH']]},
- {eq:'EVERY NUMBER IS TYPED IN ONE SHEET. CHANGE ONE, AND THE ENGINE MOVES.',rows:[R_('TYPED NUMBERS','THE WHOLE SHEET','517'),R_('IN THE DAY’S RULES','THE REST ARE LABELS AND TARGETS','412'),R_('STREETS','SHUBRA TO THE PYRAMIDS','50'),R_('CUSTOMER TYPES','STUDENT · WORKER · FAMILY · TOURIST','4'),R_('FORMATS','CART TO CHAIN','5'),R_('GEAR','4 STATIONS × 25 LEVELS','100')],
+ {eq:'Every number the engine runs on, typed in one sheet. Change one, and the engine moves.',glass:1,rows:[R_('TYPED NUMBERS','THE WHOLE SHEET','517'),R_('IN THE DAY’S RULES','THE REST ARE LABELS AND TARGETS','412'),R_('STREETS','SHUBRA TO THE PYRAMIDS','50'),R_('CUSTOMER TYPES','STUDENT · WORKER · FAMILY · TOURIST','4'),R_('FORMATS','CART TO CHAIN','5'),R_('GEAR','4 STATIONS × 25 LEVELS','100')],
   tags:[[-1.9,1.0,-.8,'BOLT RING','HOLDS EVERY MODULE'],[-.25,.7,.2,'HUB','WHERE THE DAY TURNS']]}];
+const ACC=['#9B8BFF','#4FB3FF','#FF9A3C','#E07BFF','#FF5F5F','#3BD98A','#F2C94C','#3FD0C9','#9FB3D9'];
+const V3S=[
+ {side:'L',zones:[{x:930,w:600,g:[{cap:'Player inputs'},{grid:['PRICE STEP','MENU','RECIPE','GEAR','CAMPAIGN','STOCK','FORMAT','MOVE']}]}]},
+ {side:'R',zones:[{x:72,w:560,g:[{hero:'STREET'},{cap:'Share of street total'},{list:['MORNING','AFTERNOON','EVENING'],bar:{MORNING:.25,AFTERNOON:.30,EVENING:.45}},{grid:['DAY KIND','WEATHER']}]}]},
+ {side:'S',ref:'Reference ×1.00',zones:[{x:72,w:420,g:[{list:['LOOKS','FORMAT','LAST WEEK’S SCORE'],bar:{LOOKS:1,FORMAT:.68,'LAST WEEK’S SCORE':1}}]},{x:1108,w:420,g:[{list:['CAMPAIGN','EXTRA PRODUCTS'],bar:{CAMPAIGN:1,'EXTRA PRODUCTS':1}}]}]},
+ {side:'R',zones:[{x:72,w:520,g:[{cap:'Compared with the highest shown · 2.5'},{list:['STUDENT','WORKER','FAMILY','TOURIST'],bar:{STUDENT:1,WORKER:.72,FAMILY:.6,TOURIST:.32}},{list:['PRICE & RECIPE']}]}]},
+ {side:'L',zones:[{x:930,w:600,g:[{hero:'ORDERS WANTED'},{grid:['GRILL LINES','GRILL SPEED','HOURS OPEN','STOCK BOUGHT']}]}]},
+ {side:'L',zones:[{x:930,w:600,g:[{hero:'SALES'},{cap:'Costs as a share of sales'},{grid:['FOOD','RUNNING','RENT','CASH LEAK','WAGES','APP'],bar:{FOOD:.4625,RUNNING:.1333,RENT:.08,'CASH LEAK':.05,WAGES:.0583,APP:0}}]}]},
+ {side:'R',zones:[{x:72,w:560,g:[{cap:'Street standard · 50'},{list:['VALUE FOR MONEY','QUALITY','EXPERIENCE & WAIT'],bar:{'VALUE FOR MONEY':.5,QUALITY:.41,'EXPERIENCE & WAIT':.30}}]}]},
+ {side:'S',zones:[{x:72,w:420,g:[{hero:'SERVED'},{hero:'DAY SCORE'}]},{x:1108,w:420,g:[{hero:'TO OPEN MOSTOROD'}]}]},
+ {side:'R',zones:[{x:72,w:560,g:[{hero:'TYPED NUMBERS'},{list:['IN THE DAY’S RULES'],bar:{'IN THE DAY’S RULES':412/517}},{grid:['STREETS','CUSTOMER TYPES','FORMATS','GEAR']}]}]}];
+const HD=[{pos:'vl',zt:150},{pos:'vr',zt:150},{pos:'tc',zt:262},{pos:'tr',zt:120},{pos:'br',zt:110},{pos:'vl',zt:150},{pos:'bl',zt:130},{pos:'bc',zt:120},{pos:'vr',zt:130}];
+const tc=t=>t.charAt(0)+t.slice(1).toLowerCase();
+function v3Pan(k,m,p){const S=V3S[k],acc=ACC[k],val=K=>(m.rows.find(r=>r.k===K)||{v:''}).v;
+ const strip=(K,cls,bar)=>`<div class="v3s ${cls||''}"><span class="k">${cls==='hero'?K:tc(K)}</span><span class="v">${/[A-Z]{3}/.test(val(K))?tc(val(K)):val(K)}</span>${bar!=null?`<i style="width:calc((100% - 36px) * ${bar})"></i>`:''}</div>`;
+ const hd=HD[k],vert=hd.pos[0]==='v';let h=`<div class="pan v3pan" style="--acc:${acc}"><div class="v3t ${hd.pos}"><div class="h"><span class="n">${p[1]}</span>${p[2]}</div>${vert?'':`<div class="lead">${m.eq}</div>`}</div>`;
+ S.zones.forEach((z,zi)=>{h+=`<div class="v3z" style="left:${z.x}px;width:${z.w}px;top:${hd.zt}px">`+(vert&&zi===0?`<div class="v3lead">${m.eq}</div>`:'');z.g.forEach(g=>{
+  if(g.cap)h+=`<div class="v3cap">${g.cap}</div>`;
+  if(g.hero)h+=strip(g.hero,'hero');
+  if(g.list)g.list.forEach(K=>h+=strip(K,'',g.bar?g.bar[K]:null));
+  if(g.grid)h+=`<div class="v3g">`+g.grid.map(K=>strip(K,'',g.bar?g.bar[K]:null)).join('')+`</div>`});h+=`</div>`});
+ if(S.ref)h+=`<div class="v3ref" style="left:650px;top:800px">${S.ref}</div>`;
+ return h+`</div>`}
+if(V3)tagEls.forEach(([d],i)=>d.style.setProperty('--acc',ACC[i]));
 const fm2=v=>v;
 const pans=MOD.map((m,k)=>{const d=document.createElement('div');d.style.opacity=0;d.style.position='absolute';d.style.inset='0';d.style.pointerEvents='none';
- if(k===5){d.innerHTML=MONEYPAN}else{const p=parts[k];let r='';m.rows.forEach(x=>{r+=`<div class="row"><span></span><div><div class="k">${x.k}</div><div class="r">${x.r}</div></div><div class="v">${x.v}</div></div>`});
+ if(k===5&&!true){d.innerHTML=MONEYPAN}else{const p=parts[k];let r='';m.rows.forEach(x=>{r+=`<div class="row"><span></span><div><div class="k">${x.k}</div><div class="r">${x.r}</div></div><div class="v">${x.v}</div></div>`});
   if(m.res)r+=`<div class="row profit res"><span></span><div><div class="k">${m.res[0]}</div><div class="r">${m.res[1]}</div></div><div class="v">${m.res[2]}</div></div>`;
+  if(V3){d.innerHTML=v3Pan(k,m,p);fui.appendChild(d);return d}
+  if(m.glass&&true){d.innerHTML=`<div class="crumb">THE DAY ENGINE · ${p[1]} / 09</div><div class="hd2"><span class="n">${p[1]}</span><span class="h">${p[2]}</span><div class="lead">${m.eq}</div><i class="bar"></i></div><div class="pan strips">`+m.rows.map(x=>`<div class="st" data-k="${x.k}"><span class="k">${x.k}</span><span class="v">${x.v}</span></div>`).join('')+(m.res?`<div class="st res" data-k="${m.res[0]}"><span class="k">= ${m.res[0]}</span><span class="v">${m.res[2]}</span></div>`:'')+`</div>`;fui.appendChild(d);return d}
+  if(m.glass){d.innerHTML=`<div class="crumb">THE DAY ENGINE · ${p[1]} / 09</div><div class="pan glass"><div class="hd"><span class="n">${p[1]}</span><span class="h">${p[2]}</span></div><div class="lead">${m.eq}</div>`+m.rows.map(x=>`<div class="gr" data-k="${x.k}"><div><div class="k">${x.k}</div><div class="d">${x.r}</div></div><div class="v">${x.v}</div></div>`).join('')+`</div>`;fui.appendChild(d);return d}
   d.innerHTML=`<div class="crumb">THE DAY ENGINE · ${p[1]} / 09</div><div class="pan"><div style="display:flex;align-items:flex-end"><span class="n">${p[1]}</span><span class="h">${p[2]}</span></div><div class="eq">${m.eq}</div>${r}<div class="note">ONE CART DAY IN SHUBRA · ILLUSTRATIVE, RULES FROM ENGINE SPEC V3.15</div></div>`}
  fui.appendChild(d);return d});
 fui.style.opacity=1;
-function centrePans(){pans.forEach(d=>{const p=d.querySelector('.pan');p.style.top=Math.round((900-p.offsetHeight)/2+10)+'px'})}
-const TG=MOD.map((m,k)=>{const L=k===5?[['RING GEAR · SALES IN','SALES DRIVE THE RING'],['SIX PLANETS · COSTS','EACH TAKES ITS CUT'],['SUN GEAR · PROFIT OUT','WHAT’S LEFT TURNS THE SHAFT']]:m.tags.map(x=>[x[3],x[4]]);
+function centrePans(){pans.forEach(d=>{const p=d.querySelector('.pan');if(p.classList.contains('v3pan'))return;if(p.classList.contains('strips')){p.style.top=Math.max(262,Math.round((900-p.offsetHeight)/2+80))+'px';return}p.style.top=Math.round((900-p.offsetHeight)/2+10)+'px'})}
+const TG=MOD.map((m,k)=>{if(m.glass&&true)return[];const L=(k===5&&!true)?[['RING GEAR · SALES IN','SALES DRIVE THE RING'],['SIX PLANETS · COSTS','EACH TAKES ITS CUT'],['SUN GEAR · PROFIT OUT','WHAT’S LEFT TURNS THE SHAFT']]:m.tags.map(x=>[x[3],x[4]]);
  return L.map(([a,b])=>{const d=document.createElement('div');d.className='tag2';d.style.opacity=0;d.innerHTML=`<div class="k">${a}</div><div class="s">${b}</div>`;fui.appendChild(d);return d})});
-const FOC=parts.map((_,k)=>k===5?FO:{p:new THREE.Vector3(-2.05,k===8?-.1:.45,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(k===8?.55:.8,.3,-.1)),s:k===4?.9:.98});
+const FOC=parts.map((_,k)=>V3?{p:new THREE.Vector3({L:-3.5,R:(k===1||k===8)?3.1:3.5,S:0}[V3S[k].side],[-.9,-.9,-.85,-.55,-.4,-.9,-.5,.65,-1.1][k],0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.9,0,0)),s:k===8?1.08:1.2}:(k===5&&!true)?FO:(k<=8)?(true?{p:new THREE.Vector3(-3.7,k===8?-1.15:-.75,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(1.02,.0,0)),s:k===8?1.28:1.42}:{p:new THREE.Vector3(-3.25,.3,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.95,.12,-.05)),s:1.32}):{p:new THREE.Vector3(-2.05,k===8?-.1:.45,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(k===8?.55:.8,.3,-.1)),s:k===4?.9:.98});
 const HID=OP.map(o=>({p:o.p,q:o.q,s:.001}));
 function pose(i,t){
  if(t<3||t>=REA+1.9+.5)return CL[i];
@@ -201,7 +366,7 @@ function pose(i,t){
  return blend(OP[i],CL[i],io(seg(t,REA+(N-1-i)*.06,REA+1.9+(N-1-i)*.06)))}
 function frame(t){
  parts.forEach(([g],i)=>{const P=pose(i,t);g.position.copy(P.p);g.quaternion.copy(P.q);g.scale.setScalar(Math.max(.001,P.s));g.visible=P.s>.01});
- const s5=SB(5);const sep=io(seg(t,s5+1.4,s5+2.4))*(1-io(seg(t,SB(6)-.9,SB(6)-.1)));
+ const s5=SB(5);const sep=io(seg(t,s5+1.4,s5+2.4))*(1-io(seg(t,SB(6)-.9,SB(6)-.1)))*(true?0:1);
  ML.ringG.position.y=3.55*sep;ML.carrier.position.y=.75*sep;ML.sunG.position.y=-1.62*sep;ML.plate.scale.setScalar(Math.max(.001,1-sep));ML.stub.scale.y=Math.max(.001,sep);
  ML.planets.forEach((p,k)=>p.rotation.y=RT*(k%2?.6:-.6));ML.ringG.rotation.y=RT*.12;ML.sunG.rotation.y=-RT*.4;
  const fl=(t<3||t>REA+2.4)?1:0;root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
@@ -213,12 +378,20 @@ function frame(t){
  svg.innerHTML='';
  const la=i=>Math.max(cl(seg(t,4.6+i*.12,5.2+i*.12))*(1-seg(t,S0-.6,S0-.1)),cl(seg(t,S9+1.6+i*.05,S9+2.2+i*.05))*(1-seg(t,REA-.5,REA-.1)));
  parts.forEach(([g],i)=>{const [d,side]=tagEls[i];const a=la(i);d.style.opacity=a;if(a<=0)return;const c=g.getWorldPosition(new THREE.Vector3());const [ex,ey]=proj(c.clone().add(new THREE.Vector3(side*2.15,0,0)));const tx=side<0?530:1070;
-  const lx=ex+((tx+(side<0?8:-8))-ex)*cl(a*1.4);svg.insertAdjacentHTML('beforeend',`<g opacity="${a}"><line x1="${ex}" y1="${ey}" x2="${lx}" y2="${ey}" stroke="#1B2330" stroke-width="1.5"/><circle cx="${lx}" cy="${ey}" r="5" fill="#3B1E9A"/></g>`);
+  const lx=ex+((tx+(side<0?8:-8))-ex)*cl(a*1.4);svg.insertAdjacentHTML('beforeend',`<g opacity="${a}"><line x1="${ex}" y1="${ey}" x2="${lx}" y2="${ey}" stroke="${V3?'#7A7FA8':'#1B2330'}" stroke-width="1.5"/><circle cx="${lx}" cy="${ey}" r="5" fill="#3B1E9A"/></g>`);
   d.style.top=ey+'px';if(side<0){d.style.right=(W-tx+18)+'px';d.style.left='auto'}else{d.style.left=(tx+18)+'px'}});
  MOD.forEach((m,k)=>{const s=SB(k);const fa=seg(t,s+1.4,s+2.0)*(1-seg(t,s+BEAT-.6,s+BEAT-.05));pans[k].style.opacity=fa;TG[k].forEach(d=>d.style.opacity=fa);if(fa<=0)return;
   const g=parts[k][0];let anchors;
-  if(k===5){ML.planets.forEach((p,j)=>{const [x,y]=proj(p.getWorldPosition(new THREE.Vector3()));svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><circle cx="${x}" cy="${y-30}" r="14" fill="#3B1E9A"/><text x="${x}" y="${y-25}" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="16" fill="#fff">${j+1}</text></g>`)});
+  if(k===5&&!true){ML.planets.forEach((p,j)=>{const [x,y]=proj(p.getWorldPosition(new THREE.Vector3()));svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><circle cx="${x}" cy="${y-30}" r="14" fill="#3B1E9A"/><text x="${x}" y="${y-25}" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="16" fill="#fff">${j+1}</text></g>`)});
    anchors=[ML.ringG,ML.carrier,ML.sunG].map(o=>o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(-2.0*.82,0,0)))}
+  else if(m.glass){const A=g.userData.A,pan=pans[k].querySelector('.pan');pans[k].querySelectorAll('.gr,.st').forEach(r=>{const w=g.localToWorld(new THREE.Vector3(...((A&&A[r.dataset.k])||[0,0,0])));const [ex,ey]=proj(w);const ry=pan.offsetTop+r.offsetTop+r.offsetHeight/2,rx=pan.offsetLeft-10;
+    if(true){const rows=[...pans[k].querySelectorAll('.st')],nR=rows.length,j=rows.indexOf(r);const ang=(-.62+1.24*j/(nR-1));const [ex,ey]=proj(g.localToWorld(new THREE.Vector3(Math.cos(ang)*2.16,.12,Math.sin(ang)*2.16)));
+      const ry=pan.offsetTop+r.offsetTop+r.offsetHeight/2,rx=pan.offsetLeft-14,mx=(ex+rx)/2+20;
+      svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><path d="M${ex},${ey} L${mx-40},${ey} C${mx},${ey} ${mx-20},${ry} ${mx+20},${ry} L${rx},${ry}" fill="none" stroke="#6B4FD8" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="6" fill="#3B1E9A"/><circle cx="${rx}" cy="${ry}" r="6" fill="#3B1E9A"/></g>`);return}
+    if(location.hash.includes('labels')){const D={'PRICE STEP':[-.6,-1],'RECIPE':[.6,-1],'CAMPAIGN':[-1,-.2],'FORMAT':[1,-.3],'MENU':[-1,.55],'GEAR':[1,.4],'STOCK':[-.45,1],'MOVE':[.55,1]}[r.dataset.k];const L=Math.hypot(D[0],D[1]),Rr=2.4;
+      const [lx,ly]=proj(g.localToWorld(new THREE.Vector3(D[0]/L*Rr,.12,D[1]/L*Rr)));const t=r.dataset.k,w=t.length*9.6+22,cx=lx+(lx<ex-5?-w/2:lx>ex+5?w/2:0);
+      svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><circle cx="${ex}" cy="${ey}" r="3" fill="#1B2330"/><line x1="${ex}" y1="${ey}" x2="${lx}" y2="${ly}" stroke="#1B2330" stroke-width="1.2"/><rect x="${cx-w/2}" y="${ly-15}" width="${w}" height="30" rx="15" fill="rgba(255,255,255,.92)" stroke="#3B1E9A" stroke-width="1.5"/><text x="${cx}" y="${ly+6}" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="16" letter-spacing="1" fill="#1B2330">${t}</text></g>`);return}
+    svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><circle cx="${ex}" cy="${ey}" r="3" fill="#1B2330"/><path d="M${ex},${ey} C${ex+120},${ey} ${rx-140},${ry} ${rx},${ry}" fill="none" stroke="#1B2330" stroke-width="1.3"/><circle cx="${rx}" cy="${ry}" r="5" fill="#3B1E9A"/></g>`)});return}
   else anchors=m.tags.map(([x,y,z])=>g.localToWorld(new THREE.Vector3(x,y,z)));
   anchors.forEach((w,j)=>{const [ex,ey]=proj(w);const tx=330;svg.insertAdjacentHTML('beforeend',`<g opacity="${fa}"><line x1="${ex}" y1="${ey}" x2="${tx+10}" y2="${ey}" stroke="#1B2330" stroke-width="1.5"/><circle cx="${tx+10}" cy="${ey}" r="5" fill="#3B1E9A"/></g>`);TG[k][j].style.right=(W-tx+8)+'px';TG[k][j].style.top=ey+'px'})});
 }
