@@ -7,7 +7,7 @@
   --ink: #1b2333;
   --ink-soft: #5d677c;
   --paper: #ffffff;
-  --backdrop: #3c4a4c;
+  --backdrop: #05060f;
   --grid: #d5dae4;
   --chrome: #eef0f5;
   --accent: #2b5cff;
@@ -35,6 +35,9 @@ body { margin: 0; background: var(--backdrop); color: var(--ink); font-family: v
 #sheet thead th { height: 30px; }
 #sheet th { background: var(--chrome); color: var(--ink-soft); font-weight: 500; font-size: 13px; text-align: center; cursor: default; }
 #sheet th.corner, #sheet th.rh { display: none; }
+#sheet tr.knob, #sheet tr.r19 { display: none; }
+#sheet tr:has(td.label.sel) td { background-image: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.28)); }
+#sheet tr:has(td.label.sel) td.label .v { font-weight: 800; }
 #sheet thead th { height: 0 !important; font-size: 0; line-height: 0; border: 0 !important; overflow: hidden; }
 #sheet th.ch { width: 92px; }
 #sheet th.ch.wide { width: 232px; }
@@ -143,7 +146,7 @@ body { margin: 0; background: var(--backdrop); color: var(--ink); font-family: v
   </canvas>
   <div id="card" aria-live="polite"></div>
   <div id="overall" aria-live="polite"></div>
-  <p id="hint">Drag to turn the city · click a rooftop to read the check</p>
+  <p id="hint">Click a check name to isolate its row · click a rooftop to raise it</p>
   <a id="what" target="_blank" rel="noopener" hidden>What is this?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a>
 </div>
 <script>/*
@@ -761,18 +764,18 @@ const Sheet = (() => {
     raw[idx(0,19)] = "";
     raw[idx(0,20)] = "Pass mark";
     raw[idx(1,18)] = "V24";
-    raw[idx(1,0)] = '=AVERAGE(B2:B5)';
+    raw[idx(1,0)] = '10.0';
     raw[idx(1,1)] = '10.0';
     raw[idx(1,2)] = '10.0';
     raw[idx(1,3)] = '10.0';
     raw[idx(1,4)] = '10.0';
-    raw[idx(1,5)] = '=AVERAGE(B7:B11)';
+    raw[idx(1,5)] = '8.6';
     raw[idx(1,6)] = '10.0';
     raw[idx(1,7)] = '10.0';
     raw[idx(1,8)] = '8.0';
     raw[idx(1,9)] = '8.9';
     raw[idx(1,10)] = '6.0';
-    raw[idx(1,11)] = '=AVERAGE(B13:B18)';
+    raw[idx(1,11)] = '8.0';
     raw[idx(1,12)] = '10.0';
     raw[idx(1,13)] = '10.0';
     raw[idx(1,14)] = '8.7';
@@ -780,18 +783,18 @@ const Sheet = (() => {
     raw[idx(1,16)] = '4.0';
     raw[idx(1,17)] = '5.0';
     raw[idx(2,18)] = "V25";
-    raw[idx(2,0)] = '=AVERAGE(C2:C5)';
+    raw[idx(2,0)] = '9.9';
     raw[idx(2,1)] = '10.0';
     raw[idx(2,2)] = '10.0';
     raw[idx(2,3)] = '10.0';
     raw[idx(2,4)] = '9.8';
-    raw[idx(2,5)] = '=AVERAGE(C7:C11)';
+    raw[idx(2,5)] = '8.6';
     raw[idx(2,6)] = '10.0';
     raw[idx(2,7)] = '10.0';
     raw[idx(2,8)] = '8.3';
     raw[idx(2,9)] = '8.8';
     raw[idx(2,10)] = '5.8';
-    raw[idx(2,11)] = '=AVERAGE(C13:C18)';
+    raw[idx(2,11)] = '9.0';
     raw[idx(2,12)] = '10.0';
     raw[idx(2,13)] = '10.0';
     raw[idx(2,14)] = '9.0';
@@ -799,18 +802,18 @@ const Sheet = (() => {
     raw[idx(2,16)] = '10.0';
     raw[idx(2,17)] = '5.0';
     raw[idx(3,18)] = "V26";
-    raw[idx(3,0)] = '=AVERAGE(D2:D5)';
+    raw[idx(3,0)] = '10.0';
     raw[idx(3,1)] = '10.0';
     raw[idx(3,2)] = '10.0';
     raw[idx(3,3)] = '10.0';
     raw[idx(3,4)] = '9.9';
-    raw[idx(3,5)] = '=AVERAGE(D7:D11)';
+    raw[idx(3,5)] = '8.1';
     raw[idx(3,6)] = '10.0';
     raw[idx(3,7)] = '10.0';
     raw[idx(3,8)] = '9.2';
     raw[idx(3,9)] = '8.1';
     raw[idx(3,10)] = '3.3';
-    raw[idx(3,11)] = '=AVERAGE(D13:D18)';
+    raw[idx(3,11)] = '8.5';
     raw[idx(3,12)] = '10.0';
     raw[idx(3,13)] = '10.0';
     raw[idx(3,14)] = '10.0';
@@ -818,18 +821,18 @@ const Sheet = (() => {
     raw[idx(3,16)] = '10.0';
     raw[idx(3,17)] = '6.7';
     raw[idx(4,18)] = "V27";
-    raw[idx(4,0)] = '=AVERAGE(E2:E5)';
+    raw[idx(4,0)] = '9.8';
     raw[idx(4,1)] = '10.0';
     raw[idx(4,2)] = '10.0';
     raw[idx(4,3)] = '10.0';
     raw[idx(4,4)] = '9.2';
-    raw[idx(4,5)] = '=AVERAGE(E7:E11)';
+    raw[idx(4,5)] = '8.2';
     raw[idx(4,6)] = '10.0';
     raw[idx(4,7)] = '9.9';
     raw[idx(4,8)] = '8.5';
     raw[idx(4,9)] = '8.7';
     raw[idx(4,10)] = '3.7';
-    raw[idx(4,11)] = '=AVERAGE(E13:E18)';
+    raw[idx(4,11)] = '8.0';
     raw[idx(4,12)] = '10.0';
     raw[idx(4,13)] = '10.0';
     raw[idx(4,14)] = '9.5';
@@ -837,18 +840,18 @@ const Sheet = (() => {
     raw[idx(4,16)] = '7.0';
     raw[idx(4,17)] = '5.0';
     raw[idx(5,18)] = "V28";
-    raw[idx(5,0)] = '=AVERAGE(F2:F5)';
+    raw[idx(5,0)] = '10.0';
     raw[idx(5,1)] = '10.0';
     raw[idx(5,2)] = '10.0';
     raw[idx(5,3)] = '10.0';
     raw[idx(5,4)] = '10.0';
-    raw[idx(5,5)] = '=AVERAGE(F7:F11)';
+    raw[idx(5,5)] = '8.1';
     raw[idx(5,6)] = '10.0';
     raw[idx(5,7)] = '10.0';
     raw[idx(5,8)] = '8.3';
     raw[idx(5,9)] = '8.4';
     raw[idx(5,10)] = '3.6';
-    raw[idx(5,11)] = '=AVERAGE(F13:F18)';
+    raw[idx(5,11)] = '8.6';
     raw[idx(5,12)] = '10.0';
     raw[idx(5,13)] = '10.0';
     raw[idx(5,14)] = '8.9';
@@ -856,18 +859,18 @@ const Sheet = (() => {
     raw[idx(5,16)] = '7.0';
     raw[idx(5,17)] = '7.1';
     raw[idx(6,18)] = "V29";
-    raw[idx(6,0)] = '=AVERAGE(G2:G5)';
+    raw[idx(6,0)] = '9.9';
     raw[idx(6,1)] = '10.0';
     raw[idx(6,2)] = '10.0';
     raw[idx(6,3)] = '10.0';
     raw[idx(6,4)] = '9.7';
-    raw[idx(6,5)] = '=AVERAGE(G7:G11)';
+    raw[idx(6,5)] = '8.6';
     raw[idx(6,6)] = '10.0';
     raw[idx(6,7)] = '10.0';
     raw[idx(6,8)] = '8.9';
     raw[idx(6,9)] = '8.4';
     raw[idx(6,10)] = '5.5';
-    raw[idx(6,11)] = '=AVERAGE(G13:G18)';
+    raw[idx(6,11)] = '7.1';
     raw[idx(6,12)] = '10.0';
     raw[idx(6,13)] = '10.0';
     raw[idx(6,14)] = '8.8';
@@ -875,18 +878,18 @@ const Sheet = (() => {
     raw[idx(6,16)] = '1.0';
     raw[idx(6,17)] = '4.3';
     raw[idx(7,18)] = "V30";
-    raw[idx(7,0)] = '=AVERAGE(H2:H5)';
+    raw[idx(7,0)] = '9.6';
     raw[idx(7,1)] = '10.0';
     raw[idx(7,2)] = '10.0';
     raw[idx(7,3)] = '10.0';
     raw[idx(7,4)] = '8.3';
-    raw[idx(7,5)] = '=AVERAGE(H7:H11)';
+    raw[idx(7,5)] = '8.6';
     raw[idx(7,6)] = '10.0';
     raw[idx(7,7)] = '10.0';
     raw[idx(7,8)] = '9.5';
     raw[idx(7,9)] = '8.3';
     raw[idx(7,10)] = '5.5';
-    raw[idx(7,11)] = '=AVERAGE(H13:H18)';
+    raw[idx(7,11)] = '8.2';
     raw[idx(7,12)] = '10.0';
     raw[idx(7,13)] = '10.0';
     raw[idx(7,14)] = '10.0';
@@ -894,18 +897,18 @@ const Sheet = (() => {
     raw[idx(7,16)] = '4.0';
     raw[idx(7,17)] = '5.7';
     raw[idx(8,18)] = "V31";
-    raw[idx(8,0)] = '=AVERAGE(I2:I5)';
+    raw[idx(8,0)] = '9.6';
     raw[idx(8,1)] = '10.0';
     raw[idx(8,2)] = '10.0';
     raw[idx(8,3)] = '10.0';
     raw[idx(8,4)] = '8.3';
-    raw[idx(8,5)] = '=AVERAGE(I7:I11)';
+    raw[idx(8,5)] = '8.6';
     raw[idx(8,6)] = '10.0';
     raw[idx(8,7)] = '10.0';
     raw[idx(8,8)] = '9.5';
     raw[idx(8,9)] = '8.3';
     raw[idx(8,10)] = '5.5';
-    raw[idx(8,11)] = '=AVERAGE(I13:I18)';
+    raw[idx(8,11)] = '9.0';
     raw[idx(8,12)] = '10.0';
     raw[idx(8,13)] = '10.0';
     raw[idx(8,14)] = '10.0';
@@ -913,18 +916,18 @@ const Sheet = (() => {
     raw[idx(8,16)] = '7.0';
     raw[idx(8,17)] = '7.1';
     raw[idx(9,18)] = "V32";
-    raw[idx(9,0)] = '=AVERAGE(J2:J5)';
+    raw[idx(9,0)] = '9.7';
     raw[idx(9,1)] = '10.0';
     raw[idx(9,2)] = '10.0';
     raw[idx(9,3)] = '10.0';
     raw[idx(9,4)] = '9.0';
-    raw[idx(9,5)] = '=AVERAGE(J7:J11)';
+    raw[idx(9,5)] = '9.5';
     raw[idx(9,6)] = '10.0';
     raw[idx(9,7)] = '10.0';
     raw[idx(9,8)] = '9.0';
     raw[idx(9,9)] = '8.4';
     raw[idx(9,10)] = '10.0';
-    raw[idx(9,11)] = '=AVERAGE(J13:J18)';
+    raw[idx(9,11)] = '8.5';
     raw[idx(9,12)] = '10.0';
     raw[idx(9,13)] = '10.0';
     raw[idx(9,14)] = '10.0';
@@ -1417,7 +1420,7 @@ const vec3 SUNC = vec3(1.22, 0.95, 0.52);
 const vec3 SKYC = vec3(0.36, 0.43, 0.62);
 const vec3 BOUNCE = vec3(0.52, 0.43, 0.33);
 uniform float uShadowGain;
-const vec3 HAZE = vec3(0.47, 0.52, 0.54);
+const vec3 HAZE = vec3(0.020, 0.024, 0.060);
 const vec2 DISC[12] = vec2[12](${disc(12)});
 const vec2 RING[8] = vec2[8](${disc(8)});
 vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
@@ -1547,7 +1550,20 @@ void main(){
     col = light(alb, UP, vP, contact);
     if (uRingN > 0) col += vec3(1.0, 0.86, 0.62) * rings(vP.xz) * 0.35;
     float r = length(vP.xz);
-    col = mix(col, toLin(HAZE), smoothstep(2200.0, 7000.0, r));
+    // sim world: the floor is a void, lit only by its own grid of light
+    {{
+      vec2 G1 = vP.xz / 60.0, G2 = vP.xz / 300.0;
+      vec2 w1 = fwidth(G1) + 1e-5, w2 = fwidth(G2) + 1e-5;
+      vec2 a1 = abs(fract(G1 - 0.5) - 0.5) / w1, a2 = abs(fract(G2 - 0.5) - 0.5) / w2;
+      float l1 = 1.0 - min(min(a1.x, a1.y), 1.0), l2 = 1.0 - min(min(a2.x, a2.y) * 0.6, 1.0);
+      float fade = exp(-r / 2600.0);
+      vec3 base = vec3(0.006, 0.008, 0.024) * (0.6 + 0.8 * fade);
+      vec3 shade = col / max(vec3(1e-3), light(vec3(0.085, 0.150, 0.158), UP, vP, contact));
+      col = base * clamp(dot(shade, vec3(0.33)), 0.25, 1.2);
+      col += vec3(0.10, 0.22, 0.65) * l1 * 0.16 * fade + vec3(0.45, 0.30, 1.0) * l2 * 0.75 * fade;
+      col += vec3(0.20, 0.12, 0.55) * 0.35 * exp(-d / 140.0);                      // the sheet glows at its edge
+    }}
+    col = mix(col, toLin(HAZE), smoothstep(2600.0, 7000.0, r));
   } else if (uMode == 4) {
     // a loss keeps its number: printed on glass at sheet level, over the hole
     vec2 uv = (vP.xz + uSheetSize * 0.5) / uSheetSize;
@@ -1770,7 +1786,16 @@ void main(){
       if (typeof v !== 'number' || !isFinite(v)) return 0;
       return Math.max(FLOOR * 0.5, 300 * units(Math.max(0, Math.min(10, v))) / units(10));
     };
-    lots.forEach((t, k) => { hGoal[k] = heightFor(Sheet.value(t.i)); });
+    // Focus (Faisal): a row label sinks every other building to a stump; a single building rises above its street.
+    const goalFor = t => {
+      const g = heightFor(Sheet.value(t.i)), sel = Sheet.selected;
+      if (sel < 0) return g;
+      const sc = sel % Sheet.COLS, sr = sel / Sheet.COLS | 0;
+      if (sc === 0 && sr >= Sheet.TOWER.r0 && sr <= Sheet.TOWER.r1) return t.r + Sheet.TOWER.r0 === sr ? g : Math.max(FLOOR * 0.5, g * 0.18);
+      if (t.i === sel) return g * 1.35 + 130;
+      return g;
+    };
+    lots.forEach((t, k) => { hGoal[k] = goalFor(t); });
     const seen = new Float32Array(NT).fill(1), seenGoal = new Float32Array(NT).fill(1), lotData = new Float32Array(NT * 2);
 
     // ---- GL objects
@@ -2287,14 +2312,19 @@ void main(){
     let userEdits = 0;
     Sheet.onChange((changed, source, kind) => {
       fill();
-      if (kind === 'select') { if (acted && source >= 0) snd.select(); dirty = true; return; }
+      if (kind === 'select') {
+        if (acted && source >= 0) snd.select();
+        const sr = source >= 0 ? source / Sheet.COLS | 0 : -1, row = source >= 0 && source % Sheet.COLS === 0;
+        lots.forEach((t, k) => { const g = goalFor(t); if (g !== hGoal[k]) { hGoal[k] = g; wait[k] = row ? 0.025 * t.c : 0; } if (row && t.r + Sheet.TOWER.r0 === sr && !calm) flash[k] = -1; });
+        dirty = true; return;
+      }
       if (kind === 'slide') snd.slide((range.value - range.min) / (range.max - range.min));
       const from = source >= 0 ? corner(source) : [0, 0];
       const moved = [];
       for (const i of (kind === 'slide' ? lots.map(t => t.i) : changed)) {
         const k = lotOf.get(i);
         if (k === undefined) continue;
-        const g = heightFor(Sheet.value(i));
+        const g = goalFor(lots[k]);
         if (g === hGoal[k]) continue;
         const grew = g > hGoal[k];
         hGoal[k] = g;
@@ -2634,7 +2664,6 @@ void main(){
     window.addEventListener('resize', resize);
     resize();
     probePlacement();
-    Sheet.select(Sheet.idx(9, 11));
     intro();
     started = true;
     updateCamera();
@@ -2675,15 +2704,16 @@ void main(){
 <script>/* Model health card: what the selected building measures. */
 (() => {
   const ROWS = [["TRobustness", "Robustness"], ["CRobustness", "Engine health"], ["CRobustness", "Time stuck on a level"], ["CRobustness", "Forced bankruptcies"], ["CRobustness", "Longest stall"], ["TAccuracy", "Accuracy"], ["CAccuracy", "Sell-outs"], ["CAccuracy", "Pace"], ["CAccuracy", "Money at tier gates"], ["CAccuracy", "Satisfaction shape"], ["CAccuracy", "Margins"], ["TFun", "Fun"], ["CFun", "Steady progress"], ["CFun", "Feedback that moves"], ["CFun", "Risk without ruin"], ["CFun", "Campaigns a real choice"], ["CFun", "No dominant strategy"], ["CFun", "Choices that matter"], ["head", "Run"], ["", ""], ["knob", "Pass mark"]], DEF = {"Engine health": {"what": "The basic health checks pass, the same seed gives the same run, and the books balance to the piastre.", "now": "3 of 3 pass", "target": "3 of 3 pass", "rule": "10, minus 3.3 for each failure"}, "Longest stall": {"what": "The longest stretch of real days a player sits on one level without moving up.", "now": "17 days (median)", "target": "15 days or fewer", "rule": "10 \u00d7 15 \u00f7 the measured days"}, "Time stuck on a level": {"what": "The share of the whole run spent on the single level where players get most stuck.", "now": "9%", "target": "20% or less", "rule": "Falls from 10 as the share passes 20%"}, "Forced bankruptcies": {"what": "How often a stand is forced to step down a format or goes bankrupt.", "now": "0", "target": "0", "rule": "10, minus 2 for each one"}, "Pace": {"what": "The average level players reach by real day 180. The design aims for level 50 around month 6.", "now": "Level 50", "target": "Level 50", "rule": "10 \u00d7 level \u00f7 50"}, "Money at tier gates": {"what": "Cash in hand when a new tier opens, against the price of the next format.", "now": "1.4\u20132.3\u00d7 the price", "target": "1\u20131.8\u00d7 the price", "rule": "10 inside the band, falling with distance outside it"}, "Margins": {"what": "Profit margin of a standard stand in each format against its target (D-247).", "now": "0.0 points off", "target": "15% counters \u00b7 10% restaurant and chain", "rule": "10 at no gap, 0 at a 5-point gap"}, "Satisfaction shape": {"what": "How customers\u2019 five ratings spread, level band by level band, against a bell with equal ends.", "now": "Close to a bell", "target": "A bell, shifted where the stand is better", "rule": "10 for a perfect match"}, "Sell-outs": {"what": "The share of walk-up customers lost because the stand ran out of stock.", "now": "0.4%", "target": "3% or less", "rule": "Falls from 10 as the share passes 3%"}, "No dominant strategy": {"what": "How many options beat the careful player at everything, so there is no reason to choose anything else (D-246).", "now": "2 dominant", "target": "0", "rule": "10, minus 3 for each one"}, "Choices that matter": {"what": "The share of style options (price, recipe, menu, app) that are best at something: a higher level or more money (D-448).", "now": "5 of 7 options", "target": "7 of 7", "rule": "10 \u00d7 the share with a niche"}, "Campaigns a real choice": {"what": "The share of days a campaign is worth running. Always or never means it is not a choice.", "now": "15% of days", "target": "15\u201385% of days", "rule": "10 inside the band, falling outside it"}, "Steady progress": {"what": "Real days per level on average, stalls included.", "now": "3.6 days a level", "target": "4 days or fewer", "rule": "10 \u00d7 4 \u00f7 the measured days"}, "Feedback that moves": {"what": "How widely the day\u2019s ratings spread, against a bell\u2019s spread, so a player sees their choices matter.", "now": "1.13\u00d7 the bell", "target": "At least the bell\u2019s", "rule": "10 at or above the bell"}, "Risk without ruin": {"what": "The share of trading days that lose money, with no forced step-downs.", "now": "8.4% of days", "target": "5\u201325% of days", "rule": "10 inside the band, minus 2 per forced step-down"}, "Robustness": {"what": "Does the engine run clean: no crashes, no stalls, no forced bankruptcies. The average of its four checks.", "target": "10"}, "Accuracy": {"what": "Does the simulation behave like the real business it models: pace, money, margins, customers. The average of its five checks.", "target": "10"}, "Fun": {"what": "Is it worth playing: real choices, steady progress, risk without ruin. The average of its six checks.", "target": "10"}, "Overall": {"what": "The model's health score: Robustness, Accuracy and Fun in equal thirds (D-449).", "target": "9 or better"}}, RUNS = ["V24", "V25", "V26", "V27", "V28", "V29", "V30", "V31", "V32"];
-  const card = document.getElementById('card'), KR = 20, COLS = 10;
+  const card = document.getElementById('card'), KR = 20, COLS = 10, N_ = 9;
   const esc = t => String(t).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
-  function show(i) {
+  function show(i, whole) {
     if (i < 0 || typeof Sheet === 'undefined') { card.classList.remove('show'); return; }
     const c = i % COLS, r = i / COLS | 0, row = ROWS[r];
+    if (c === 0 && row && row[1] && r < 18) { i = Sheet.idx(COLS - 1, r); return show(i, true); }
     if (!row || r === 18 || c === 0 || !row[1] || r === KR) { card.classList.remove('show'); return; }
     const v = Sheet.value(i), pm = Sheet.value(Sheet.idx(1, KR)), d = DEF[row[1]] || {};
     const kind = row[0] === 'profit' ? 'The whole model' : row[0][0] === 'T' ? 'Pillar' : row[0].slice(1) + ' check';
-    const run = 'Run ' + RUNS[c - 1] + (c === COLS - 1 ? ' · latest' : '');
+    const run = whole ? 'Whole row · latest run ' + RUNS[N_ - 1] : 'Run ' + RUNS[c - 1] + (c === COLS - 1 ? ' · latest' : '');
     const v1 = typeof v === 'number' ? Math.round(v * 10) / 10 : null, num = v1 === null ? '–' : v1.toLocaleString('en-US', { minimumFractionDigits: v1 % 1 ? 1 : 0, maximumFractionDigits: 1 });
     let h = `<div class="k">${esc(kind)} · ${esc(run)}</div><div class="n">${esc(row[1])}</div>`;
     h += `<div class="big${typeof v === 'number' && v < pm ? ' low' : ''}"><b>${num}</b><span>out of 10</span></div>`;
@@ -2718,3 +2748,139 @@ void main(){
 <script>/* In the talk this page sits inside the engine: the clicker's back key returns there. */
 addEventListener('keydown', e => { if (parent !== window && (e.key === 'PageUp' || e.key === 'Escape')) { e.preventDefault(); e.stopPropagation(); parent.postMessage('health:back', '*'); } }, true);
 </script>
+<style>
+#card, #overall { display: none !important; }
+.gl { position: absolute; box-sizing: border-box; border-radius: 22px; color: #EEF0FF; font: 500 14px/1.35 'Inter Sheet', system-ui, sans-serif;
+  background: linear-gradient(160deg, rgba(30,28,70,.78), rgba(10,12,32,.82)); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(160,150,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 20px 50px -20px rgba(0,0,0,.8), 0 0 40px -18px var(--acc, #7B5CFF); }
+.gl .lbl { font: 700 11px/1 'Inter Sheet', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #A9AFD6; }
+.gl .num { font-family: 'Plex Cond Sheet', sans-serif; font-weight: 700; }
+#bcard { left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(410px, 27vw); padding: 24px 26px;
+  display: flex; flex-direction: column; opacity: 0; transform: translateX(-24px) scale(.98); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+#bcard.show { opacity: 1; transform: none; }
+#bcard .top { display: flex; justify-content: space-between; align-items: center; }
+#bcard .chip { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.09); font: 800 15px/1 'Inter Sheet'; letter-spacing: .12em; text-transform: uppercase; }
+#bcard .chip i { width: 11px; height: 11px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 12px var(--acc); }
+#bcard .top .lbl { font-size: 15px; color: #DADDF5; }
+#bcard .nm { font: 800 34px/1.08 'Inter Sheet'; letter-spacing: -.015em; margin: 18px 0 18px; color: #fff; }
+#bcard .mid { display: grid; grid-template-columns: 176px 1fr; gap: 16px; align-items: center; }
+#bcard .ring { position: relative; width: 176px; height: 176px; }
+#bcard .ring svg { position: absolute; inset: 0; width: 176px; height: 176px; }
+#bcard .ring .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#bcard .ring .c b { font-size: 76px; color: #FFE7B8 !important; line-height: .9; color: #fff; }
+#bcard .ring .c span { font: 700 14px/1 'Inter Sheet'; color: #B9BEE3; margin-top: 6px; letter-spacing: .1em; }
+#bcard .tiles { display: grid; gap: 12px; }
+#bcard .tile { background: rgba(255,255,255,.07); border-radius: 14px; padding: 12px 14px; }
+#bcard .tile .lbl { font-size: 13px; }
+#bcard .tile .v { font: 800 22px/1.15 'Inter Sheet'; color: #fff; margin-top: 6px; }
+#bcard h4 { margin: 20px 0 8px; font: 800 14px/1 'Inter Sheet'; letter-spacing: .14em; text-transform: uppercase; color: #B9BEE3; }
+#bcard .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
+#bcard .peers { display: grid; gap: 8px; }
+#bcard .peer { display: grid; grid-template-columns: 1fr 44px; align-items: center; column-gap: 10px; font: 700 15px/1.2 'Inter Sheet'; color: #C8CCEB; }
+#bcard .peer b { font: 700 20px/1 'Plex Cond Sheet'; color: #fff; text-align: right; }
+#bcard .peer .bar { grid-column: 1 / 3; height: 9px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 4px; }
+#bcard .peer .bar i { display: block; height: 100%; border-radius: 5px; background: var(--pc); opacity: .55; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+#bcard .peer.me { color: #fff; } #bcard .peer.me .bar i { opacity: 1; box-shadow: 0 0 12px var(--pc); }
+#bcard .what { margin-top: auto; padding-top: 14px; color: #D4D7F0; font: 500 17px/1.35 'Inter Sheet'; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#ocard { right: calc(24px + env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); width: 330px; padding: 0; text-align: center; --acc: #2BD48A;
+  background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#ocard .lbl { font-size: 15px; color: #CFE9DD; letter-spacing: .18em; }
+#ocard .sub { font: 600 14px/1 'Inter Sheet'; letter-spacing: .14em; color: #9AA0C8; margin-top: 10px; }
+#ocard .ring { position: relative; width: 210px; height: 210px; margin: 22px auto 18px; }
+#ocard .ring svg { position: absolute; inset: 0; width: 210px; height: 210px; }
+#ocard .ring .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#ocard .ring .c b { font-size: 82px; line-height: .9; color: #BDF5D8; }
+#ocard .ring .c span { font: 700 14px/1 'Inter Sheet'; letter-spacing: .14em; color: #CFE9DD; margin-top: 8px; }
+#ocard .pb { display: grid; gap: 12px; text-align: left; }
+#ocard .pb .r { display: grid; grid-template-columns: 1fr auto; font: 700 15px/1 'Inter Sheet'; letter-spacing: .06em; text-transform: uppercase; color: #C8CCEB; }
+#ocard .pb .r b { font-family: 'Plex Cond Sheet'; font-size: 22px; color: #fff; letter-spacing: 0; }
+#ocard .pb .bar { grid-column: 1 / 3; height: 9px; border-radius: 5px; background: rgba(255,255,255,.08); margin-top: 7px; overflow: hidden; }
+#ocard .pb .bar i { display: block; height: 100%; border-radius: 5px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+#ocard .spark { margin-top: 20px; }
+#ocard .spark svg { display: block; width: 92%; margin: 0 auto; height: auto; overflow: visible; }
+#ocard .ends { display: flex; justify-content: space-between; font: 700 13px/1 'Inter Sheet'; color: #9AA0C8; margin-top: 6px; }
+#lead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ocard .delta { font: 700 14px/1 'Inter Sheet'; color: #2BD48A; margin-top: 12px; }
+</style>
+<svg id="lead"></svg>
+<div id="bcard" class="gl"></div>
+<div id="ocard" class="gl"></div>
+<script>/* Visual cards: the selected building, and the model's overall health. */
+(() => {
+  const OV = [8.9, 9.2, 8.9, 8.7, 8.9, 8.5, 8.8, 9.1, 9.2], META = [["TRobustness", "Robustness"], ["CRobustness", "Engine health"], ["CRobustness", "Time stuck on a level"], ["CRobustness", "Forced bankruptcies"], ["CRobustness", "Longest stall"], ["TAccuracy", "Accuracy"], ["CAccuracy", "Sell-outs"], ["CAccuracy", "Pace"], ["CAccuracy", "Money at tier gates"], ["CAccuracy", "Satisfaction shape"], ["CAccuracy", "Margins"], ["TFun", "Fun"], ["CFun", "Steady progress"], ["CFun", "Feedback that moves"], ["CFun", "Risk without ruin"], ["CFun", "Campaigns a real choice"], ["CFun", "No dominant strategy"], ["CFun", "Choices that matter"], ["head", "Run"], ["", ""], ["knob", "Pass mark"]], RUNS = ["V24", "V25", "V26", "V27", "V28", "V29", "V30", "V31", "V32"], DEF = {"Engine health": {"what": "The basic health checks pass, the same seed gives the same run, and the books balance to the piastre.", "now": "3 of 3 pass", "target": "3 of 3 pass", "rule": "10, minus 3.3 for each failure"}, "Longest stall": {"what": "The longest stretch of real days a player sits on one level without moving up.", "now": "17 days (median)", "target": "15 days or fewer", "rule": "10 \u00d7 15 \u00f7 the measured days"}, "Time stuck on a level": {"what": "The share of the whole run spent on the single level where players get most stuck.", "now": "9%", "target": "20% or less", "rule": "Falls from 10 as the share passes 20%"}, "Forced bankruptcies": {"what": "How often a stand is forced to step down a format or goes bankrupt.", "now": "0", "target": "0", "rule": "10, minus 2 for each one"}, "Pace": {"what": "The average level players reach by real day 180. The design aims for level 50 around month 6.", "now": "Level 50", "target": "Level 50", "rule": "10 \u00d7 level \u00f7 50"}, "Money at tier gates": {"what": "Cash in hand when a new tier opens, against the price of the next format.", "now": "1.4\u20132.3\u00d7 the price", "target": "1\u20131.8\u00d7 the price", "rule": "10 inside the band, falling with distance outside it"}, "Margins": {"what": "Profit margin of a standard stand in each format against its target (D-247).", "now": "0.0 points off", "target": "15% counters \u00b7 10% restaurant and chain", "rule": "10 at no gap, 0 at a 5-point gap"}, "Satisfaction shape": {"what": "How customers\u2019 five ratings spread, level band by level band, against a bell with equal ends.", "now": "Close to a bell", "target": "A bell, shifted where the stand is better", "rule": "10 for a perfect match"}, "Sell-outs": {"what": "The share of walk-up customers lost because the stand ran out of stock.", "now": "0.4%", "target": "3% or less", "rule": "Falls from 10 as the share passes 3%"}, "No dominant strategy": {"what": "How many options beat the careful player at everything, so there is no reason to choose anything else (D-246).", "now": "2 dominant", "target": "0", "rule": "10, minus 3 for each one"}, "Choices that matter": {"what": "The share of style options (price, recipe, menu, app) that are best at something: a higher level or more money (D-448).", "now": "5 of 7 options", "target": "7 of 7", "rule": "10 \u00d7 the share with a niche"}, "Campaigns a real choice": {"what": "The share of days a campaign is worth running. Always or never means it is not a choice.", "now": "15% of days", "target": "15\u201385% of days", "rule": "10 inside the band, falling outside it"}, "Steady progress": {"what": "Real days per level on average, stalls included.", "now": "3.6 days a level", "target": "4 days or fewer", "rule": "10 \u00d7 4 \u00f7 the measured days"}, "Feedback that moves": {"what": "How widely the day\u2019s ratings spread, against a bell\u2019s spread, so a player sees their choices matter.", "now": "1.13\u00d7 the bell", "target": "At least the bell\u2019s", "rule": "10 at or above the bell"}, "Risk without ruin": {"what": "The share of trading days that lose money, with no forced step-downs.", "now": "8.4% of days", "target": "5\u201325% of days", "rule": "10 inside the band, minus 2 per forced step-down"}, "Robustness": {"what": "Does the engine run clean: no crashes, no stalls, no forced bankruptcies. The average of its four checks.", "target": "10"}, "Accuracy": {"what": "Does the simulation behave like the real business it models: pace, money, margins, customers. The average of its five checks.", "target": "10"}, "Fun": {"what": "Is it worth playing: real choices, steady progress, risk without ruin. The average of its six checks.", "target": "10"}, "Overall": {"what": "The model's health score: Robustness, Accuracy and Fun in equal thirds (D-449).", "target": "9 or better"}}, TOT = [0, 5, 11], PNAMES = ['Robustness', 'Accuracy', 'Fun'];
+  const COL = { Robustness: '#4C86FF', Accuracy: '#FF9A3C', Fun: '#9A72FF' }, PASS = 6, N = RUNS.length, COLS = N + 1;
+  const bc = document.getElementById('bcard'), oc = document.getElementById('ocard');
+  const f1 = v => (Math.round(v * 10) / 10).toFixed(Math.round(v * 10) % 10 ? 1 : 0);
+  const val = (c, r) => { const v = Sheet.value(Sheet.idx(c, r)); return typeof v === 'number' ? v : null; };
+  const pillarOf = r => { const m = META[r]; return m ? m[0].slice(1) : ''; };
+  function ring(size, stroke, frac, col, target) {
+    const R = size / 2 - stroke, C = 2 * Math.PI * R, a = Math.max(0, Math.min(1, frac));
+    let t = '';
+    if (target != null) { const ang = -Math.PI / 2 + 2 * Math.PI * target, x1 = size / 2 + Math.cos(ang) * (R - stroke), y1 = size / 2 + Math.sin(ang) * (R - stroke), x2 = size / 2 + Math.cos(ang) * (R + stroke), y2 = size / 2 + Math.sin(ang) * (R + stroke);
+      t = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="2" opacity=".8"/>`; }
+    return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${stroke}"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C * a} ${C}" transform="rotate(-90 ${size / 2} ${size / 2})" style="filter: drop-shadow(0 0 6px ${col})"/>${t}</svg>`;
+  }
+  function spark(vals, col, cur, ref, refLabel, lo = 0, hi = 10, big = false) {
+    const W = 300, H = big ? 84 : 60, fs = big ? 12 : 9, n = vals.length, x = j => 8 + j * (W - 16) / (n - 1), y = v => H - 6 - (v - lo) / (hi - lo) * (H - 14);
+    const pts = vals.map((v, j) => v == null ? null : [x(j), y(v)]).filter(Boolean);
+    const line = pts.map((p, j) => (j ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const area = line + ` L${pts[pts.length - 1][0]},${H} L${pts[0][0]},${H} Z`;
+    const refY = y(ref);
+    return `<svg viewBox="0 0 ${W} ${H + fs + 8}"><defs><linearGradient id="g${col.slice(1)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" x2="${W}" y1="${refY}" y2="${refY}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 4"/><text x="0" y="${refY + fs + 2}" text-anchor="start" font-size="${fs}" fill="#B9BEE3" font-family="Inter Sheet" font-weight="700" letter-spacing="1">${refLabel}</text>
+      <path d="${area}" fill="url(#g${col.slice(1)})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${big ? 3 : 2.2}" stroke-linejoin="round"/>
+      ${vals.map((v, j) => v == null ? '' : `<circle cx="${x(j)}" cy="${y(v)}" r="${j === cur ? (big ? 6.5 : 5) : (big ? 3.4 : 2.6)}" fill="${j === cur ? '#fff' : col}" ${j === cur ? `stroke="${col}" stroke-width="3"` : ''}/>`).join('')}
+      ${RUNS.map((r, j) => `<text x="${x(j)}" y="${H + fs + 4}" text-anchor="middle" font-size="${fs}" fill="${j === cur ? '#fff' : '#7F86B3'}" font-family="Inter Sheet" font-weight="700">${r}</text>`).join('')}</svg>`;
+  }
+  function peers(r, c, col) {
+    const p = pillarOf(r), rows = META.map((m, k) => [m, k]).filter(([m]) => m[0] === 'C' + p);
+    return rows.map(([m, k]) => { const v = val(c, k); return `<div class="peer${k === r ? ' me' : ''}" style="--pc:${v != null && v < PASS ? '#FF5A5A' : col}"><span>${m[1]}</span><b>${v == null ? '–' : f1(v)}</b><div class="bar"><i style="width:${(v || 0) * 10}%"></i></div></div>`; }).join('');
+  }
+  function showB(i) {
+    if (i < 0) { bc.classList.remove('show'); return; }
+    let c = i % COLS, r = i / COLS | 0; const m = META[r];
+    if (!m || !m[1] || m[0] === 'head' || m[0] === 'knob' || m[0] === '') { bc.classList.remove('show'); return; }
+    const whole = c === 0; if (whole) c = COLS - 1;
+    const v = val(c, r), p = pillarOf(r), col = COL[p] || '#9A72FF', isP = m[0][0] === 'T', d = DEF[m[1]] || {};
+    const low = v != null && v < PASS, rc = low ? '#FF5A5A' : col;
+    bc.style.setProperty('--acc', rc);
+    const hist = RUNS.map((_, j) => val(j + 1, r));
+    const tiles = [];
+    if (d.now && c === COLS - 1) tiles.push(['This run', d.now]);
+    if (d.target) tiles.push(['Target', d.target]);
+    if (!tiles.length) tiles.push(['Best run', f1(Math.max(...hist.filter(x => x != null)))]);
+    bc.innerHTML = `<div class="top"><span class="chip"><i></i>${p} · ${isP ? 'pillar' : 'check'}</span><span class="lbl">${whole ? 'Whole row' : RUNS[c - 1]}${c === COLS - 1 ? ' · latest' : ''}</span></div>
+      <div class="nm">${m[1]}</div>
+      <div class="mid"><div class="ring">${ring(200, 15, (v || 0) / 10, rc, PASS / 10)}<div class="c"><b class="num">${v == null ? '–' : f1(v)}</b><span>OUT OF 10</span></div></div>
+      <div class="tiles">${tiles.slice(0, 2).map(t => `<div class="tile"><div class="lbl">${t[0]}</div><div class="v">${t[1]}</div></div>`).join('')}</div></div>
+      <h4>Across the runs</h4><div class="spark">${spark(hist, col, c - 1, PASS, 'PASS 6', 0, 10, true)}</div>
+      <h4>${p} checks · ${RUNS[c - 1]}</h4><div class="peers">${peers(r, c, col)}</div>
+      ${d.what ? `<div class="what">${d.what.split('. ')[0].replace(/\.$/, '')}.</div>` : ''}`;
+    bc.classList.add('show');
+  }
+  function drawO() {
+    const pill = j => TOT.map(r => val(j + 1, r)), ov = OV;
+    const last = ov[N - 1], prev = ov[N - 2], pl = pill(N - 1), dl = last - prev;
+    oc.innerHTML = `<div class="lbl">Overall model health</div><div class="sub">LATEST RUN / ${RUNS[N - 1]}</div>
+      <div class="ring">${ring(210, 12, last / 10, '#2BD48A', 0.9)}<div class="c"><b class="num">${f1(last)}</b><span>OUT OF 10</span></div></div>
+      <div class="pb">${PNAMES.map((n, k) => `<div class="r"><span>${n}</span><b>${f1(pl[k])}</b><div class="bar"><i style="width:${pl[k] * 10}%;background:${COL[n]};box-shadow:0 0 10px ${COL[n]}"></i></div></div>`).join('')}</div>
+      <div class="spark">${spark(ov, '#2BD48A', N - 1, 9, 'TARGET 9', 8, 10, true)}</div>
+      <div class="delta">${dl >= 0 ? '▲' : '▼'} ${f1(Math.abs(dl))} on ${RUNS[N - 2]} · equal weight</div>`;
+  }
+  const lead = document.getElementById('lead');
+  function drawLead() {
+    const i = Sheet.selected, on = bc.classList.contains('show') && i >= 0 && window.SheetCity && SheetCity.project;
+    if (!on) { lead.innerHTML = ''; return requestAnimationFrame(drawLead); }
+    const c = i % COLS, j = c === 0 ? Sheet.idx(COLS - 1, i / COLS | 0) : i, p = SheetCity.project(j, 0), b = bc.getBoundingClientRect();
+    if (p && isFinite(p[0])) { const x0 = b.right, y0 = b.top + 40, x1 = x0 + 46;
+      lead.innerHTML = `<path d="M${x0},${y0} L${x1},${y0} L${p[0]},${p[1]}" fill="none" stroke="#E9C67A" stroke-width="1.6" opacity=".9"/><circle cx="${x0}" cy="${y0}" r="4" fill="#E9C67A"/><circle cx="${p[0]}" cy="${p[1]}" r="6" fill="none" stroke="#E9C67A" stroke-width="2"/><circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#E9C67A"/>`; }
+    requestAnimationFrame(drawLead);
+  }
+  requestAnimationFrame(drawLead);
+  const wait = () => { if (typeof Sheet === 'undefined' || !Sheet.onChange || val(1, TOT[0]) == null) return setTimeout(wait, 50);
+    drawO(); Sheet.onChange((ch, src, kind) => { if (kind !== 'select') drawO(); showB(Sheet.selected); }); };
+  wait();
+})();
+</script>
+
