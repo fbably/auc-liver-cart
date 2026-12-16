@@ -226,8 +226,15 @@ let T=1.5,playing=false,target=null,last=performance.now(); // manual: each pres
 const STOPS=[1.5,9.3,...[0,1,2,3,4,5,6,7,8].map(k=>SB(k)+6.8),S9+4.5,LEN-0.05];
 window.__seek=t=>{T=t;playing=false;frame(T)};
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
-const next=()=>{const i=STOPS.findIndex(x=>x>T+.01);if(i<0){T=STOPS[0];playing=false;return}target=STOPS[i];playing=true};
-const prev=()=>{const done=STOPS.filter(x=>x<T-.01);T=done.length?done[done.length-1]:STOPS[0];playing=false;target=null};
+// Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
+let hf=null;
+function openHealth(){if(hf)return;hf=document.createElement('iframe');hf.src='health.html';hf.id='health';hf.title='Model health city';
+  hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;transition:opacity .6s ease;background:#3c4a4c';
+  document.body.appendChild(hf);hf.onload=()=>{hf.style.opacity='1';hf.focus()}}
+function closeHealth(){if(!hf)return;const f=hf;hf=null;f.style.opacity='0';setTimeout(()=>f.remove(),600);window.focus()}
+addEventListener('message',e=>{if(e.data==='health:back')closeHealth()});
+const next=()=>{if(hf)return;const i=STOPS.findIndex(x=>x>T+.01);if(i<0){openHealth();return}target=STOPS[i];playing=true};
+const prev=()=>{if(hf){closeHealth();return}const done=STOPS.filter(x=>x<T-.01);T=done.length?done[done.length-1]:STOPS[0];playing=false;target=null};
 document.getElementById('pp').onclick=next;document.getElementById('pp').textContent='▶︎';
 const jump=d=>d>0?next():prev();
 document.getElementById('bn').onclick=()=>jump(1);document.getElementById('bp').onclick=()=>jump(-1);
