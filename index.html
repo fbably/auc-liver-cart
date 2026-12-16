@@ -158,6 +158,22 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .dnav button.off{opacity:.3}.dnav .dd{text-align:center;color:#fff;font-weight:900;font-size:17px}.dnav .dd small{display:block;color:#CFC6FF;font-size:11px;letter-spacing:1.5px}
 .btn.off{background:#B9B4CC;box-shadow:0 5px 0 #8E89A6;text-shadow:none;cursor:default}
 .clk{display:none!important}
+
+.brf{position:absolute;inset:0;background:#5BB5FC}
+.brl{position:absolute;left:30px;top:22px;width:190px;filter:drop-shadow(0 5px 0 rgba(40,2,123,.3))}
+.brh{position:absolute;left:250px;top:30px}.pill{display:inline-block;background:#FED70B;color:#28027B;font-weight:900;font-size:20px;letter-spacing:2px;border-radius:999px;padding:6px 18px;box-shadow:0 4px 0 #C99A00}
+.bt{color:#fff;font-weight:900;font-size:64px;line-height:1.05;margin-top:10px;text-shadow:0 4px 0 rgba(40,2,123,.55)}.bt b{color:#FED70B}
+.facts{position:absolute;left:30px;top:178px;bottom:104px;width:570px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr;gap:16px}
+.fc{background:#FFF0DA;border-radius:24px;padding:12px 22px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 18px rgba(40,2,123,.12);color:#28027B}
+.fc.wide{grid-column:span 2;position:relative}.fc.wide .fi{position:absolute;right:34px;top:50%;transform:translateY(-50%);font-size:130px}.fc.wide .fv.big{font-size:124px}.fc.wide.two .fv.big{font-size:92px}.fc.wide.two .fi{display:none}.fc.wide .fk{font-size:20px}.fi{font-size:56px;line-height:1}.fk{font-weight:900;font-size:19px;letter-spacing:2.5px;color:#5B4A9E;margin-top:8px}
+.fv{font-weight:900;font-size:42px;line-height:1.05;margin-top:2px}.fv.big{font-size:84px;line-height:1}.fv small{font-size:30px;color:#5B4A9E}
+.rules{position:absolute;left:616px;top:178px;bottom:104px;right:30px;display:flex;flex-direction:column;justify-content:space-between;background:#28027B;border-radius:24px;padding:16px 22px;box-shadow:0 6px 18px rgba(40,2,123,.25)}
+.rk2{color:#FED70B;font-weight:900;font-size:21px;letter-spacing:3px;margin-bottom:2px}
+.ru{display:flex;gap:12px;align-items:center;color:#fff;font-weight:800;font-size:27px;line-height:1.15;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.12)}.ru:last-child{border:none}
+.ru i{font-style:normal;font-size:32px;width:40px;text-align:center}.ru b{color:#FED70B}
+.bbar{position:absolute;left:0;right:0;bottom:0;height:86px;border-top:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.bbar b{font-size:54px;color:#fff;font-weight:900;text-shadow:0 3px 0 rgba(40,2,123,.5);font-variant-numeric:tabular-nums}.bbar span{font-size:30px;color:#28027B;font-weight:900;margin-left:12px}
+.bbar .hint{color:#28027B;font-weight:900;font-size:28px}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -175,7 +191,7 @@ const SIM={BUDGET:4000,STD:18.5,STOP:.04,PULL:.68,CAP:640,RENT:.08,FIXED:1150,
 const CART_IN=`<ellipse cx="165" cy="226" rx="128" ry="10" fill="#28027B" opacity=".18"/><g class="stm"><path d="M120 92 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></g><g class="stm stm2"><path d="M150 88 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="stm stm3"><path d="M180 92 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><rect x="62" y="20" width="8" height="118" rx="4" fill="#fff"/><rect x="260" y="20" width="8" height="118" rx="4" fill="#fff"/><path d="M40 22 h250 l-10 34 h-230 z" fill="#FED70B"/><path d="M65 22 h25 l-4 34 h-25z M115 22 h25 l-2 34 h-25z M165 22 h25 v34 h-25z M215 22 h25 l2 34 h-25z" fill="#fff"/><path d="M50 56 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0" fill="#FED70B"/><rect x="125" y="2" width="80" height="22" rx="7" fill="#28027B"/><text x="165" y="18" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#FED70B">KEBDA · 40</text><rect x="88" y="104" width="84" height="20" rx="6" fill="#3a2a5a"/><circle cx="102" cy="104" r="7" fill="#8E3A22"/><circle cx="118" cy="102" r="7" fill="#9C4426"/><circle cx="134" cy="104" r="7" fill="#8E3A22"/><circle cx="150" cy="102" r="7" fill="#9C4426"/><circle cx="164" cy="104" r="6" fill="#8E3A22"/><rect x="190" y="98" width="46" height="26" rx="6" fill="#F5D9A8"/><rect x="194" y="92" width="38" height="10" rx="5" fill="#F0C98A"/><rect x="44" y="122" width="242" height="14" rx="7" fill="#FFF8EC"/><rect x="52" y="136" width="226" height="64" rx="14" fill="#F3331F"/><rect x="52" y="136" width="226" height="12" fill="#C3200F" opacity=".45"/><rect x="128" y="154" width="74" height="30" rx="8" fill="#FFF8EC"/><text x="165" y="175" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#F3331F">كبدة</text><circle cx="92" cy="204" r="20" fill="#3B1E9A"/><circle cx="92" cy="204" r="8" fill="#B6A9F5"/><circle cx="238" cy="204" r="20" fill="#3B1E9A"/><circle cx="238" cy="204" r="8" fill="#B6A9F5"/><rect x="286" y="146" width="30" height="8" rx="4" fill="#3B1E9A"/>`;
 const cartSVG=(w,h)=>`<svg width="${w}" height="${h}" viewBox="0 0 330 240" aria-hidden="true">${CART_IN}</svg>`;
 const DAYS=[
- {title:'Shubra · Tuesday',chips:['☀️ 28°C mild','📅 No event'],rivals:[40],crowd:2500,mix:{student:.32,worker:.32,family:.36,tourist:0},foot:'Round 1 · Tuesday · 28°C · 1 rival'},
+ {title:'Shubra · Tuesday',chips:['☀️ 28°C mild','🏙️ Ordinary day'],rivals:[40],crowd:2500,mix:{student:.32,worker:.32,family:.36,tourist:0},foot:'Round 1 · Tuesday · 28°C · 1 rival'},
  {title:'Shubra · Friday',chips:['🔥 40°C hot','⚽ Big match tonight'],rivals:[40,35],crowd:2500*1.6*.85*1.25,mix:{student:.45,worker:.35,family:.2,tourist:0},foot:'Round 2 · Friday · 40°C · 2 rivals · big match'},
  {title:'Shubra · Ramadan night',chips:['🌙 22°C cool','🍽️ Iftar rush'],rivals:[45],crowd:2500*.9,mix:{student:.15,worker:.2,family:.65,tourist:0},foot:'Round 3 · Ramadan night · 22°C · 1 rival'}];
 function play(day,price,liver,mk){
@@ -289,7 +305,7 @@ function host(){
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
   if(ph==='final')$('fr').innerHTML='<a href="engine.html" style="color:#FED70B">▶ open the engine</a>';else $('fr').textContent='Press → or Space for next';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
-  page.classList.toggle('lob',ph==='lobby');
+  page.classList.toggle('lob',ph==='lobby'||ph==='decide');
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';let svgq='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();svgq=qr.createSvgTag({cellSize:6,margin:0})}catch(e){svgq='<div style="font-weight:900;font-size:22px;width:200px;text-align:center">Type the link</div>'}
     bd.innerHTML=`<div class="lob3"><img class="art" src="lobby_art.webp" alt="Egyptian Tycoon · عربية كبدة"><div class="vd"></div>
     <div class="rt3"><div class="hl3">You just inherited<br>a liver cart in <b>Shubra</b>.</div><div class="jc3"><div class="qr3">${svgq}</div><div><div class="k">GAME CODE</div><div class="code">${String(g.code).split('').map(c=>`<i>${c}</i>`).join('')}</div></div></div></div>
@@ -301,7 +317,20 @@ function host(){
    $('pn').textContent=s.players;$('pl').textContent=s.players===1?'cart on the street':'carts on the street';
    const nm=$('nm'),names=(s.board||[]).map(p=>p.name),seen=+(nm.dataset.n||0);for(let i=seen;i<names.length;i++){const sp=document.createElement('span');sp.className='nw';sp.textContent=names[i];nm.appendChild(sp)}nm.dataset.n=names.length;return}
   if(ph==='decide'){$('tt').textContent='Round '+s.round+' of 3 · decide';const d=DAYS[s.round-1];if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;
-    bd.innerHTML=`<div class="dayb"><div class="t">📍 ${d.title}</div><div class="c">${d.chips.map(c=>`<span>${c}</span>`).join('')}${d.rivals.map(x=>`<span class="r">🛒 Rival sells at ${x}</span>`).join('')}</div><div class="s">📱 Set <b>price · liver · marketing</b> on your phone now</div></div>`}return}
+    const dn=d.title.replace('Shubra · ','');const [w,e]=d.chips;
+    bd.innerHTML=`<div class="brf"><img class="brl" src="logo.png" alt=""><div class="brh"><span class="pill">DAY ${s.round} OF 3</span><div class="bt">${dn} in <b>Shubra</b></div></div>
+    <div class="facts"><div class="fc wide${d.rivals.length>1?' two':''}"><div class="fi">🛒</div><div class="fk">${d.rivals.length===1?'YOUR RIVAL SELLS AT':'YOUR RIVALS SELL AT'}</div><div class="fv big">${d.rivals.join(' &amp; ')} <small>EGP</small></div></div><div class="fc"><div class="fi">${w.split(' ')[0]}</div><div class="fk">WEATHER</div><div class="fv">${w.split(' ').slice(1).join(' ')}</div></div>
+    <div class="fc"><div class="fi">${e.split(' ')[0]}</div><div class="fk">TODAY</div><div class="fv">${e.split(' ').slice(1).join(' ')}</div></div>
+    </div>
+    <div class="rules"><div class="rk2">HOW TO PLAY</div>
+    <div class="ru"><i>💷</i><span><b>4,000 EGP</b> to spend, fresh each day</span></div>
+    <div class="ru"><i>🏷️</i><span><b>Price:</b> your rival's is the benchmark</span></div>
+    <div class="ru"><i>🥩</i><span><b>Liver:</b> tastier, but fewer sandwiches</span></div>
+    <div class="ru"><i>📣</i><span><b>Marketing:</b> optional, brings people</span></div>
+    <div class="ru"><i>🗑️</i><span><b>Unsold</b> is binned. <b>Run out</b>, they walk</span></div>
+    <div class="ru"><i>🏆</i><span>Highest <b>3-day profit</b> wins</span></div></div>
+    <div class="bbar"><div><b id="rdy">0</b><span id="rdl">carts set</span></div><div class="hint">📱 Decide on your phone now</div></div></div>`}
+   if(ready){$('rdy').textContent=ready[0];$('rdl').textContent='of '+ready[1]+' carts set'}return}
   if(ph==='report'){$('tt').textContent='Round '+s.round+' · read your report';if(boardDrawn!=='r'+s.round){boardDrawn='r'+s.round;bd.innerHTML=`<div class="dayb"><div class="t">📱 Read your day</div><div class="s">The race is next</div></div>`}return}
   if(ph==='board'||ph==='final'){const k=(ph==='final'?'f':'b')+s.round;$('tt').textContent=ph==='final'?'Final result':'The race after round '+s.round;if(boardDrawn!==k){boardDrawn=k;race(s.round)}}}
  // locked race board: totals count up, bars swap only on overtakes
