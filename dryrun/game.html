@@ -203,10 +203,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .pj .pjb>svg,.pj .lob3>svg{position:absolute;left:0;top:0;display:block}
 .pj .lob3{position:absolute;inset:0;background:#1a1238}
 .pj .area{position:absolute;inset:0;pointer-events:none}
-.pj .br{position:absolute;left:0;top:0;display:block;color:#28077a;font-weight:900;transition:none}
+.pj .br{position:absolute;left:0;top:0;display:block;color:#fff2d6;font-weight:900;transition:none}
 .pj .br>span{position:absolute;top:50%;transform:translateY(-50%)}
 .pj .br .k{left:9px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(20px*var(--sc));text-align:center;font-variant-numeric:tabular-nums}
-.pj .br .k.m1{background:#ffce27}.pj .br .k.m2{background:#e3dcf1}.pj .br .k.m3{background:#f7d5b5}
+.pj .br .k.m1,.pj .br .k.m2,.pj .br .k.m3{color:#28077a}.pj .br .k.m1{background:#ffce27}.pj .br .k.m2{background:#e3dcf1}.pj .br .k.m3{background:#f7d5b5}
 .pj .br.nob .k{background:none!important}
 .pj .br .nm{font-size:calc(27px*var(--sc));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.pj .br .nm b,.pj .br .nm em{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}.pj .br .nm.two b{font-size:.8em;line-height:1.02}.pj .br .nm.two em{font-size:calc(15px*var(--sc));font-weight:800;color:#6a51a1;line-height:1.08}
 .pj .area.fin .br .nm{font-size:calc(25px*var(--sc))}
@@ -313,7 +313,7 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .s-thanks{text-align:center;font-weight:900;font-size:18px;margin-top:40px!important}
 @media (max-width:370px){.s-hd h1.long{font-size:25px}.s-ber{flex-wrap:wrap}.s-ber b{font-size:17px}.s-dec small{font-size:9.5px}.s-dec b{font-size:22px}.s-ecr span{font-size:14px;white-space:nowrap}.s-ecr b{font-size:17px}.s-two{margin-left:18px!important;margin-right:18px!important}.s-hd h1{font-size:29px}.s-big{font-size:48px}.s-in-h{font-size:32px}.s-look{font-size:42px}.s-look span{font-size:32px}.s-two b{font-size:28px}.s-ecr{grid-template-columns:104px 64px 1fr}}
 .pj .area.sr .br .nm1{position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.pj .area.sr .br .nm1 b{font-size:calc(27px*var(--sc));font-weight:800}.pj .area.sr .br .nm1 em{font-style:normal;font-size:calc(19px*var(--sc));font-weight:700;color:#4b3a8c;margin-left:8px}
+.pj .area.sr .br .nm1 b{font-size:calc(27px*var(--sc));font-weight:800}.pj .area.sr .br .nm1 em{font-style:normal;font-size:calc(19px*var(--sc));font-weight:700;color:#cbb8f5;margin-left:8px}
 .pj .area.sr .br .sb{height:14px}.pj .area.sr .br .sbi{display:inline-flex;height:100%;border-radius:7px;overflow:hidden;vertical-align:top}.pj .area.sr .br .sbi i{display:block;height:100%;flex:none}
 .pj .area.sr .br .v{font-size:calc(27px*var(--sc))}
 .pj .lnames{position:absolute;left:54px;top:741px;width:1492px;height:120px;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:var(--ch,34px);align-content:start;gap:7px 10px;overflow:hidden;pointer-events:none;font-size:var(--cf,15px)}
@@ -501,7 +501,13 @@ function host(){
  async function loop(){try{st=await rpc('auc_state',{p_code:g.code});off=new Date(st.now)-Date.now();await drive();draw()}catch(e){$('fr').textContent='Reconnecting…'}setTimeout(loop,1000)}
  let ready=null;setInterval(async()=>{if(st&&st.phase==='decide'){try{const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:st.round});ready=[rows.filter(x=>x.price>0&&x.liver>0).length,rows.length]}catch(e){}}},2000);
  setInterval(()=>{if(!st)return;const ph=st.phase;$('ck').textContent=ph==='lobby'?'READY':ph==='decide'?(ready?ready[0]+' of '+ready[1]+' set':'Deciding'):ph==='report'?'Reading':ph==='board'?'The race':'Final';if(ph==='decide')updReady()},300);
- addEventListener('keydown',e=>{if(!st||st.phase==='lobby')return;if(['Space','ArrowRight','PageDown','Enter'].includes(e.code)){e.preventDefault();advance()}});
+ addEventListener('keydown',e=>{if(!st||st.phase==='lobby')return;if(['Space','ArrowRight','PageDown','Enter'].includes(e.code)){e.preventDefault();advance()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.code)){e.preventDefault();back()}});
+ // one step back (Faisal, 17 Dec): a day's race goes back to its decisions, a day's decisions to the race before, day 1 to the lobby.
+ // Decisions stay locked and results are simply written again when you move forward.
+ async function back(){if(busy||!st)return;busy=true;try{
+  if(st.phase==='decide'){ready=null;if(st.round>1)await setp('report',st.round-1,T.report);else{await setp('lobby',0,0);boardDrawn=''}}
+  else if(st.phase==='report'||st.phase==='board')await setp('decide',st.round,T.decide);
+  st=await rpc('auc_state',{p_code:g.code});draw()}catch(x){}finally{busy=false}}
  const setp=(ph,r,s)=>rpc('auc_set_phase',{p_code:g.code,p_secret:g.secret,p_phase:ph,p_round:r,p_seconds:s});
  async function drive(){}
  async function advance(){if(st&&st.phase==='final'){{try{if(parent!==window&&parent.__toLessons){parent.__toLessons();return}}catch(x){}location.href='lessons.html'};return}if(busy||!st||st.phase==='lobby')return;busy=true;try{
@@ -519,23 +525,28 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
  // ---------- locked projector layouts (1600 × 900) ----------
  const NS='http://www.w3.org/2000/svg',N9='font-family="Nunito" font-weight="900"';
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
- const SKY=`<path d="M0 0H1600V235C1270 156 1147 82 938 84S352 241 0 186Z" fill="#87cafd" opacity=".24"/>`;
+ const SKY=`<path d="M0 0H1600V235C1270 156 1147 82 938 84S352 241 0 186Z" fill="#3b2f66" opacity=".45"/>`;
  // the sign is held in memory as data, decoded once, so it is there in the very first frame of every screen (Faisal, 17 Dec)
  let LOGO='logo.png';{const im=new Image();im.src='logo.png';im.decode&&im.decode().catch(()=>{});window.__logoKeep=im;fetch('logo.png').then(r=>r.blob()).then(b=>{const fr=new FileReader();fr.onload=()=>{LOGO=fr.result;const i2=new Image();i2.src=LOGO;window.__logoKeep2=i2};fr.readAsDataURL(b)}).catch(()=>{})}
- const BLUE=(a='#47a7f2',b='#77c2fa')=>`<defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#blue)"/>${SKY}<image href="${LOGO}" x="53" y="32" width="200" height="136"/>`;
+ const BLUE=(a,b)=>`<defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#241b40"/><stop offset="1" stop-color="#120e20"/></linearGradient></defs><rect width="1600" height="900" fill="url(#blue)"/>${SKY}<image href="${LOGO}" x="53" y="32" width="200" height="136"/>`;
  // the big two-tone heading; the last word goes yellow
  const TITLE=(x,words,hi,fs=86)=>`<text x="${x}" y="104" fill="#322676" ${N9} font-size="${fs}" stroke="#322676" stroke-width="2.1" paint-order="stroke">${esc(words+' '+hi)}</text><text class="ttl" x="${x}" y="98" ${N9} font-size="${fs}" fill="#fff8eb" stroke="#fff8eb" stroke-width="1.8" paint-order="stroke"><tspan>${esc(words)}</tspan><tspan dx="${Math.round(fs*.22)}" fill="#ffda24" stroke="#ffda24">${esc(hi)}</tspan></text>`;
  // yellow pill; width is fitted to its text after it is drawn
- const PILL=(x,txt,anchor='start',fs=20,ls=2.9)=>`<g class="pill" data-x="${x}" data-a="${anchor}"><rect y="49" height="55" rx="27" fill="#e8a700"/><rect y="43" height="55" rx="27" fill="#ffda24"/><text y="79" fill="#28077a" ${N9} font-size="${fs}" letter-spacing="${ls}">${esc(txt)}</text></g>`;
+ const PILL=(x,txt,anchor='start',fs=20,ls=2.9)=>`<g class="pill" data-x="${x}" data-a="${anchor}"><rect y="49" height="55" rx="27" fill="#e8a700"/><rect y="43" height="55" rx="27" fill="#ffda24"/><text y="79" fill="#28077b" ${N9} font-size="${fs}" letter-spacing="${ls}">${esc(txt)}</text></g>`;
  const fitPills=root=>root.querySelectorAll('.pill').forEach(p=>{const t=p.querySelector('text'),w=t.getComputedTextLength()+44,x=+p.dataset.x,l=p.dataset.a==='end'?x-w:x;p.querySelectorAll('rect').forEach(r=>{r.setAttribute('x',l);r.setAttribute('width',w)});t.setAttribute('x',l+22)});
- const svgEl=(cls,inner)=>`<svg class="pjs pjs-${cls}" xmlns="${NS}" viewBox="0 0 1600 900" width="1600" height="900">${inner}</svg>`;
+ // deep purple theme (Faisal, 17 Dec): the light cards and ink of the game screens, mapped onto the dark palette
+ const THEME=[['#fff2d5','#2b2343'],['#fff5df','#1f1934'],['#fffae7','#4b4172'],['#fff7e5','#4b4172'],['#276fc0','#0b0818'],['#286fc1','#0b0818'],['#2857a7','#0b0818'],['#2856aa','#0b0818'],
+  ['#fbe6b3','#3a2f55'],['#ddc7a1','#4a4070'],['#e5d5b2','#3d3362'],['#d8c7a5','#4a4070'],['#f8ecd4','#262043'],['#ffe49a','#3d2e52'],['#624b97','#cbb8f5'],['#5e4b93','#fff2d6'],['#6952a1','#cbb8f5'],
+  ['#e9f5d7','#1c3a33'],['#ffe5d5','#3a1f2e'],['#efe4ff','#272046'],['#24723c','#8fe3a8'],['#b73c27','#ff9a80'],['#6a51a1','#c8b6ff'],['#463692','#8a7cc4'],['#28077a','#fff2d6']];
+ const theme=h=>{THEME.forEach(([a,b])=>{h=h.split(a).join(b).split(a.toUpperCase()).join(b)});return h};
+ const svgEl=(cls,inner)=>`<svg class="pjs pjs-${cls}" xmlns="${NS}" viewBox="0 0 1600 900" width="1600" height="900">${/^(day|race|rep)$/.test(cls)?theme(inner):inner}</svg>`;
  const STAR=(x,y,s,c)=>`<path d="M0 -1L.22 -.22 1 0 .22 .22 0 1 -.22 .22 -1 0 -.22 -.22z" transform="translate(${x} ${y}) scale(${s})" fill="${c}"/>`;
  // the game's own cart (no price sign, so it never contradicts the rival's price)
  const CART=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${CART_IN.replace(/<rect x="125" y="2"[^>]*\/><text[^>]*>KEBDA · 40<\/text>/,'').replace('>كبدة<','>عربية كبدة<').replace('font-size="15" fill="#F3331F">عربية','font-size="12" fill="#F3331F">عربية')}</g>`;
  const ICO={budget:['#ffdd74','<circle cx="0" cy="0" r="10"/><path d="M-3 3h6m-6-6h7"/>'],price:['#93d0ff','<path d="M-10-7H1L11 3l-8 8L-10-1z"/><circle cx="-5" cy="-2" r="1.3"/>'],liver:['#ffa17a','<path d="M-10 10L10-10M-8-2l5-5 7 4-5 5zm4 6 5-5 7 4-5 5z"/>'],mkt:['#e8b7ff','<path d="M-10-3h7L8-9V9L-3 4h-7zm7 7 3 6m11-11h4"/>'],stock:['#a1deb7','<path d="M-10-6L0-10l10 4V6L0 11-10 6zM-10-6L0-1l10-5M0-1v12"/>'],win:['#ffdd74','<path d="M-6-9H6v6q0 8-6 8t-6-8zm-1 2h-5q0 7 6 7m13-7h5q0 7-6 7M0 5v6m-5 0h10"/>']};
  const RULES=[['budget','4,000 EGP','to spend, fresh each day'],['price','Price:','your rival sets the benchmark'],['liver','Liver:','tastier, but fewer sandwiches'],['mkt','Marketing:','optional, brings more people'],['stock','Stock:','unsold is binned; run out, they walk'],['win','Highest 3-day profit','wins']];
- const HOWTO=(px,py,ph,ty,r0,step)=>`<rect x="${px}" y="${py+10}" width="${1546-px}" height="${ph}" rx="31" fill="#2856aa" opacity=".64"/><rect x="${px}" y="${py}" width="${1546-px}" height="${ph}" rx="31" fill="#28077a" stroke="#4e27a6" stroke-width="2"/><text x="${px+43}" y="${ty}" fill="#ffda24" ${N9} font-size="44" stroke="#ffda24" stroke-width="2.1" paint-order="stroke">How to play</text>`+
-  RULES.map(([k,a,b],i)=>{const y=r0+i*step;return`<g transform="translate(${px+64} ${y})"><rect x="-18" y="-18" width="36" height="36" rx="10" fill="${ICO[k][0]}"/><g fill="none" stroke="#28077a" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${ICO[k][1]}</g></g><text x="832" y="${y+10}" fill="#fff2d5" font-family="Nunito" font-size="28" font-weight="900"><tspan fill="#ffda24">${a}</tspan><tspan dx="7">${b}</tspan></text>`+(i<5?`<path d="M${px+40} ${y+36}L1508 ${y+36}" stroke="#6d47ad" stroke-width="1.5" opacity=".5"/>`:'')}).join('');
+ const HOWTO=(px,py,ph,ty,r0,step)=>`<rect x="${px}" y="${py+10}" width="${1546-px}" height="${ph}" rx="31" fill="#0b0818" opacity=".7"/><rect x="${px}" y="${py}" width="${1546-px}" height="${ph}" rx="31" fill="#2a1a5c" stroke="#5a3bb8" stroke-width="2"/><text x="${px+43}" y="${ty}" fill="#ffda24" ${N9} font-size="44" stroke="#ffda24" stroke-width="2.1" paint-order="stroke">How to play</text>`+
+  RULES.map(([k,a,b],i)=>{const y=r0+i*step;return`<g transform="translate(${px+64} ${y})"><rect x="-18" y="-18" width="36" height="36" rx="10" fill="${ICO[k][0]}"/><g fill="none" stroke="#28077b" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${ICO[k][1]}</g></g><text x="832" y="${y+10}" fill="#fff2d6" font-family="Nunito" font-size="28" font-weight="900"><tspan fill="#ffda24">${a}</tspan><tspan dx="7">${b}</tspan></text>`+(i<5?`<path d="M${px+40} ${y+36}L1508 ${y+36}" stroke="#6d47ad" stroke-width="1.5" opacity=".5"/>`:'')}).join('');
  // weather / today icons, picked from the day's own chips
  const WICO=(e,x,y)=>{
   if(e==='🌙')return`<path d="M ${x+6.37},${y-26} A 23,23 0 1 0 ${x+25},${y+.68} A 19.09,19.09 0 0 1 ${x+6.37},${y-26} Z" fill="#d69422"/>`;
@@ -545,8 +556,8 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   if(e==='⚽')return`<g transform="translate(${x} ${y})" stroke="${col}" stroke-width="3.5" fill="none" stroke-linejoin="round"><circle r="19"/><path d="M0-7l7 5-3 8h-8l-3-8z" fill="${col}"/><path d="M0-7v-12M7-2l11-4M4 6l7 10M-4 6l-7 10M-7-2l-11-4"/></g>`;
   if(e==='🍽️')return`<g transform="translate(${x},${y})" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"><circle r="14"/><circle r="7"/><path d="M-23-13v24m-5-24v9m10-9v9m42-9v24"/></g>`;
   return`<g transform="translate(${x} ${y})" fill="${col}"><path d="M-19 19V-16h15v35zm17 0v-25h13v25zm15 0v-40h13v40z"/><path d="M-14-12v4m0 5v4m0 5v4m18-10v4m0 5v4m15-29v4m0 5v4m0 5v4" stroke="#fff4db" stroke-width="2.5"/></g>`};
- const rivalTxt=(d,x,y,big)=>d.rivals.length===1?`<text x="${x}" y="${y}" fill="#28077a" ${N9} font-size="${big}" stroke="#28077a" stroke-width="2.1" paint-order="stroke">${d.rivals[0]}</text><text x="${x+208}" y="${y-5}" fill="#5e4b93" ${N9} font-size="45">EGP</text>`
-  :`<text x="${x}" y="${y-8}" fill="#28077a" ${N9} font-size="${Math.round(big*.66)}" stroke="#28077a" stroke-width="2.1" paint-order="stroke">${d.rivals[0]}<tspan dx="10" font-size="${Math.round(big*.3)}" fill="#5e4b93" stroke="none">&amp;</tspan><tspan dx="10">${d.rivals[1]}</tspan></text><text x="${x+4}" y="${y+44}" fill="#5e4b93" ${N9} font-size="36">EGP</text>`;
+ const rivalTxt=(d,x,y,big)=>d.rivals.length===1?`<text x="${x}" y="${y}" fill="#ffd21f" ${N9} font-size="${big}" stroke="#ffd21f" stroke-width="2.1" paint-order="stroke">${d.rivals[0]}</text><text x="${x+208}" y="${y-5}" fill="#5e4b93" ${N9} font-size="45">EGP</text>`
+  :`<text x="${x}" y="${y-8}" fill="#ffd21f" ${N9} font-size="${Math.round(big*.66)}" stroke="#ffd21f" stroke-width="2.1" paint-order="stroke">${d.rivals[0]}<tspan dx="10" font-size="${Math.round(big*.3)}" fill="#5e4b93" stroke="none">&amp;</tspan><tspan dx="10">${d.rivals[1]}</tspan></text><text x="${x+4}" y="${y+44}" fill="#5e4b93" ${N9} font-size="36">EGP</text>`;
 
  function lobby(join){let q='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();const m=qr.getModuleCount();let d='';for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(qr.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;q=`<rect x="27" y="57" width="221" height="221" rx="16" fill="#fff"/><svg x="37" y="67" width="201" height="201" viewBox="0 0 ${m} ${m}" shape-rendering="crispEdges"><path d="${d}" fill="#1d1238"/></svg>`}catch(e){q=`<text x="137.5" y="170" text-anchor="middle" fill="#391f63" ${N9} font-size="22">Type the link</text>`}
   const code=String(g.code).split('').join(' ');
@@ -554,7 +565,7 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   const ys=[208,277,346,415,484,579];   // locked lobby v2 (Faisal, 17 Dec): everything above the player band
   const dash=`<rect x="56" y="174" width="410" height="2" rx="1" fill="#6c55a8"/><rect x="56" y="173" width="87" height="4" rx="2" fill="#ffda52"/>`;
   return svgEl('lob',`<defs><radialGradient id="halo"><stop stop-color="#593bb0"/><stop offset="1" stop-color="#593bb0" stop-opacity="0"/></radialGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#fbce8d" opacity=".12"/></pattern></defs>
-  <rect width="1600" height="900" fill="#1a1238"/><circle cx="812" cy="665" r="710" fill="url(#halo)"/><rect width="1600" height="900" fill="url(#dots)"/><path d="M700 0H992L1137 642H550z" fill="#8758dc" opacity=".18"/>
+  <radialGradient id="lvig" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2a1d52"/><stop offset="1" stop-color="#150f2e"/></radialGradient><rect width="1600" height="900" fill="url(#lvig)"/><rect width="1600" height="900" fill="url(#dots)"/><path d="M700 0H992L1137 642H550z" fill="#8758dc" opacity=".18"/>
   <text class="lhead" x="55" y="109" fill="#fff2d1" font-family="Oswald" font-weight="700" font-size="79"><tspan>YOU OWN A </tspan><tspan fill="#ffda52">KEBDA CART.</tspan></text>
   <g font-family="Nunito" font-weight="800"><g class="lrow"><text x="56" y="163" fill="#ffda52" font-size="37">How to play</text>${dash}</g>
   ${rows.map(([k,c,lab,lines],i)=>{const y=ys[i];return`<g class="lrow"><g transform="translate(71 ${y-3}) scale(1.02)"><rect x="-16" y="-16" width="32" height="32" rx="9" fill="${c}"/><g fill="none" stroke="#271644" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k][1]}</g></g><text x="103" y="${y-1}" fill="${c}" font-size="16" letter-spacing="2.4">${lab}</text>`+lines.map((l,j)=>`<text x="103" y="${y+31+j*30}" fill="#fff2d1" font-size="28">${l}</text>`).join('')+'</g>'}).join('')}</g>
@@ -577,7 +588,7 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   return svgEl('day',(night?BLUE('#397fdb','#72bffc'):BLUE())+head+card)}
  // live readiness under the heading: "x of n carts set", one dot per cart, and the cue on the right
  function updReady(){const t=$('rdt'),dd=$('rdd'),cue=$('cue');if(!t||!st)return;const n=ready?ready[1]:(st.players||0),a=ready?Math.min(ready[0],n):0;
-  const key=a+'/'+n;if(t.dataset.k===key)return;t.dataset.k=key;t.textContent=a+' of '+n+(n===1?' cart set':' carts set');cue.textContent=n>0&&a>=n?'Everyone’s ready!':'Decide on your phone now';
+  const key=a+'/'+n;if(t.dataset.k===key)return;t.dataset.k=key;t.textContent=a+' of '+n+(n===1?' cart set':' carts set');cue.textContent=n>0&&a>=n?'Everyone’s ready!':'Decide on your phone now';cue.setAttribute('fill',n>0&&a>=n?'#8fe3a8':'#fff2d6');
   const x0=+t.getAttribute('x')+t.getComputedTextLength()+29,x1=1546-cue.getComputedTextLength()-40,sp=n?Math.min(13,(x1-x0)/n):13,y=+dd.dataset.y;let h='';
   for(let i=0;i<n;i++)h+=i<a?`<rect x="${(x0+i*sp).toFixed(1)}" y="${y}" width="7" height="7" rx="3.5" fill="#ffda24"/>`:`<rect x="${(x0+i*sp).toFixed(1)}" y="${y}" width="7" height="7" rx="3.5" fill="#463692" opacity=".42"/>`;dd.innerHTML=h}
 
@@ -604,10 +615,10 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   if(window.__lobGo)window.__lobPlay()}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
   $('fr').textContent='';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
-  document.body.style.background=ph==='lobby'?'#1a1238':'#5fb4f7';
+  document.body.style.background=ph==='lobby'?'#1a1238':'#161127';
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';
     bd.innerHTML=`<div class="lob3">${lobby(join)}<div class="lnames" id="lnm" aria-live="polite"></div><a href="#" id="ng" hidden>new game</a><a href="#" id="go" hidden>start the day</a></div>`;
-    document.onkeydown=e=>{if(!st||st.phase!=='lobby')return;if(e.code==='Space'||e.code==='ArrowRight'||e.code==='PageDown'||e.code==='Enter'){e.preventDefault();$('go').click()}else if(e.code==='KeyN'&&e.shiftKey)$('ng').click()};
+    document.onkeydown=e=>{if(!st||st.phase!=='lobby')return;if(e.code==='Space'||e.code==='ArrowRight'||e.code==='PageDown'||e.code==='Enter'){e.preventDefault();$('go').click()}else if(e.code==='KeyN'&&e.shiftKey)$('ng').click();else if(['ArrowLeft','PageUp','Backspace'].includes(e.code)){e.preventDefault();try{if(parent!==window&&parent.__toIntro)parent.__toIntro()}catch(x){}}};
     $('ng').onclick=e=>{e.preventDefault();if(confirm('Start a brand-new game with a new code?'))newGame()};
     $('go').onclick=async e=>{if(e)e.preventDefault();if($('go').dataset.on)return;$('go').dataset.on=1;await setp('decide',1,T.decide)}}
    if(!window.__lobIn){window.__lobIn=1;lobbyEnter(window.parent!==window&&!window.__lobGo)}

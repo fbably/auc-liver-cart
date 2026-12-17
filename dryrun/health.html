@@ -1628,7 +1628,7 @@ void main(){
       vec3 alb = toLin(texture(uSheet, uv, -0.6).rgb);
       float ao = occlusion(vP, uMode == 1 ? c : ivec2(-99));
       if (uMode == 1) {
-        alb = mix(toLin(vTint), alb, cellSeen(c));                                     // a half-hidden number bows out whole
+        // every roof keeps its number, even one a taller neighbour partly hides (Faisal, 17 Dec)
       } else if (lot) {
         vec2 corner = (uGrid.xy + vec2(c) * uGrid.zw + 3.5 + uSheetSize * 0.5) / uSheetSize;
         alb = mix(toLin(textureLod(uSheet, corner, 0.0).rgb), alb, cellSeen(c));
@@ -2568,10 +2568,10 @@ void main(){
         // softer corners (Faisal): the ride eases into each turn and swings round a wider arc
         [6.1, [X(4) - 36, 40, Z(12)], [X(4) + 160, 40, Z(12) - 20], [140, 0, 0]],
         [6.55, [X(4), 40, Z(12) - 36], [X(4) + 10, 40, Z(12) - 240], [0, 0, -140]],
-        [7.6, [X(4), 40, Z(6) + 36], [X(4) + 20, 40, Z(6) - 160], [0, 0, -140]],
-        [8.05, [X(4) + 36, 40, Z(6)], [X(7), 42, Z(6)], [140, 0, 0]],
-        [9.0, [X(7) - 20, 62, Z(6)], [X(9) + 60, 80, Z(6) - 40], [240, 40, 0]],
-        [11.4, pH, lH]];
+        [7.0, [X(4), 40, Z(9) + 36], [X(4) + 20, 40, Z(9) - 160], [0, 0, -140]],   // shorter column leg, same speed (Faisal, 17 Dec)
+        [7.45, [X(4) + 36, 40, Z(9)], [X(7), 42, Z(9)], [140, 0, 0]],
+        [8.4, [X(7) - 20, 62, Z(9)], [X(9) + 60, 80, Z(9) - 40], [240, 40, 0]],
+        [10.8, pH, lH]];
       // leaving (Faisal, 17 Dec): the camera lifts back up out of the city into the light, then the engine takes over at the vortex
       window.__hcExit = () => { if (window.__hcLeaving) return; window.__hcLeaving = true; fly = null; holdCam = true; yawVel = pitchVel = 0;
         tween = { t: 0, dur: 1.8, from: { ...cam }, to: { ...cam, dist: Math.max(cam.dist, 3600), pitch: 1.42 } }; dirty = true;
@@ -2586,7 +2586,7 @@ void main(){
         const d = K[i + 1][0] - K[i][0], u = Math.min(1, Math.max(0, (t - K[i][0]) / d));
         const P = herm(i, 1, u, d), L = herm(i, 2, u, d), v = [P[0] - L[0], P[1] - L[1], P[2] - L[2]], dist = Math.hypot(...v);
         Object.assign(cam, { tx: L[0], ty: L[1], tz: L[2], dist, yaw: Math.atan2(v[0], v[2]), pitch: Math.asin(v[1] / dist) });
-        { const sm = x => x * x * (3 - 2 * x), on = sm(Math.min(1, Math.max(0, (t - 4.4) / 0.8))) * (1 - sm(Math.min(1, Math.max(0, (t - 9.0) / 1.2)))); insX = INSET + 26 * on; insZ = INSET + 16 * on; }   // the towers slim so the streets open while the ride is in them
+        { const sm = x => x * x * (3 - 2 * x), on = sm(Math.min(1, Math.max(0, (t - 4.4) / 0.8))) * (1 - sm(Math.min(1, Math.max(0, (t - 8.4) / 1.2)))); insX = INSET + 26 * on; insZ = INSET + 16 * on; }   // the towers slim so the streets open while the ride is in them
       };
       later(window.__hcWait ? 0 : 60, () => { if (!acted) { holdCam = true; fly = { t: 0, end: K[K.length - 1][0], step }; } });
       later(90, release);

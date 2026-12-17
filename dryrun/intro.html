@@ -53,8 +53,8 @@ function frame(t){
  $('cart').setAttribute('transform',`translate(${x.toFixed(1)} 0) rotate(${(-2.2*brake).toFixed(2)} 1140 700)`);
  wh.forEach(w=>{const cx=+w.dataset.cx;w.setAttribute('transform',`rotate(${(x/(20*2.38)*57.3).toFixed(1)} ${cx} 204)`)});
  $('shadow').setAttribute('opacity',(t>=DRIVE[0]?.8:0));$('shadow').setAttribute('cx',(1140+x).toFixed(1));
- [['k',.10],['h1',.16],['h2',.24],['sub',.32]].forEach(([id,lag])=>{const ul=seg(t,DRIVE[0]+lag,DRIVE[1]+lag*1.6),xl=drive(ul);
-  const s=1+Math.min(.12,Math.abs(drive(seg(t+.016,DRIVE[0]+lag,DRIVE[1]+lag*1.6))-xl)/600);
+ // the words are locked to the cart: they arrive with it, together, no lag and no stretch (Faisal, 17 Dec)
+ [['k',0],['h1',0],['h2',0],['sub',0]].forEach(([id,lag])=>{const xl=x,s=1;
   $(id).style.opacity=t>=DRIVE[0]?1:0;$(id).style.transform=`translateX(${xl.toFixed(1)}px) scaleX(${s.toFixed(3)})`;$(id).style.transformOrigin='100% 50%'});
  // steam sways while it moves
  stm.forEach((g,i)=>g.setAttribute('transform',`translate(${(Math.sin(RT*3+i)*2-brake*6).toFixed(1)} 0)`));

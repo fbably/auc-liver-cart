@@ -103,7 +103,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('dryer
 </head><body><div id="stage"><div id="void"><div class="glow"></div><div class="grid"></div></div>
 <iframe id="gv" src="gears.html" title="The gears" style="position:absolute;left:0;top:0;width:1600px;height:900px;border:0;opacity:0;display:none;pointer-events:none;background:transparent" allowtransparency="true"></iframe><canvas id="gl" width="1600" height="900"></canvas><svg id="ln" width="1600" height="900"></svg>
 <div id="ui"></div><div id="fui"></div>
-<div id="thx" style="position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:6;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center"><div style="position:absolute;left:0;right:0;top:630px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px"><span class="w">Thank</span> <span class="w" style="color:#ffd21f">you.</span></div><div style="position:absolute;left:0;right:0;top:717px;transform:translateY(-50%);font-weight:700;font-size:29px;line-height:1;color:#d2c2f7;letter-spacing:.5px"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome.</span></div></div><div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t" id="mkt">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
+<div id="thx" style="position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:6;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center"><div style="position:absolute;left:0;right:0;top:630px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px"><span class="w">Thank</span> <span class="w" style="color:#ffd21f">you.</span></div><div style="position:absolute;left:0;right:0;top:717px;transform:translateY(-50%);font-weight:700;font-size:29px;line-height:1;color:#d2c2f7;letter-spacing:.5px"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome</span> <span class="w" style="color:#ffd21f">geeks!</span></div></div><div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t" id="mkt">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
 <div id="pwT" style="position:absolute;left:96px;top:50%;transform:translateY(-50%);transform-origin:left center;opacity:0;pointer-events:none;z-index:6;line-height:.86"><div style="font-family:JBMono,monospace;font-weight:800;font-size:22px;letter-spacing:.5em;color:#b9a6ff;margin-bottom:14px">EGYPTIAN TYCOON</div><div style="font-family:Oswald;font-weight:700;font-size:200px;letter-spacing:-.01em;background:linear-gradient(180deg,#ffffff 30%,#c9b6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(123,87,230,.45))">Sakalans</div><div style="font-family:Oswald;font-weight:700;font-size:150px;color:#9d7bff;margin-top:6px;filter:drop-shadow(0 4px 22px rgba(123,87,230,.5))">2.1</div></div>
 <div id="mk2" class="mark" style="opacity:0"><div class="e">TEARDOWN · ENGINE SPEC V3.15 · NINE PARTS, ONE DAY</div></div>
 <div class="ctl" style="display:none"><button id="bp">◀</button><button id="pp">❚❚</button><button id="bn">▶</button></div>
@@ -278,22 +278,23 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.028,12,160),M.glow(['#9B8BF
 
 // ---- the lift (Faisal, storyboard V3): the lessons monolith on a ledge; the camera pulls back to the clean edge, then sinks down the cut face
 // past ten rough layers, slips below the last one and settles on the engine.
-const HB=4.4,LP=0,GE=.8,YB=11.5,ZF=12.5,LY=YB+GE+10*HB+9*LP,LD=4.5/Math.tan(17*Math.PI/180),LDUR=12.6,LIFTT=-LDUR,DS0=3.9;
+const HB=4.4,LP=0,GE=.8,YB=11.5,ZF=12.5,LY=YB+GE+10*HB+9*LP,LD=4.5/Math.tan(17*Math.PI/180),LDUR=12.6,LIFTT=-LDUR,DS0=3.3;   // no hold between the pull-back and the drop (Faisal, 17 Dec)
 const BD=3.2,ZM=ZF-7,ZS=ZM+BD/2,SLY=LY+.6+4.5;
 const liftG=new THREE.Group();let liftLamp=null;const liftMats=[];
 const layTop=k=>LY-GE-(k-1)*(HB+LP);           // top of layer k on the cut face
 let LIFTK=null;const mkLIFTK=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z);
- return [[0,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[.3,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[1.67,V(0,LY+3.6,ZF+11),V(0,LY+3.1,ZM)],[3.3,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),1],[DS0,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),1]]});
+ return [[0,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[.3,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[1.67,V(0,LY+3.6,ZF+11),V(0,LY+3.1,ZM)],[DS0,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),0,[V(0,(CAM.closed.p.y-(LY+1.6))*DK0/(LDUR-DS0),0),V(0,0,0)]]]});   // still moving: it flows straight into the drop
 const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,smo=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 // the descent: one move from the edge to the model, slow out, fast through the floors, a gentle halt on the model
-function descent(s){const u=Math.max(0,Math.min(1,(s-DS0)/(LDUR-DS0))),e=eio(u),ZO=ZF+19,y0=LY+1.6,y1=CAM.closed.p.y;
+const DK0=.55;   // the drop starts at the speed the pull-back ends with, then eases to a halt on the model
+function descent(s){const u=Math.max(0,Math.min(1,(s-DS0)/(LDUR-DS0))),e=DK0*(u*u*u-2*u*u+u)+(-2*u*u*u+3*u*u),ZO=ZF+19,y0=LY+1.6,y1=CAM.closed.p.y;
  const y=y0+(y1-y0)*e,b=smo((e-.74)/.26),lk=smo(e/.06);
  const P=new THREE.Vector3(CAM.closed.p.x*b,y,ZO+(CAM.closed.p.z-ZO)*b);
  const face=new THREE.Vector3(0,y-2.2,ZF),rev=new THREE.Vector3(0,LY-1.4,ZM+2),L=rev.clone().lerp(face,lk).lerp(CAM.closed.t,b);
  return [P,L,b]}
 function liftCam(s){if(s>DS0)return descent(s);const K=LIFTK||(LIFTK=mkLIFTK());s=Math.max(0,Math.min(DS0,s));let i=0;while(i<K.length-2&&s>K[i+1][0])i++;
  const A=K[i],B=K[i+1],d=B[0]-A[0],u=d>0?(s-A[0])/d:1,u2=u*u,u3=u2*u;
- const tan=(n,j)=>{const v=new THREE.Vector3();if(n===0||n===K.length-1||K[n][3])return v;const a=K[n-1][j],m=K[n][j],b=K[n+1][j],d1=K[n][0]-K[n-1][0],d2=K[n+1][0]-K[n][0];for(const c of ['x','y','z']){const s1=(m[c]-a[c])/d1,s2=(b[c]-m[c])/d2;v[c]=s1*s2<=0?0:2/(1/s1+1/s2)}return v};
+ const tan=(n,j)=>{const v=new THREE.Vector3();if(K[n][4])return K[n][4][j-1].clone();if(n===0||n===K.length-1||K[n][3])return v;const a=K[n-1][j],m=K[n][j],b=K[n+1][j],d1=K[n][0]-K[n-1][0],d2=K[n+1][0]-K[n][0];for(const c of ['x','y','z']){const s1=(m[c]-a[c])/d1,s2=(b[c]-m[c])/d2;v[c]=s1*s2<=0?0:2/(1/s1+1/s2)}return v};
  const H=j=>A[j].clone().multiplyScalar(2*u3-3*u2+1).add(tan(i,j).multiplyScalar((u3-2*u2+u)*d)).add(B[j].clone().multiplyScalar(-2*u3+3*u2)).add(tan(i+1,j).multiplyScalar((u3-u2)*d));
  return [H(1),H(2),0]}
 if(V3){
@@ -509,14 +510,16 @@ const TG=MOD.map((m,k)=>{if(m.glass&&true)return[];const L=(k===5&&!true)?[['RIN
 const FOC=parts.map((_,k)=>V3?{p:new THREE.Vector3({L:-3.5,R:(k===1||k===8)?3.1:3.5,S:0}[V3S[k].side],[-.9,-.9,-.85,-.55,-.4,-.9,-.5,.65,-1.1][k],0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.9,0,0)),s:k===8?1.08:1.2}:(k===5&&!true)?FO:(k<=8)?(true?{p:new THREE.Vector3(-3.7,k===8?-1.15:-.75,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(1.02,.0,0)),s:k===8?1.28:1.42}:{p:new THREE.Vector3(-3.25,.3,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.95,.12,-.05)),s:1.32}):{p:new THREE.Vector3(-2.05,k===8?-.1:.45,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(k===8?.55:.8,.3,-.1)),s:k===4?.9:.98});
 const HID=OP.map(o=>({p:o.p,q:o.q,s:.001}));
 function pose(i,t){
- if(t<3||t>=REA+1.9+.5)return CL[i];
+ if(t<3||t>=REA+3.2)return CL[i];
  if(t<S0){if(t<4.8){const u=ob(seg(t,3+i*.05,4.4+i*.05),1.3);const P=blend(CL[i],OP[i],u);const sp=Math.sin(Math.PI*cl(seg(t,3+i*.05,4.4+i*.05)))*1.6*(i%2?1:-1);P.q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sp,0)));return P}return OP[i]}
  if(t<S9){const s=SB(i),e=SB(i+1);
   if(t<s){return i===0?OP[i]:blend(OP[i],HID[i],io(seg(t,S0,S0+1)))}
   if(t<e){return blend(i===0?OP[i]:HID[i],FOC[i],io(seg(t,s+(i?.35:0),s+1.4)))}
   if(i===8)return FOC[i];return blend(FOC[i],HID[i],io(seg(t,e,e+.9)))}
  if(t<REA){return blend(i===8?FOC[i]:HID[i],OP[i],io(seg(t,S9+i*.04,S9+1.5+i*.04)))}
- return blend(OP[i],CL[i],io(seg(t,REA+(N-1-i)*.06,REA+1.9+(N-1-i)*.06)))}
+ // tidy reassembly (Faisal, 17 Dec): bottom part first; each one glides level to hover over its slot, then drops straight in
+ {const k=N-1-i,u=seg(t,REA+k*.24,REA+k*.24+1.2),a=io(cl(u/.6)),d=io(cl((u-.5)/.5)),A=OP[i],B=CL[i],H=3.4;
+  const P=A.p.clone().lerp(B.p,a);P.y=A.p.y+(B.p.y+H-A.p.y)*a-H*d;return{p:P,q:A.q.clone().slerp(B.q,a),s:A.s+(B.s-A.s)*a}}}
 
 // The gear lineup (Faisal, 16 Dec 2026). One continuous animation, three clicks, every move slow-quick-slow:
 // 1 from the open engine, the eight gears fly off-screen with their names while Controls glides to its frame and its data opens;
@@ -602,7 +605,7 @@ root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
  if(ghost){const on=V3&&t<ROLL0&&HV>0;ghost.visible=on;if(on){GMAT.uniforms.uA.value=eio(sgc(HV,0,.16))*(.8+.7*sgc(HV,.8,1));GMAT.uniforms.uT.value=RT;ghostParts.forEach((c,i)=>{const P=pose(i,BACKT),G=ghostPose(i,P);c.position.copy(G.p);c.quaternion.copy(G.q);c.scale.setScalar(G.s)})}}
  R.render(scene,cam);
  if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[20,17,41],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
- document.getElementById('mk').style.opacity=(V3&&PWON&&t<3?0:1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
+ document.getElementById('mk').style.opacity=(V3?0:1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
  document.getElementById('mk2').style.opacity=(V3&&LU>0?1-sgc(LU,0,.2):1)*Math.min(seg(t,4.8,5.6),1-seg(t,S0-.6,S0-.1))+Math.min(seg(t,S9+1.6,S9+2.2),1-seg(t,REA-.5,REA-.1));
  svg.innerHTML='';
  const la=i=>Math.max(cl(seg(t,4.6+i*.12,5.2+i*.12))*(1-seg(t,S0-.6,S0-.1)),cl(seg(t,S9+1.6+i*.05,S9+2.2+i*.05))*(1-seg(t,REA-.5,REA-.1)));
@@ -637,7 +640,7 @@ window.__gearShot=(k,yaw=0)=>{const sv=parts.map(([g])=>[g.visible,g.position.cl
  R.setClearColor(0x000000,0);R.render(scene,cam);const url=R.domElement.toDataURL('image/png');
  parts.forEach(([g],i)=>{g.visible=sv[i][0];g.position.copy(sv[i][1]);g.quaternion.copy(sv[i][2]);g.scale.copy(sv[i][3])});liftG.visible=lv;if(cartG)cartG.visible=cv;root.position.copy(rp);root.quaternion.copy(rq);
  cam.position.copy(cp);cam.quaternion.copy(cq);cam.fov=cf;cam.updateProjectionMatrix();return url};
-window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({PW,T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
+window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({REA,PW,T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
 window.__paused=location.search.includes('embed');if(location.search.includes('embed')){const c=document.querySelector('.ctl');if(c)c.style.display='none'}
 function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt);if(PW!==PWT)PW=PW<PWT?Math.min(PWT,PW+dt/PWD):Math.max(PWT,PW-dt/(rollPend?PWD*.85:.8));if(rollPend&&PW<=0)startRoll()}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
