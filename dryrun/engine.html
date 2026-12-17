@@ -115,7 +115,7 @@ const stage=document.getElementById('stage');function fit(){const k=Math.min(inn
 const W=1600,H=900;
 const LITE=matchMedia('(pointer:coarse)').matches,TXD=LITE?'tex/sm/':'tex/';const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:!LITE,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,LITE?1:2));R.setSize(W,H,false);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
-const V3=true;if(V3){document.getElementById('stage').classList.add('v3');const m=document.getElementById('mkt');if(m)m.textContent='Sakalans 2.1'}
+const V3=true;if(V3){document.getElementById('stage').classList.add('v3');{const m2=document.getElementById('mk2');if(m2)m2.style.display='none'}const m=document.getElementById('mkt');if(m)m.textContent='Sakalans 2.1'}
 const scene=new THREE.Scene();
 const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=V3?.28:.85;if(V3)R.toneMappingExposure=.85;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.ShadowMaterial({opacity:.09}));floor.rotation.x=-Math.PI/2;floor.position.y=FLOORY;floor.receiveShadow=true;scene.add(floor);
@@ -277,21 +277,24 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.028,12,160),M.glow(['#9B8BF
 
 // ---- the lift (Faisal, storyboard V3): the lessons monolith on a ledge; the camera pulls back to the clean edge, then sinks down the cut face
 // past ten rough layers, slips below the last one and settles on the engine.
-const HB=2.2,LP=1.0,GE=.8,YB=11.5,ZF=12.5,LY=YB+GE+10*HB+9*LP,LD=4.5/Math.tan(17*Math.PI/180),LIFTT=-14;
+const HB=4.4,LP=0,GE=.8,YB=11.5,ZF=12.5,LY=YB+GE+10*HB+9*LP,LD=4.5/Math.tan(17*Math.PI/180),LDUR=12.6,LIFTT=-LDUR,DS0=3.9;
 const BD=3.2,ZM=ZF-7,ZS=ZM+BD/2,SLY=LY+.6+4.5;
 const liftG=new THREE.Group();let liftLamp=null;const liftMats=[];
 const layTop=k=>LY-GE-(k-1)*(HB+LP);           // top of layer k on the cut face
-let LIFTK=null;const mkLIFTK=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),c=k=>layTop(k)-HB-LP/2,F=ZF+5;
- const K=[[0,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[.3,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[1.67,V(0,LY+3.6,ZF+11),V(0,LY+3.1,ZM)],[3.3,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),1],[3.9,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),1],
-];
- const ZO=ZF+19;
- [5.2,6.0,6.7,7.3,7.9,8.5,9.15,9.85,10.65,11.6].forEach((tk,i)=>{const y=layTop(i+1)-HB/2;K.push([tk,V(0,y+.3,ZO),V(0,y-.6,ZF)])});
- K.push([12.7,V(0,YB-3.5,ZF+14),V(.9,3.2,0)]);K.push([14,CAM.closed.p.clone(),CAM.closed.t.clone(),1]);return K});
-function liftCam(s){const K=LIFTK||(LIFTK=mkLIFTK());s=Math.max(0,Math.min(K[K.length-1][0],s));let i=0;while(i<K.length-2&&s>K[i+1][0])i++;
+let LIFTK=null;const mkLIFTK=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ return [[0,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[.3,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[1.67,V(0,LY+3.6,ZF+11),V(0,LY+3.1,ZM)],[3.3,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),1],[DS0,V(0,LY+1.6,ZF+19),V(0,LY-1.4,ZM+2),1]]});
+const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,smo=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+// the descent: one move from the edge to the model, slow out, fast through the floors, a gentle halt on the model
+function descent(s){const u=Math.max(0,Math.min(1,(s-DS0)/(LDUR-DS0))),e=eio(u),ZO=ZF+19,y0=LY+1.6,y1=CAM.closed.p.y;
+ const y=y0+(y1-y0)*e,b=smo((e-.74)/.26),lk=smo(e/.06);
+ const P=new THREE.Vector3(CAM.closed.p.x*b,y,ZO+(CAM.closed.p.z-ZO)*b);
+ const face=new THREE.Vector3(0,y-2.2,ZF),rev=new THREE.Vector3(0,LY-1.4,ZM+2),L=rev.clone().lerp(face,lk).lerp(CAM.closed.t,b);
+ return [P,L,b]}
+function liftCam(s){if(s>DS0)return descent(s);const K=LIFTK||(LIFTK=mkLIFTK());s=Math.max(0,Math.min(DS0,s));let i=0;while(i<K.length-2&&s>K[i+1][0])i++;
  const A=K[i],B=K[i+1],d=B[0]-A[0],u=d>0?(s-A[0])/d:1,u2=u*u,u3=u2*u;
  const tan=(n,j)=>{const v=new THREE.Vector3();if(n===0||n===K.length-1||K[n][3])return v;const a=K[n-1][j],m=K[n][j],b=K[n+1][j],d1=K[n][0]-K[n-1][0],d2=K[n+1][0]-K[n][0];for(const c of ['x','y','z']){const s1=(m[c]-a[c])/d1,s2=(b[c]-m[c])/d2;v[c]=s1*s2<=0?0:2/(1/s1+1/s2)}return v};
  const H=j=>A[j].clone().multiplyScalar(2*u3-3*u2+1).add(tan(i,j).multiplyScalar((u3-2*u2+u)*d)).add(B[j].clone().multiplyScalar(-2*u3+3*u2)).add(tan(i+1,j).multiplyScalar((u3-u2)*d));
- return [H(1),H(2)]}
+ return [H(1),H(2),0]}
 if(V3){
  const TL=new THREE.TextureLoader(),tx=(f,r)=>{const t=TL.load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...r);t.anisotropy=8;return t};
  const reg=m=>{m.transparent=true;liftMats.push(m);return m};
@@ -299,7 +302,7 @@ if(V3){
  const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);liftG.add(b);return b};
  const W=90,ZB=-40,DEP=ZF-ZB;
  // the ledge: ground top, its clean front edge, and the monolith standing on it
- box(W,.5,DEP,mat('concrete_floor',[18,8],{color:'#bfb39e',roughness:.95}),0,LY-.25,(ZF+ZB)/2);
+ box(W,.5,DEP-.08,mat('concrete_floor',[18,8],{color:'#bfb39e',roughness:.95}),0,LY-.25,(ZF-.08+ZB)/2);
  box(W,GE,.6,mat('concrete_wall',[22,.25],{color:'#b7ab98'}),0,LY-GE/2,ZF-.3);
  const lt=TL.load('lessons_shot.jpg');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
  box(16.6,9.8,BD,reg(new THREE.MeshStandardMaterial({color:'#17181d',metalness:.55,roughness:.35})),0,SLY,ZM);
@@ -315,10 +318,10 @@ if(V3){
  const lip=mat('castconcrete',[22,.35],{color:'#8d8478',roughness:.95}),shade=reg(new THREE.MeshBasicMaterial({color:'#0b0b10'}));
  for(let k=1;k<=10;k++){const top=layTop(k),[nm,o]=LAY[k-1];
   box(W,HB,.6,mat(nm,[W/3.2,HB/3.2],o),0,top-HB/2,ZF-.3);
-  const nmesh=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.575),reg(new THREE.MeshBasicMaterial({map:numTex(k,NC[k-1]),transparent:true,depthWrite:false,opacity:.88})));nmesh.position.set(1.45,top-HB/2-.05,ZF+.01);liftG.add(nmesh);
-  if(k<10){const ly=top-HB-LP/2;box(W,LP,.9,lip,0,ly,ZF-.3+.15);box(W,.05,.95,shade,0,ly-LP/2-.02,ZF-.3+.15)}}
+  const nmesh=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.55),reg(new THREE.MeshBasicMaterial({map:numTex(k,NC[k-1]),transparent:true,depthWrite:false,opacity:.88})));nmesh.position.set(2.1,top-HB/2,ZF+.01);liftG.add(nmesh);
+  }
  // the underside of the cutaway
- box(W,.4,DEP,mat('concrete_wall',[18,8],{color:'#5f6168'}),0,YB-.2,(ZF+ZB)/2);
+ box(W,.4,DEP-.08,mat('concrete_wall',[18,8],{color:'#5f6168'}),0,YB-.2,(ZF-.08+ZB)/2);
  liftLamp=new THREE.SpotLight('#ffe9cf',220,60,.75,.65,1.2);liftG.add(liftLamp,liftLamp.target);
  const key=new THREE.DirectionalLight('#fff0dc',.9);key.position.set(-14,LY+20,ZF+25);key.target.position.set(0,LY,ZF);liftG.add(key,key.target);
  liftG.add(new THREE.AmbientLight('#c9cdd8',.45));
@@ -328,17 +331,13 @@ if(V3){
 
 // ---- the rollback (Faisal): engine → back up the ten layers → into the lessons screen → the cart world → "Thank you"
 let ROLL0=1e9;let cartG=null,liftScr=null,ROLLK=null;const RD=15,RE=RD+2.2;
-function mkROLLK(){const K0=LIFTK||(LIFTK=mkLIFTK());const at=t=>K0.find(k=>k[0]===t),cp=(t,nt,f=0)=>{const k=at(t);return [nt,k[1].clone(),k[2].clone(),f]};
- const V=(x,y,z)=>new THREE.Vector3(x,y,z),ZE=ZS-34;
- const LT=[5.2,6.0,6.7,7.3,7.9,8.5,9.15,9.85,10.65,11.6];   // lift times of layers 01..10
- const NT=[5.65,4.85,4.25,3.8,3.45,3.12,2.8,2.48,2.15,1.75]; // climb times, layer 01..10: slow out of the void, fast middle, a clear slow-down at the top
- const K=[cp(14,0,1),cp(12.7,1.1)];for(let i=9;i>=0;i--)K.push(cp(LT[i],NT[i]));
- K.push(cp(3.3,6.8),cp(1.67,8.4),cp(0,10.0));
- K.push([11.0,V(0,SLY,ZS+1.4),V(0,SLY,ZS-10)]);
- K.push([11.7,V(0,SLY,ZS-2.5),V(0,SLY,ZE)]);
- K.push([13.4,V(0,SLY,ZE+LD+3.2),V(0,SLY,ZE)]);
- K.push([RD,V(0,SLY,ZE+LD),V(0,SLY,ZE),1]);return K}
-function rollCam(s){const K=ROLLK||(ROLLK=mkROLLK());s=Math.max(0,Math.min(RD,s));let i=0;while(i<K.length-2&&s>K[i+1][0])i++;
+function mkROLLK(){const V=(x,y,z)=>new THREE.Vector3(x,y,z),ZE=ZS-34;
+ return [[10.0,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[11.0,V(0,SLY,ZS+1.4),V(0,SLY,ZS-10)],[11.7,V(0,SLY,ZS-2.5),V(0,SLY,ZE)],[13.4,V(0,SLY,ZE+LD+3.2),V(0,SLY,ZE)],[RD,V(0,SLY,ZE+LD),V(0,SLY,ZE),1]]}
+const RCL=7.0;
+function rollCam(s){s=Math.max(0,Math.min(RD,s));
+ if(s<=RCL)return liftCam(LDUR-(s/RCL)*(LDUR-DS0));
+ if(s<=10){const [P,L]=liftCam(3.3*(1-(s-RCL)/(10-RCL)));return [P,L]}
+ const K=ROLLK||(ROLLK=mkROLLK());let i=0;while(i<K.length-2&&s>K[i+1][0])i++;
  const A=K[i],B=K[i+1],d=B[0]-A[0],u=d>0?(s-A[0])/d:1,u2=u*u,u3=u2*u;
  const tan=(n,j)=>{const v=new THREE.Vector3();if(n===0||n===K.length-1||K[n][3])return v;const a=K[n-1][j],m=K[n][j],b=K[n+1][j],d1=K[n][0]-K[n-1][0],d2=K[n+1][0]-K[n][0];for(const c of ['x','y','z']){const s1=(m[c]-a[c])/d1,s2=(b[c]-m[c])/d2;v[c]=s1*s2<=0?0:2/(1/s1+1/s2)}return v};
  const H=j=>A[j].clone().multiplyScalar(2*u3-3*u2+1).add(tan(i,j).multiplyScalar((u3-2*u2+u)*d)).add(B[j].clone().multiplyScalar(-2*u3+3*u2)).add(tan(i+1,j).multiplyScalar((u3-u2)*d));
@@ -515,7 +514,11 @@ function luPose(i,P){const f=LU;
   return {p:P.p.clone().lerp(root.worldToLocal(far),e),q,s:P.s*(1+.25*e)}}
  if(f<=2){const u=f-1;if(i===0)return lerpP(spotPose(0,...SPOTA),spotPose(0,...GSPOT[0]),ez(sgc(u,0,.6)));
   const k=i-1,v=ez(sgc(u,.5+k*.04,.72+k*.04)),[sx,sy,D]=GSPOT[i],S=spotPose(i,sx+(1-v)*60,sy,D);S.s*=Math.max(.001,v);return S}
- const u=f-2,from=i===0?spotPose(0,...GSPOT[0]):spotPose(i,...GSPOT[i]),e=ez(sgc(u,.04+i*.035,.72+i*.035));return lerpP(from,P,e,1.4)}
+ // fly home without touching: each gear first reaches its own height beside the stack, already level, then slides straight in
+ const u=f-2,from=i===0?spotPose(0,...GSPOT[0]):spotPose(i,...GSPOT[i]),side=(i===0||i%2===1)?-1:1;
+ const k=i===0?-1:[8,7,6,5,4,3,2,1].indexOf(i),w0=i===0?0:.14+k*.035,dA=i===0?.32:.36,eA=ez(sgc(u,w0,w0+dA)),eB=ez(sgc(u,w0+dA,w0+dA+.24));
+ const beside={p:P.p.clone().add(new THREE.Vector3(side*4.2,0,0)),q:P.q.clone(),s:P.s};
+ if(eB<=0)return lerpP(from,beside,eA,.6);const R=lerpP(beside,P,eB);return R}
 const gvf=()=>document.getElementById('gv');
 function luApply(){const f=gvf();if(!f)return;f.style.display=LU>0?'block':'none';f.style.opacity=LU>0?1:0;const w=f.contentWindow;if(!w||!w.__set)return;
  w.__icons(0);w.__bg(LU<=1?ez(sgc(LU,.25,.85)):LU<=2?1:1-ez(sgc(LU-2,0,.6)));w.__a(LU<=1?sgc(LU,.45,1):1);w.__set(LU<=1?0:LU<=2?LU-1:1);w.__d(LU<=2?0:ez(sgc(LU-2,0,.55)))}
@@ -535,27 +538,29 @@ function frame(t){
   if(ta>0)th.querySelectorAll('.w').forEach((w,i)=>{const u=cl((ta-.15-i*.17)/.5),c1=1.9,c3=c1+1,e=u<=0?0:1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);
    let r=(1-e)*-10;if(i===1&&ta>1.25){const q=ta-1.25;r+=Math.sin(q*13)*9*Math.exp(-q*3.2)}
    w.style.display='inline-block';w.style.opacity=cl(u*2.5);w.style.transform=`translateY(${(1-e)*36}px) scale(${.3+.7*e}) rotate(${r}deg)`})}}
- if(V3&&t>=ROLL0){const [P,L]=rollCam(RS),me=1-cl(seg(RS,0,1.1));
+ if(V3&&t>=ROLL0){const [P,L,mb]=rollCam(RS),me=mb||0;
   cam.position.copy(P);cam.fov=34+(CAM.closed.f-34)*me;cam.updateProjectionMatrix();cam.lookAt(L);cam.updateMatrixWorld();
   const fade=cl(seg(RS,.05,.8));liftMats.forEach(m=>{m.opacity=fade;m.depthWrite=fade>.98});
   const inside=RS>10.6;liftG.children.forEach(o=>{if(o!==liftScr&&!o.isLight)o.visible=!inside});
   if(liftScr){liftScr.material.opacity=1-cl(seg(RS,10.75,11.15));liftScr.material.depthWrite=false}
   if(liftLamp){liftLamp.position.set(P.x-1.5,P.y+3,P.z+2);liftLamp.target.position.copy(L)}}
- else if(V3&&t<0){const sc=t-LIFTT,[P,L]=liftCam(sc),me=cl(seg(sc,12.6,14));
+ else if(V3&&t<0){const sc=t-LIFTT,[P,L,me]=liftCam(sc);
   cam.position.copy(P);cam.fov=34+(CAM.closed.f-34)*me;cam.updateProjectionMatrix();cam.lookAt(L);cam.updateMatrixWorld();
-  const fade=1-cl(seg(sc,13.2,13.95));liftMats.forEach(m=>{m.opacity=fade;m.depthWrite=fade>.98});
+  const fade=1-cl(seg(sc,LDUR-1.1,LDUR-.15));liftMats.forEach(m=>{m.opacity=fade;m.depthWrite=fade>.98});
   if(liftLamp){liftLamp.position.set(P.x-1.5,P.y+3,P.z+2);liftLamp.target.position.copy(L)}}
+ else if(V3&&HV>0&&t<ROLL0){fieldEnsure();const e=eio(sgc(HV,.1,1)),inP=fieldC.clone().add(new THREE.Vector3(0,fieldR*.22,fieldR*.97));cam.position.copy(CAM.closed.p).lerp(inP,e);cam.fov=CAM.closed.f+(78-CAM.closed.f)*eio(sgc(HV,.55,1));cam.updateProjectionMatrix();cam.lookAt(CAM.closed.t.clone().lerp(fieldC,e));cam.updateMatrixWorld();}
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();cam.lookAt(A.t.clone().lerp(B.t,u));cam.updateMatrixWorld();}
  liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
+ if(field){field.material.uniforms.uA.value=V3&&t<ROLL0?eio(sgc(HV,0,.35))*(1+.8*sgc(HV,.7,1)):0;field.material.uniforms.uT.value=RT;field.visible=field.material.uniforms.uA.value>0}
  R.render(scene,cam);
  if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[100,184,253],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
- document.getElementById('mk').style.opacity=(1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1);
+ document.getElementById('mk').style.opacity=(1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
  document.getElementById('mk2').style.opacity=(V3&&LU>0?1-sgc(LU,0,.2):1)*Math.min(seg(t,4.8,5.6),1-seg(t,S0-.6,S0-.1))+Math.min(seg(t,S9+1.6,S9+2.2),1-seg(t,REA-.5,REA-.1));
  svg.innerHTML='';
  const la=i=>Math.max(cl(seg(t,4.6+i*.12,5.2+i*.12))*(1-seg(t,S0-.6,S0-.1)),cl(seg(t,S9+1.6+i*.05,S9+2.2+i*.05))*(1-seg(t,REA-.5,REA-.1)));
- parts.forEach(([g],i)=>{const [d,side]=tagEls[i];let a=la(i);if(V3&&LU>0)a=LU>1?0:i===0?a*(1-sgc(LU,0,.22)):a*(1-sgc(luE[i],.7,.98));d.style.opacity=a;if(a<=0){d.style.transform='';return}const c=g.getWorldPosition(new THREE.Vector3());const [ex,ey]=proj(c.clone().add(new THREE.Vector3(side*2.15,0,0)));const tx=side<0?530:1070;
-  if(V3&&LU>0){const c0=root.localToWorld(pose(i,OPENT).p.clone()).add(new THREE.Vector3(side*2.15,0,0)).project(camTo(CAM.open));const ex0=(c0.x+1)/2*W;d.style.transform=`translateX(${ex-ex0}px)`;d.style.top=ey+'px';if(side<0){d.style.right=(W-tx+18)+'px';d.style.left='auto'}else{d.style.left=(tx+18)+'px'}return}else d.style.transform='';
+ parts.forEach(([g],i)=>{const [d,side]=tagEls[i];let a=la(i);if(V3&&LU>0)a=LU>1?0:i===0?a*(1-sgc(LU,0,.22)):a*(1-sgc(luE[i],.7,.98));d.style.opacity=a;if(a<=0){d.style.transform='translateY(-50%)';return}const c=g.getWorldPosition(new THREE.Vector3());const [ex,ey]=proj(c.clone().add(new THREE.Vector3(side*2.15,0,0)));const tx=side<0?530:1070;
+  if(V3&&LU>0){const c0=root.localToWorld(pose(i,OPENT).p.clone()).add(new THREE.Vector3(side*2.15,0,0)).project(camTo(CAM.open));const ex0=(c0.x+1)/2*W;d.style.transform=`translate(${ex-ex0}px,-50%)`;d.style.top=ey+'px';if(side<0){d.style.right=(W-tx+18)+'px';d.style.left='auto'}else{d.style.left=(tx+18)+'px'}return}else d.style.transform='translateY(-50%)';
   const lx=ex+((tx+(side<0?8:-8))-ex)*cl(a*1.4);svg.insertAdjacentHTML('beforeend',`<g opacity="${a}"><line x1="${ex}" y1="${ey}" x2="${lx}" y2="${ey}" stroke="${V3?'#7A7FA8':'#1B2330'}" stroke-width="1.5"/><circle cx="${lx}" cy="${ey}" r="5" fill="#3B1E9A"/></g>`);
   d.style.top=ey+'px';if(side<0){d.style.right=(W-tx+18)+'px';d.style.left='auto'}else{d.style.left=(tx+18)+'px'}});
  MOD.forEach((m,k)=>{const s=SB(k);const fa=seg(t,s+1.4,s+2.0)*(1-seg(t,s+BEAT-.6,s+BEAT-.05));pans[k].style.opacity=fa;TG[k].forEach(d=>d.style.opacity=fa);if(fa<=0)return;
@@ -585,15 +590,24 @@ window.__gearShot=(k,yaw=0)=>{const sv=parts.map(([g])=>[g.visible,g.position.cl
  R.setClearColor(0x000000,0);R.render(scene,cam);const url=R.domElement.toDataURL('image/png');
  parts.forEach(([g],i)=>{g.visible=sv[i][0];g.position.copy(sv[i][1]);g.quaternion.copy(sv[i][2]);g.scale.copy(sv[i][3])});liftG.visible=lv;if(cartG)cartG.visible=cv;root.position.copy(rp);root.quaternion.copy(rq);
  cam.position.copy(cp);cam.quaternion.copy(cq);cam.fov=cf;cam.updateProjectionMatrix();return url};
-window.__seek=t=>{T=t;playing=false;frame(T)};window.__state=()=>({T,playing,target,hf:!!hf,ROLL0,LEN,LU,LUT});
+window.__seek=t=>{T=t;playing=false;frame(T)};window.__state=()=>({T,playing,target,hf:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
 window.__paused=location.search.includes('embed');if(location.search.includes('embed')){const c=document.querySelector('.ctl');if(c)c.style.display='none'}
-function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3)luStep(dt);if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
+function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt)}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
 let hf=null;
+
+// The health field (Faisal): Sakalans glows inside a living energy field; the camera flies into it and the health city opens from inside.
+let HV=0,HVT=0,field=null,fieldC=null,fieldR=5;
+function fieldEnsure(){if(field)return;const b=new THREE.Box3();parts.forEach(([g])=>b.expandByObject(g));fieldC=new THREE.Vector3();b.getCenter(fieldC);const v=new THREE.Vector3();b.getSize(v);fieldR=Math.max(v.x,v.y,v.z)*.62;
+ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uA:{value:0},uT:{value:0}},
+  vertexShader:'varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=position;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform float uA;uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){float f=pow(1.-abs(dot(vN,vV)),2.4);float b=.5+.5*sin(vP.y*5.5-uT*2.2);float h=.5+.5*sin(atan(vP.z,vP.x)*9.+uT*1.3);vec3 c=mix(vec3(.15,.85,.75),vec3(.45,1.,.55),b);gl_FragColor=vec4(c*(.10+f*1.15)*(.7+.3*b)*(.85+.15*h),1.)*uA;}'});
+ field=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),mat);field.position.copy(fieldC);field.scale.setScalar(fieldR);field.renderOrder=5;scene.add(field)}
+function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/2.8):Math.max(HVT,HV-dt/2.2);if(HV>=1&&HVT===1)openHealth()}
 function openHealth(){if(hf)return;hf=document.createElement('iframe');hf.src='health.html';hf.id='health';hf.title='Model health city';
   hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;transition:opacity .6s ease;background:#3c4a4c';
-  document.body.appendChild(hf);hf.onload=()=>{hf.style.opacity='1';hf.focus()};let hb=document.getElementById('hb');if(!hb){hb=document.createElement('button');hb.id='hb';hb.textContent='◀ Back to the engine';hb.style.cssText='position:fixed;left:14px;top:14px;z-index:60;font:700 14px Inter,system-ui,sans-serif;padding:10px 14px;border-radius:12px;border:0;background:rgba(20,18,34,.85);color:#fff';hb.onclick=ev=>{ev.stopPropagation();closeHealth()};document.body.appendChild(hb)}hb.style.display='block'}
-function closeHealth(){const hb=document.getElementById('hb');if(hb)hb.style.display='none';if(!hf)return;const f=hf;hf=null;f.style.opacity='0';setTimeout(()=>f.remove(),600);window.focus()}
+  document.body.appendChild(hf);hf.onload=()=>{hf.style.opacity='1';hf.focus()}}
+function closeHealth(){if(!hf)return;const f=hf;hf=null;f.style.opacity='0';setTimeout(()=>{f.remove();HVT=0},600);window.focus()}
 addEventListener('message',e=>{if(e.data==='health:back')closeHealth()});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
@@ -601,14 +615,15 @@ const next=()=>{if(hf)return;if(playing||(V3&&LU!==LUT))return; // a press durin
  if(V3&&LU!==LUT){LU=LUT;if(LU>=3){LU=LUT=0;T=BACKT}luApply();return}
  if(V3&&LU>0){LUT=LU+1;return}
  if(V3&&Math.abs(T-OPENT)<.02){LUT=1;return}
- if(V3&&T>=LEN-.1&&T<ROLL0){if(!healthSeen){healthSeen=true;openHealth();return}T=ROLL0;target=ROLL0+RE;playing=true;return}
+ if(V3&&HV!==HVT)return;
+ if(V3&&T>=LEN-.1&&T<ROLL0){if(!healthSeen){healthSeen=true;fieldEnsure();HVT=1;return}T=ROLL0;target=ROLL0+RE;playing=true;return}
  if(V3&&T>=ROLL0)return;
  const i=STOPS.findIndex(x=>x>T+.01);if(i<0){healthSeen=true;openHealth();return}target=STOPS[i];playing=true};
 const prev=()=>{if(hf){closeHealth();return}if(V3&&T<=LIFTT+.01&&!playing&&window.parent!==window){try{if(parent.__toGame){parent.__toGame();return}}catch(e){}}if(V3&&(LU>0||LUT>0)){LU=LUT=Math.max(0,Math.ceil(LU)-1);luApply();return}if(V3&&Math.abs(T-BACKT)<.02&&T<ROLL0){T=OPENT;LU=LUT=2;luApply();return}if(V3&&T>=ROLL0){T=LEN-0.05;playing=false;target=null;return}const done=STOPS.filter(x=>x<T-.01);T=done.length?done[done.length-1]:STOPS[0];playing=false;target=null};
 document.getElementById('pp').onclick=next;document.getElementById('pp').textContent='▶︎';
 const jump=d=>d>0?next():prev();
 document.getElementById('bn').onclick=()=>jump(1);document.getElementById('bp').onclick=()=>jump(-1);
-window.__activate=()=>{hf&&closeHealth();LU=LUT=0;T=LIFTT;playing=false;target=null;window.__paused=false;last=performance.now();frame(T);next()};
+window.__activate=()=>{hf&&closeHealth();LU=LUT=0;HV=HVT=0;healthSeen=false;T=LIFTT;playing=false;target=null;window.__paused=false;last=performance.now();frame(T);next()};
 window.__reset=()=>{window.__paused=true;LU=LUT=0;T=LIFTT;playing=false;target=null;frame(T)};
 addEventListener('keydown',e=>{if([' ','ArrowRight','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
 document.fonts.ready.then(()=>{centrePans();document.body.dataset.ready='1';if(!location.search.includes('still'))requestAnimationFrame(loop);else frame(0)});
