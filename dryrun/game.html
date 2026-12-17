@@ -504,7 +504,8 @@ function host(){
  async function advance(){if(st&&st.phase==='final'){{try{if(parent!==window&&parent.__toLessons){parent.__toLessons();return}}catch(x){}location.href='lessons.html'};return}if(busy||!st||st.phase==='lobby')return;busy=true;try{
   if(st.phase==='decide'){ready=null;await settle(st.round);await setp('report',st.round,T.report)}
   else if(st.phase==='report')await setp('board',st.round,T.board);
-  else if(st.phase==='board'){if(st.round<3)await setp('decide',st.round+1,T.decide);else await setp('final',3,T.final)}
+  else if(st.phase==='board'){if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3,T.final);busy=false;   // no winner screen (Faisal, 17 Dec): the last race hands straight over to the lessons; phones show the three-day report
+   try{if(parent!==window&&parent.__toLessons){parent.__toLessons();return}}catch(x){}location.href='lessons.html';return}}
   st=await rpc('auc_state',{p_code:g.code})}finally{busy=false}}
  async function settle(r){const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:r});let prev={};
 
@@ -598,7 +599,7 @@ function host(){
   if(ph==='decide'){if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;bd.innerHTML=decide(s);fitPills(bd);$('rdt').dataset.k=''}updReady();return}
   if(ph==='report'){const pr=(s.board||[]).map(p=>(p.r.find(x=>x.round===s.round)||{}).profit).filter(x=>x!=null);const key='r'+s.round+':'+pr.length;
    if(boardDrawn!==key){boardDrawn=key;bd.innerHTML=report(s,pr);fitPills(bd)}return}
-  if(ph==='board'||ph==='final'){const k=(ph==='final'?'f':'b')+s.round;if(boardDrawn!==k){boardDrawn=k;if(ph==='final')race(s.round);else salesRace(s.round)}}}
+  if(ph==='board'||ph==='final'){const k=(ph==='final'?'f':'b')+s.round;if(boardDrawn!==k&&!(ph==='final'&&boardDrawn==='b3')){boardDrawn=k;salesRace(s.round)}}}
 
 
  // locked race screen (Faisal, 17 Dec): cumulative sales, one coloured segment per day, player · cart brand
