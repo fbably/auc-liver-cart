@@ -2,21 +2,103 @@
 <title>Lessons from the street · Egyptian Tycoon</title>
 <style>@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}</style>
 <style>
-html,body{margin:0;height:100%;background:#5fb4f7;overflow:hidden;font-family:Nunito,sans-serif}
-#s{width:1600px;height:900px;position:absolute;left:0;top:0;transform-origin:0 0}
-#s svg{display:block;width:1600px;height:900px}
+/* The waitstaff ledger (Faisal, 17 Dec): one click tears the cover away, the next tears the first sheet off to the left,
+   the next tears the second sheet off to the right; the third sheet stays on the pad in the middle. */
+@font-face{font-family:Hand;src:url(fonts/PatrickHand.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#150f2e;overflow:hidden;font-family:Nunito,sans-serif}
+#s{width:1600px;height:900px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(ellipse 70% 70% at 50% 45%,#2a1d52,#150f2e)}
+#s:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fbce8d 1px,transparent 1.6px);background-size:24px 24px;opacity:.07}
+.slot{position:absolute;left:565px;top:124px;width:470px;height:690px}
+#board{background:linear-gradient(160deg,#5a2a1f,#3b1912);border-radius:10px;box-shadow:0 26px 50px rgba(5,2,15,.55),inset 0 0 0 2px rgba(255,220,180,.08);transform:translate(8px,9px)}
+.sheet,.cover{position:absolute;left:0;top:0;width:470px;height:690px;transform-origin:50% 0;will-change:transform}
+.paper{position:absolute;inset:0;border-radius:4px 4px 6px 6px;overflow:hidden;
+ background:linear-gradient(175deg,#fbefd6 0%,#f4e2bf 55%,#ecd5a9 100%);
+ box-shadow:var(--sh,0 2px 3px rgba(40,15,5,.25)),inset 0 0 40px rgba(150,95,30,.10)}
+.paper:before{content:"";position:absolute;left:0;right:0;top:118px;bottom:0;background:repeating-linear-gradient(180deg,transparent 0 33px,rgba(120,150,190,.16) 33px 34px)}
+.paper:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 45%),radial-gradient(ellipse at 90% 100%,rgba(120,70,20,.12),transparent 55%)}
+.holes{position:absolute;left:30px;right:30px;top:12px;display:flex;justify-content:space-between}
+.holes i{width:11px;height:11px;border-radius:50%;background:#2b1530;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.sheet.torn .holes{display:none}
+.in{position:absolute;left:34px;right:30px;top:44px;color:#24306b;z-index:1}
+.hdr{font:800 11px/1 Nunito;letter-spacing:.22em;color:#6a5a4a}
+.ttl{position:relative;z-index:0;font:400 52px/1.05 Hand;color:#1f2d6e;margin-top:14px;display:inline-block}
+.ttl:after{content:"";position:absolute;left:-4px;right:-14px;bottom:5px;height:12px;border-radius:6px;background:var(--hl);opacity:.55;z-index:-1;transform:rotate(-1deg)}
+.sub{font:400 24px/1 Hand;color:#5a5466;margin:6px 0 20px}
+.it{position:relative;padding:15px 0 15px;border-top:2px solid rgba(160,130,90,.28)}
+.it .tag{display:inline-block;font:400 25px/1 Hand;color:#1f2d6e;padding:3px 9px 1px;border-radius:4px;background:var(--hl);opacity:.95}
+.it .no{position:absolute;right:0;top:20px;font:800 12px/1 Nunito;letter-spacing:.12em;color:#8b7a66}
+.it .h{font:400 33px/1.1 Hand;color:#1f2d6e;margin-top:6px}
+.it .d{font:400 22px/1.2 Hand;color:#4c4658;margin-top:3px}
+.p1{--hl:#ffd77a}.p2{--hl:#9fe3e0}.p3{--hl:#b9eaa0}
+/* the cover */
+.cover .leather{position:absolute;inset:0;border-radius:6px;background:radial-gradient(ellipse at 30% 20%,#8a3d2b,#5b2419 60%,#46190f);
+ box-shadow:var(--sh,0 3px 5px rgba(20,5,0,.4)),inset 0 0 0 9px rgba(0,0,0,.08),inset 0 0 0 10px rgba(255,210,170,.10)}
+.cover .leather:after{content:"";position:absolute;inset:0;border-radius:6px;opacity:.18;background-image:radial-gradient(rgba(255,255,255,.5) .6px,transparent 1px);background-size:5px 5px}
+.cover img{position:absolute;left:50%;top:76px;width:190px;transform:translateX(-50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.cover .lab{position:absolute;left:44px;top:282px;font:800 12px/1 Nunito;letter-spacing:.26em;color:#f1d9b8;opacity:.75}
+.cover .big{position:absolute;left:42px;top:312px;font:400 82px/1 Hand;color:#fbecd2}
+.cover .big2{position:absolute;left:44px;top:396px;font:400 58px/1 Hand;color:#e9b77b}
+.cover .rule{position:absolute;left:44px;right:44px;top:494px;height:2px;background:rgba(241,217,184,.28)}
+.cover .lab2{position:absolute;left:44px;top:516px;font:800 11px/1 Nunito;letter-spacing:.26em;color:#f1d9b8;opacity:.6}
+#rings{position:absolute;left:565px;top:100px;width:470px;height:48px;z-index:20;pointer-events:none}
 </style></head><body><div id="s">
-<svg id="sv" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" role="img" aria-label="9 lessons from 3 days"><defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#47a7f2"/><stop offset="1" stop-color="#77c2fa"/></linearGradient></defs><rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#blue)" /><path d="M0 0H1600V235C1270 156 1147 82 938 84S352 241 0 186Z" fill="#87cafd" opacity=".24"/><image href="logo.png" x="53" y="32" width="200" height="136" /><text x="287" y="104" fill="#322676" font-family="Nunito" font-weight="900" font-size="78" stroke="#322676" stroke-width="2.1" paint-order="stroke">9 lessons from 3 days</text><text x="287" y="98" font-family="Nunito" font-weight="900" font-size="78" fill="#fff8eb" stroke="#fff8eb" stroke-width="1.8" paint-order="stroke"><tspan>9 lessons from</tspan><tspan dx="18" fill="#ffda24" stroke="#ffda24">3 days</tspan></text><rect x="1214" y="49" width="332" height="55" rx="27" fill="#e8a700" /><rect x="1214" y="43" width="332" height="55" rx="27" fill="#ffda24" /><text x="1380" y="79" fill="#28077a" font-family="Nunito" font-weight="900" font-size="16" text-anchor="middle" letter-spacing="2.2">WHAT THE STREET TAUGHT US</text><g>
-<path d="M57 197 550 176 1045 197 1544 176v631l-499 21-495-21-493 21z" transform="translate(0 13)" fill="#2356a0" opacity=".45"/>
-<path d="M57 197 550 176v631L57 828z" fill="#fff4d9"/>
-<path d="M550 176 1045 197v631L550 807z" fill="#fff9e7"/>
-<path d="M1045 197 1544 176v631l-499 21z" fill="#fff2d3"/>
-<path d="M550 176v631m495-610v631" stroke="#d7c49c" stroke-width="3"/>
-<path d="M57 197 550 176 1045 197 1544 176v631l-499 21-495-21-493 21z" fill="none" stroke="#fff7e6" stroke-width="2.5"/>
-</g><path d="M83 222h442v82l-10-7-9 7-10-7-10 7H83Z" fill="#5830a7"/><circle cx="120" cy="260" r="21" fill="#ffe05a" /><text x="120" y="268" fill="#28077a" font-family="Nunito" font-weight="900" font-size="22" text-anchor="middle">1</text><text x="155" y="260" fill="#fff8ec" font-family="Nunito" font-weight="900" font-size="33" >Read the market</text><text x="157" y="285" fill="#ffe27d" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2">BEFORE YOU DECIDE</text><rect x="90" y="355" width="92" height="76" rx="17" fill="#4c2699" opacity=".10"/><text x="136" y="405" fill="#4c2699" font-family="Nunito" font-weight="900" font-size="38" text-anchor="middle">~4</text><text x="202" y="365" fill="#4c2699" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">01</text><text x="202" y="395" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Know your customer</text><text x="202" y="424" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >Ramadan families bought ~4</text><text x="202" y="451" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >sandwiches each, less price pressure.</text><path d="M94 475L516 475" stroke="#b6a780" stroke-width="1.4" stroke-dasharray="4 7" opacity=".65"/><rect x="90" y="504" width="92" height="76" rx="17" fill="#4c2699" opacity=".10"/><text x="136" y="554" fill="#4c2699" font-family="Nunito" font-weight="900" font-size="38" text-anchor="middle">2×</text><text x="202" y="514" fill="#4c2699" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">02</text><text x="202" y="544" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Price against the market</text><text x="202" y="573" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >Price above a rival and customers</text><text x="202" y="600" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >walk away twice as fast.</text><path d="M94 624L516 624" stroke="#b6a780" stroke-width="1.4" stroke-dasharray="4 7" opacity=".65"/><rect x="90" y="653" width="92" height="76" rx="17" fill="#4c2699" opacity=".10"/><text x="136" y="703" fill="#4c2699" font-family="Nunito" font-weight="900" font-size="29" text-anchor="middle">1.7×</text><text x="202" y="663" fill="#4c2699" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">03</text><text x="202" y="693" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Crowds aren’t profit</text><text x="202" y="722" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >Friday: 1.7× Tuesday’s crowd,</text><text x="202" y="749" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >two rivals, same best profit.</text><path d="M574 222h442v82l-10-7-9 7-10-7-10 7H574Z" fill="#20698d"/><circle cx="611" cy="260" r="21" fill="#ffe05a" /><text x="611" y="268" fill="#28077a" font-family="Nunito" font-weight="900" font-size="22" text-anchor="middle">2</text><text x="646" y="260" fill="#fff8ec" font-family="Nunito" font-weight="900" font-size="33" >Do the maths</text><text x="648" y="285" fill="#ffe27d" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2">WHILE YOU DECIDE</text><rect x="581" y="355" width="92" height="76" rx="17" fill="#185576" opacity=".10"/><text x="627" y="405" fill="#185576" font-family="Nunito" font-weight="900" font-size="38" text-anchor="middle">78</text><text x="693" y="365" fill="#185576" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">04</text><text x="693" y="395" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Know your break-even</text><text x="693" y="424" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >At 40 EGP, the first 78 sandwiches</text><text x="693" y="451" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >just cover your costs.</text><path d="M585 475L1007 475" stroke="#b6a780" stroke-width="1.4" stroke-dasharray="4 7" opacity=".65"/><rect x="581" y="504" width="92" height="76" rx="17" fill="#185576" opacity=".10"/><g transform="translate(627 539)" fill="none" stroke="#185576" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-22-7h43l-10-10m10 10L11 3M22 9h-43l10 10M-21 9l10-10"/></g><text x="693" y="514" fill="#185576" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">05</text><text x="693" y="544" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Every pound has a cost</text><text x="693" y="573" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >Money spent on marketing is liver</text><text x="693" y="600" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >you can’t buy.</text><path d="M585 624L1007 624" stroke="#b6a780" stroke-width="1.4" stroke-dasharray="4 7" opacity=".65"/><rect x="581" y="653" width="92" height="76" rx="17" fill="#185576" opacity=".10"/><text x="627" y="703" fill="#185576" font-family="Nunito" font-weight="900" font-size="29" text-anchor="middle">+14%</text><text x="693" y="663" fill="#185576" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">06</text><text x="693" y="693" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Marketing has limits</text><text x="693" y="722" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >300 EGP brought 14% more people.</text><text x="693" y="749" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >1,500 EGP brought only 41% more.</text><path d="M1065 222h442v82l-10-7-9 7-10-7-10 7H1065Z" fill="#257354"/><circle cx="1102" cy="260" r="21" fill="#ffe05a" /><text x="1102" y="268" fill="#28077a" font-family="Nunito" font-weight="900" font-size="22" text-anchor="middle">3</text><text x="1137" y="260" fill="#fff8ec" font-family="Nunito" font-weight="900" font-size="33" >Learn and adapt</text><text x="1139" y="285" fill="#ffe27d" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2">AFTER THE DAY</text><rect x="1072" y="355" width="92" height="76" rx="17" fill="#205f44" opacity=".10"/><g transform="translate(1118 390)" fill="none" stroke="#205f44" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-21-8 0-20l21 12v22L0 25l-21-11zM-21-8 0 4l21-12M0 4v21M-10-14 11-2"/></g><text x="1184" y="365" fill="#205f44" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">07</text><text x="1184" y="395" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Stock is a bet</text><text x="1184" y="424" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >Leftovers and selling out</text><text x="1184" y="451" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >both cost you.</text><path d="M1076 475L1498 475" stroke="#b6a780" stroke-width="1.4" stroke-dasharray="4 7" opacity=".65"/><rect x="1072" y="504" width="92" height="76" rx="17" fill="#205f44" opacity=".10"/><g transform="translate(1118 539)" fill="none" stroke="#205f44" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M17-8A20 20 0 0 0-17-12l-3 5m0-15v15h15M-17 8A20 20 0 0 0 17 12l3-5m0 15V7H5"/></g><text x="1184" y="514" fill="#205f44" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">08</text><text x="1184" y="544" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >No plan wins everywhere</text><text x="1184" y="573" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >Ramadan’s best plan loses money</text><text x="1184" y="600" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >on Tuesday and Friday.</text><path d="M1076 624L1498 624" stroke="#b6a780" stroke-width="1.4" stroke-dasharray="4 7" opacity=".65"/><rect x="1072" y="653" width="92" height="76" rx="17" fill="#205f44" opacity=".10"/><text x="1118" y="703" fill="#205f44" font-family="Nunito" font-weight="900" font-size="29" text-anchor="middle">~30%</text><text x="1184" y="663" fill="#205f44" font-family="Nunito" font-weight="900" font-size="15" letter-spacing="2.5">09</text><text x="1184" y="693" fill="#28077a" font-family="Nunito" font-weight="900" font-size="27" >Act, read, adapt</text><text x="1184" y="722" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >A new plan each day earns ~30%</text><text x="1184" y="749" fill="#372865" font-family="Nunito" font-weight="800" font-size="20" >more than one fixed plan.</text></svg>
+<div class="slot" id="board"></div>
+<div class="slot" id="pad">
+ <div class="sheet p3" id="p3"><div class="paper"><div class="holes"></div><div class="in">
+  <div class="hdr">SHUBRA / ORDER 03</div><div class="ttl">Learn and adapt</div><div class="sub">After the day</div>
+  <div class="it"><span class="tag">Stock</span><span class="no">07</span><div class="h">Stock is a bet</div><div class="d">Leftovers cost money. Selling out costs sales.</div></div>
+  <div class="it"><span class="tag">Switch</span><span class="no">08</span><div class="h">No plan wins everywhere</div><div class="d">Ramadan’s best plan lost money on Tuesday and Friday.</div></div>
+  <div class="it"><span class="tag">~30%</span><span class="no">09</span><div class="h">Act, read, adapt</div><div class="d">A new plan each day earned about 30% more than sticking to one.</div></div>
+ </div></div></div>
+ <div class="sheet p2" id="p2"><div class="paper"><div class="holes"></div><div class="in">
+  <div class="hdr">SHUBRA / ORDER 02</div><div class="ttl">Do the maths</div><div class="sub">While you decide</div>
+  <div class="it"><span class="tag">78</span><span class="no">04</span><div class="h">Know your break-even</div><div class="d">At EGP 40, the first 78 sandwiches just covered your costs.</div></div>
+  <div class="it"><span class="tag">Trade-off</span><span class="no">05</span><div class="h">Every pound has a cost</div><div class="d">Money spent on marketing is money you can’t spend on liver.</div></div>
+  <div class="it"><span class="tag">+14%</span><span class="no">06</span><div class="h">Marketing has limits</div><div class="d">EGP 300 drew 14% more people. EGP 1,500 drew just 41% more.</div></div>
+ </div></div></div>
+ <div class="sheet p1" id="p1"><div class="paper"><div class="holes"></div><div class="in">
+  <div class="hdr">SHUBRA / ORDER 01</div><div class="ttl">Read the market</div><div class="sub">Before you decide</div>
+  <div class="it"><span class="tag">~4</span><span class="no">01</span><div class="h">Know your customer</div><div class="d">Ramadan families bought about four sandwiches each and were less price-sensitive.</div></div>
+  <div class="it"><span class="tag">2×</span><span class="no">02</span><div class="h">Price against the market</div><div class="d">Above the rival’s price, customers walked away twice as fast.</div></div>
+  <div class="it"><span class="tag">1.7×</span><span class="no">03</span><div class="h">Crowds aren’t profit</div><div class="d">Friday drew 1.7× Tuesday’s crowd. Two rivals, same best profit.</div></div>
+ </div></div></div>
+ <div class="cover" id="cv"><div class="leather"></div><img src="logo.png" alt="Egyptian Tycoon"><div class="lab">SHUBRA / WAITSTAFF LEDGER</div>
+  <div class="big">9 lessons</div><div class="big2">from 3 days</div><div class="rule"></div><div class="lab2">THE COUNTER COPY</div></div>
 </div>
-<script>function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);const s=document.getElementById('s');s.style.transform=`scale(${k})`;s.style.left=(innerWidth-1600*k)/2+'px';s.style.top=(innerHeight-900*k)/2+'px'}addEventListener('resize',fit);fit();
-addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){try{if(parent!==window&&parent.__toEngine){parent.__toEngine();return}}catch(x){}location.href='engine.html'}if(['ArrowLeft','PageUp'].includes(e.key)){try{if(parent!==window&&parent.__lessonsBack){parent.__lessonsBack();return}}catch(x){}history.back()}})</script>
+<svg id="rings" viewBox="0 0 470 48"></svg>
+</div>
+<script>
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);const s=document.getElementById('s');s.style.transform=`scale(${k})`;s.style.left=(innerWidth-1600*k)/2+'px';s.style.top=(innerHeight-900*k)/2+'px'}addEventListener('resize',fit);fit();
+const $=id=>document.getElementById(id),N=11;
+// spiral binding and punched holes
+{let r='';for(let i=0;i<N;i++){const x=35.5+i*(399/(N-1));r+=`<g transform="translate(${x} 0)"><rect x="-4" y="30" width="8" height="10" rx="3" fill="#1a0c1c" opacity=".55"/><path d="M-3.5 34V12a3.5 3.5 0 0 1 7 0v22" fill="none" stroke="#c9c3cf" stroke-width="3.2" stroke-linecap="round"/><path d="M-1.6 32V12" stroke="#fff" stroke-width="1" opacity=".55"/></g>`}$('rings').innerHTML=r}
+document.querySelectorAll('.holes').forEach(h=>{h.innerHTML='<i></i>'.repeat(N)});
+// a torn top edge: the sheet keeps a ragged line where it left the spiral
+const tearPath=seed=>{let s=seed,rnd=()=>(s=(s*9301+49297)%233280)/233280,p=['0% 100%','0% 7px'],x=0;while(x<100){x=Math.min(100,x+1.2+rnd()*2.4);p.push(`${x.toFixed(1)}% ${(1+rnd()*8).toFixed(1)}px`)}p.push('100% 100%');return`polygon(${p.join(',')})`};
+// slow-quick-slow, and a soft settle
+const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const settle=u=>{const c1=1.2,c3=c1+1;return u<=0?0:1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)};
+const shadow=(el,k)=>el.style.setProperty('--sh',`0 ${(2+22*k).toFixed(1)}px ${(3+44*k).toFixed(1)}px rgba(20,6,10,${(.25+.25*k).toFixed(2)})`);
+// the cover: lifts off the spiral, tears free and flies up and away
+function poseCover(t){const el=$('cv'),a=eio(seg(t,0,.22)),b=eio(seg(t,.18,1));
+ el.style.transform=`translate(${(420*b).toFixed(1)}px,${(-14*a-860*b).toFixed(1)}px) rotate(${(-2*a+16*b).toFixed(2)}deg) scale(${(1+.03*a-.06*b).toFixed(3)})`;
+ shadow(el.querySelector('.leather'),Math.min(1,a+b));el.style.zIndex=t>0?30:'';el.style.visibility=t>=1?'hidden':'visible'}
+// a sheet: lifts, tears along the top, then travels to its place beside the pad and settles
+function poseSheet(id,t,dx,rot){const el=$(id),a=eio(seg(t,0,.24)),b=seg(t,.2,1),m=eio(b),s=settle(b);
+ el.classList.toggle('torn',t>.14);el.querySelector('.paper').style.clipPath=t>.14?tearPath(id==='p1'?7:13):'none';
+ const lift=a*(1-m),x=dx*s,y=-16*lift-46*Math.sin(Math.PI*m)*(1-m*.3)+18*m;
+ el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(rot*s-1.5*Math.sign(dx)*lift).toFixed(2)}deg) scale(${(1+.035*lift).toFixed(3)})`;
+ el.style.zIndex=t>0?30:'';shadow(el.querySelector('.paper'),Math.max(lift,.25*m*(t<1?1:0)+ (t>=1?.18:0)))}
+const STEPS=[[t=>poseCover(t),1.25],[t=>poseSheet('p1',t,-490,-3.5),1.35],[t=>poseSheet('p2',t,490,3.5),1.35]];
+let step=0,anim=null;
+function run(i,dir){const [f,d]=STEPS[i],t0=performance.now();anim=true;(function k(n){const u=cl((n-t0)/1000/d),t=dir>0?u:1-u;f(t);if(u<1)requestAnimationFrame(k);else anim=null})(t0)}
+function next(){if(anim)return;if(step<3){run(step,1);step++;return}try{if(parent!==window&&parent.__toEngine){parent.__toEngine();return}}catch(x){}location.href='engine.html'}
+function prev(){if(anim)return;if(step>0){step--;run(step,-1);return}try{if(parent!==window&&parent.__lessonsBack){parent.__lessonsBack();return}}catch(x){}history.back()}
+STEPS.forEach(([f])=>f(0));
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
+window.__ledger={set:(s,t=1)=>{step=s;STEPS.forEach(([f],i)=>f(i<s?1:i===s?t:0))}};
+</script>
 <script>
 // Dry run on a phone or tablet: tap the right side of the screen to go forward, the left side to go back.
 (()=>{const send=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c,bubbles:true}));
