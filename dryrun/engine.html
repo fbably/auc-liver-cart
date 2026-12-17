@@ -208,7 +208,7 @@ const parts=[];
   const bez=mesh(new THREE.TorusGeometry(.47,.05,16,64),M.steel(.15));bez.rotation.x=Math.PI/2;bez.position.y=.07;ck.add(bez);
   ck.add(at(cyl(.46,.08,M.graph(.35),64),0,.04,0));
   const track=mesh(new THREE.TorusGeometry(.34,.035,12,96),M.dark());track.rotation.x=Math.PI/2;track.position.y=.1;ck.add(track);
-  const lit=mesh(new THREE.TorusGeometry(.34,.045,12,96,Math.PI*2*16/24),M.glow('#F2C200',.85));lit.rotation.x=Math.PI/2;const lw=G(lit);lw.rotation.y=Math.PI/2;lw.position.y=.11;ck.add(lw);
+  const lit=mesh(new THREE.TorusGeometry(.34,.045,12,96,Math.PI*2*16/24),M.glow('#F2C200',.85));lit.rotation.x=Math.PI/2;const lw=G(lit);window.__hourRing=lw;lw.rotation.y=Math.PI/2;lw.position.y=.11;ck.add(lw);
   for(let h=0;h<24;h+=6){const ta=-Math.PI/2+h/24*Math.PI*2,t=mesh(new THREE.BoxGeometry(.08,.02,.025),M.steel(.2));t.position.set(Math.cos(ta)*.42,.1,Math.sin(ta)*.42);t.rotation.y=-ta;ck.add(t)}
   const na=-Math.PI/2+16/24*Math.PI*2,nd=mesh(new THREE.BoxGeometry(.3,.025,.035),M.anod(C.red,.3));nd.position.set(Math.cos(na)*.15,.13,Math.sin(na)*.15);nd.rotation.y=-na;ck.add(nd);
   ck.add(at(cyl(.06,.05,M.steel(.15),24),0,.14,0))}
@@ -557,8 +557,9 @@ function luApply(){const f=gvf();if(!f)return;f.style.display=LU>0?'block':'none
  w.__icons(0);w.__bg(LU<=1?ez(sgc(LU,.25,.85)):LU<=2?1:1-ez(sgc(LU-2,0,.6)));w.__a(LU<=1?sgc(LU,.45,1):1);w.__set(LU<=1?0:LU<=2?LU-1:1);w.__d(LU<=2?0:ez(sgc(LU-2,0,.55)))}
 function luStep(dt){if(LU===LUT)return;const seg=Math.min(2,Math.floor(LU<LUT?LU:LU-1e-9));LU=LU<LUT?Math.min(LUT,LU+dt/LUD[seg]):Math.max(LUT,LU-dt/LUD[seg]);
  if(LU>=3){LU=LUT=0;T=BACKT;playing=false;target=null}luApply()}
-window.__dbgParts=()=>parts.map(([g])=>[g.visible,+g.scale.x.toFixed(3),g.position.toArray().map(x=>+x.toFixed(1))]).slice(0,4);window.__lu=v=>{LU=LUT=v;luApply()};
+window.__parts=parts;window.__dbgParts=()=>parts.map(([g])=>[g.visible,+g.scale.x.toFixed(3),g.position.toArray().map(x=>+x.toFixed(1))]).slice(0,4);window.__lu=v=>{LU=LUT=v;luApply()};
 function frame(t){
+ if(V3&&window.__hourRing)window.__hourRing.visible=t>=3&&t<REA+2.2;   // the clock's lit ring glowed through the funnel of the closed model (Faisal, 17 Dec)
  if(V3&&PWON){pwApply();{const vk=t<3?.1+.9*sm01(PW/.7):1,vg=document.querySelector('#void .grid'),vl=document.querySelector('#void .glow');if(vg)vg.style.opacity=vk.toFixed(3);if(vl)vl.style.opacity=(t<3?.15+.85*sm01((PW-.2)/.5):1).toFixed(3)}const ttl=document.getElementById('pwT');if(ttl){const k=sm01((PW-.78)/.22)*(1-seg(t,3,3.5));ttl.style.opacity=k.toFixed(3);ttl.style.transform=`translateY(-50%) translateX(${(-40*(1-k)).toFixed(1)}px) scale(${(1.06-.06*k).toFixed(3)})`}}
  const LUon=V3&&LU>0;
  parts.forEach(([g],i)=>{let P=pose(i,t);if(LUon){const Q=pose(i,LU>2?BACKT:OPENT);P=luPose(i,{p:Q.p.clone(),q:Q.q.clone(),s:Q.s})}g.position.copy(P.p);g.quaternion.copy(P.q);g.scale.setScalar(Math.max(.001,P.s));g.visible=P.s>.01});
