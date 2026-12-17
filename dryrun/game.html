@@ -316,6 +316,10 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .pj .area.sr .br .nm1 b{font-size:calc(27px*var(--sc));font-weight:800}.pj .area.sr .br .nm1 em{font-style:normal;font-size:calc(19px*var(--sc));font-weight:700;color:#4b3a8c;margin-left:8px}
 .pj .area.sr .br .sb{height:14px}.pj .area.sr .br .sbi{display:inline-flex;height:100%;border-radius:7px;overflow:hidden;vertical-align:top}.pj .area.sr .br .sbi i{display:block;height:100%;flex:none}
 .pj .area.sr .br .v{font-size:calc(27px*var(--sc))}
+.pj .lnames{position:absolute;left:520px;top:152px;width:600px;height:150px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:9px 10px;overflow:hidden;pointer-events:none}
+.pj .ln{display:inline-flex;align-items:baseline;gap:7px;height:38px;padding:0 16px;border-radius:19px;background:#2f2263;box-shadow:inset 0 0 0 2px #8469be;color:#fff2d1;font:800 21px/38px Nunito,sans-serif;white-space:nowrap;animation:lnpop .5s cubic-bezier(.3,1.5,.5,1) both}
+.pj .ln i{font-style:normal;font-size:15px;font-weight:700;color:#cbb8f5}
+@keyframes lnpop{from{opacity:0;transform:scale(.4) translateY(10px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div id="app"></div>
 <script src="lib/qrcode.min.js"></script>
@@ -582,11 +586,13 @@ function host(){
   $('fr').textContent='';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
   document.body.style.background=ph==='lobby'?'#1a1238':'#5fb4f7';
   if(ph==='lobby'){if(boardDrawn!=='lobby'){boardDrawn='lobby';
-    bd.innerHTML=`<div class="lob3">${lobby(join)}<a href="#" id="ng" hidden>new game</a><a href="#" id="go" hidden>start the day</a></div>`;
+    bd.innerHTML=`<div class="lob3">${lobby(join)}<div class="lnames" id="lnm" aria-live="polite"></div><a href="#" id="ng" hidden>new game</a><a href="#" id="go" hidden>start the day</a></div>`;
     document.onkeydown=e=>{if(!st||st.phase!=='lobby')return;if(e.code==='Space'||e.code==='ArrowRight'||e.code==='PageDown'||e.code==='Enter'){e.preventDefault();$('go').click()}else if(e.code==='KeyN'&&e.shiftKey)$('ng').click()};
     $('ng').onclick=e=>{e.preventDefault();if(confirm('Start a brand-new game with a new code?'))newGame()};
     $('go').onclick=async e=>{if(e)e.preventDefault();if($('go').dataset.on)return;$('go').dataset.on=1;await setp('decide',1,T.decide)}}
-   $('pn').textContent=s.players;$('pl').textContent=s.players===1?'cart on the street':'carts on the street';return}
+   $('pn').textContent=s.players;$('pl').textContent=s.players===1?'cart on the street':'carts on the street';
+   {const box=$('lnm'),bd2=s.board||[],seen=+(box.dataset.n||0);for(let i=seen;i<bd2.length;i++){const c=document.createElement('span');c.className='ln';c.innerHTML='<b></b>'+(bd2[i].brand?'<i></i>':'');c.querySelector('b').textContent=bd2[i].name;if(bd2[i].brand)c.querySelector('i').textContent=bd2[i].brand;box.appendChild(c);while(box.scrollHeight>box.clientHeight+2&&box.children.length>1)box.removeChild(box.firstChild)}box.dataset.n=bd2.length}
+   return}
   if(ph==='decide'){if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;bd.innerHTML=decide(s);fitPills(bd);$('rdt').dataset.k=''}updReady();return}
   if(ph==='report'){const pr=(s.board||[]).map(p=>(p.r.find(x=>x.round===s.round)||{}).profit).filter(x=>x!=null);const key='r'+s.round+':'+pr.length;
    if(boardDrawn!==key){boardDrawn=key;bd.innerHTML=report(s,pr);fitPills(bd)}return}
@@ -619,7 +625,7 @@ function host(){
   const paint=()=>{const so=[...P].sort((x,y)=>y.v-x.v||x.n.localeCompare(y.n));so.forEach((p,i)=>{const nr=i+1;if(nr!==p.rank){const first=!p.rank;p.rank=nr;pos(p,nr,first?null:performance.now());p.k.textContent=nr;p.k.className='k'+(nr<=3?' m'+nr:'')}
    p.seg.forEach((s,j)=>{const w=j<r-1?p.d[j]:Math.max(0,p.v-p.a);s.style.width=(w/MAX*BW).toFixed(1)+'px'});p.vl.textContent=f(p.v)})};
   [...P].sort((x,y)=>y.a-x.a||x.n.localeCompare(y.n)).forEach((p,i)=>{p.rank=i+1;pos(p,i+1);p.k.textContent=i+1;p.k.className='k'+(i<3?' m'+(i+1):'')});paint();
-  P.forEach((p,i)=>p.sp=.75+((i*37)%50)/100);const t0=performance.now(),DUR=8000;
+  P.forEach((p,i)=>p.sp=.75+((i*37)%50)/100);const t0=performance.now(),DUR=4000;   // twice as fast as the first build
   (function step(now){if(tok!==raceTok)return;const gg=Math.min(1,(now-t0)/DUR);P.forEach(p=>{const gi=Math.min(1,gg/p.sp);p.v=p.a+(p.b-p.a)*(1-Math.pow(1-gi,2))});paint();
    if(gg<1&&P.some(p=>p.v!==p.b))requestAnimationFrame(step);else{P.forEach(p=>{p.v=p.b});paint()}})(t0)}
  // locked race board: totals count up, rows swap only on overtakes

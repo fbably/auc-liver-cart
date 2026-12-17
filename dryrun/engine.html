@@ -303,7 +303,7 @@ if(V3){
  const W=90,ZB=-40,DEP=ZF-ZB;
  // the ledge: ground top, its clean front edge, and the monolith standing on it
  box(W,.5,DEP-.08,mat('concrete_floor',[18,8],{color:'#bfb39e',roughness:.95}),0,LY-.25,(ZF-.08+ZB)/2);
- box(W,GE,.6,mat('concrete_wall',[22,.25],{color:'#b7ab98'}),0,LY-GE/2,ZF-.3);
+ box(W,GE-.03,.6,mat('concrete_wall',[22,.25],{color:'#b7ab98'}),0,LY-GE/2-.015,ZF-.3);   // top kept just under the ground slab: no shared face, no flicker
  const lt=TL.load('lessons_shot.jpg');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
  box(16.6,9.8,BD,reg(new THREE.MeshStandardMaterial({color:'#17181d',metalness:.55,roughness:.35})),0,SLY,ZM);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(16,9),reg(new THREE.MeshBasicMaterial({map:lt,toneMapped:false})));scr.position.set(0,SLY,ZS+.005);liftG.add(scr);
@@ -334,6 +334,18 @@ let ROLL0=1e9;let cartG=null,liftScr=null,ROLLK=null;const RD=15,RE=RD+2.2;
 function mkROLLK(){const V=(x,y,z)=>new THREE.Vector3(x,y,z),ZE=ZS-34;
  return [[10.0,V(0,SLY,ZS+LD),V(0,SLY,ZS),1],[11.0,V(0,SLY,ZS+1.4),V(0,SLY,ZS-10)],[11.7,V(0,SLY,ZS-2.5),V(0,SLY,ZE)],[13.4,V(0,SLY,ZE+LD+3.2),V(0,SLY,ZE)],[RD,V(0,SLY,ZE+LD),V(0,SLY,ZE),1]]}
 const RCL=7.0;
+// 5/6 (Faisal, 17 Dec): the rollback is one move. The old timeline held still at the top of the shaft and in front of the
+// screen; here the same path is re-timed by distance travelled, with a single ease: slow away from the model, faster up the
+// shaft, on through the ledge into the screen without stopping, and a gradual stop on the closing frame.
+let RMAP=null;
+function mkRMAP(){const N=3000,S=[],C=[0];let pP=null,pD=null;
+ for(let i=0;i<=N;i++){const s=RD*i/N,[P,L]=rollCam(s),D=L.clone().sub(P).normalize();S.push(s);
+  if(i){const w=1;C.push(C[i-1]+w*(P.distanceTo(pP)+0.6*D.distanceTo(pD)))}pP=P;pD=D}
+ return{S,C,T:C[N]}}
+function rollRS(raw){if(raw<=0||raw>=RD)return raw;const M=RMAP||(RMAP=mkRMAP()),u=raw/RD;
+ const e=.5*(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)+.25*(1-Math.cos(Math.PI*u)),c=e*M.T;
+ let lo=0,hi=M.C.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(M.C[m]<c)lo=m;else hi=m}
+ const k=(c-M.C[lo])/Math.max(1e-9,M.C[hi]-M.C[lo]);return M.S[lo]+(M.S[hi]-M.S[lo])*k}
 function rollCam(s){s=Math.max(0,Math.min(RD,s));
  if(s<=RCL)return liftCam(LDUR-(s/RCL)*(LDUR-DS0));
  if(s<=10){const [P,L]=liftCam(3.3*(1-(s-RCL)/(10-RCL)));return [P,L]}
@@ -533,7 +545,7 @@ function frame(t){
  ML.planets.forEach((p,k)=>p.rotation.y=RT*(k%2?.6:-.6));ML.ringG.rotation.y=RT*.12;ML.sunG.rotation.y=-RT*.4;
  const fl=(V3&&LU>2)?ez(LU-2):(t<3||t>REA+2.4)?1:0;root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
  let A,B,u;if(t<3||t>=REA+2.4){A=B=CAM.closed;u=0}else if(t<S0){A=CAM.closed;B=CAM.open;u=io(seg(t,3,4.3))}else if(t<S9){A=CAM.open;B=CAM.focus;u=io(seg(t,S0,S0+1.6))}else if(t<REA){A=CAM.focus;B=CAM.open;u=io(seg(t,S9,S9+1.6))}else{A=CAM.open;B=CAM.closed;u=io(seg(t,REA,REA+1.9))}
- const RS=V3?t-ROLL0:-1;if(cartG)cartG.visible=RS>10.6;
+ const RS=V3?rollRS(t-ROLL0):-1;if(cartG)cartG.visible=RS>10.6;
  {const th=document.getElementById('thx');if(th){const ta=V3&&t>=ROLL0?RS-RD:-1;th.style.display=ta>0?'block':'none';
   if(ta>0)th.querySelectorAll('.w').forEach((w,i)=>{const u=cl((ta-.15-i*.17)/.5),c1=1.9,c3=c1+1,e=u<=0?0:1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);
    let r=(1-e)*-10;if(i===1&&ta>1.25){const q=ta-1.25;r+=Math.sin(q*13)*9*Math.exp(-q*3.2)}
@@ -628,7 +640,7 @@ function openHealth(){if(hf)return;hf=document.createElement('iframe');hf.src='h
   hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;transition:opacity .6s ease;background:#3c4a4c';
   document.body.appendChild(hf);hf.onload=()=>{hf.style.opacity='1';hf.focus()}}
 function closeHealth(){if(!hf)return;const f=hf;hf=null;f.style.opacity='0';setTimeout(()=>{f.remove();HVT=0},600);window.focus()}
-let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){rollAfter=true;closeHealth()}});
+let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){rollAfter=false;HV=HVT=0;LU=LUT=0;T=ROLL0;target=ROLL0+RE;playing=true;closeHealth()}});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
 const next=()=>{if(hf)return;
