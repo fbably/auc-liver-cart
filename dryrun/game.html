@@ -316,9 +316,9 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .pj .area.sr .br .nm1 b{font-size:calc(27px*var(--sc));font-weight:800}.pj .area.sr .br .nm1 em{font-style:normal;font-size:calc(19px*var(--sc));font-weight:700;color:#4b3a8c;margin-left:8px}
 .pj .area.sr .br .sb{height:14px}.pj .area.sr .br .sbi{display:inline-flex;height:100%;border-radius:7px;overflow:hidden;vertical-align:top}.pj .area.sr .br .sbi i{display:block;height:100%;flex:none}
 .pj .area.sr .br .v{font-size:calc(27px*var(--sc))}
-.pj .lnames{position:absolute;left:520px;top:152px;width:600px;height:150px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:9px 10px;overflow:hidden;pointer-events:none}
-.pj .ln{display:inline-flex;align-items:baseline;gap:7px;height:38px;padding:0 16px;border-radius:19px;background:#2f2263;box-shadow:inset 0 0 0 2px #8469be;color:#fff2d1;font:800 21px/38px Nunito,sans-serif;white-space:nowrap;animation:lnpop .5s cubic-bezier(.3,1.5,.5,1) both}
-.pj .ln i{font-style:normal;font-size:15px;font-weight:700;color:#cbb8f5}
+.pj .lnames{position:absolute;left:560px;top:762px;width:1015px;height:130px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.4em .45em;overflow:hidden;pointer-events:none;font-size:22px}
+.pj .ln{display:inline-flex;align-items:baseline;gap:.33em;height:1.75em;padding:0 .72em;border-radius:.9em;background:#2f2263;box-shadow:inset 0 0 0 2px #8469be;color:#fff2d1;font-weight:800;font-size:1em;line-height:1.75em;font-family:Nunito,sans-serif;white-space:nowrap;animation:lnpop .5s cubic-bezier(.3,1.5,.5,1) both}
+.pj .ln i{font-style:normal;font-size:.72em;font-weight:700;color:#cbb8f5}
 @keyframes lnpop{from{opacity:0;transform:scale(.4) translateY(10px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div id="app"></div>
@@ -554,7 +554,7 @@ function host(){
   ${rows.map(([k,c,lab,lines],i)=>{const y=ys[i];return`<g transform="translate(78 ${y})"><rect x="-16" y="-16" width="32" height="32" rx="9" fill="${c}"/><g fill="none" stroke="#271644" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k][1]}</g></g><text x="110" y="${y-8}" fill="${c}" font-size="20" letter-spacing="1.9">${lab}</text>`+lines.map((l,j)=>`<text x="110" y="${y+30+j*38}" fill="#fff2d1" font-size="33">${l}</text>`).join('')}).join('')}</g>
   <ellipse cx="848" cy="695" rx="319" ry="38.28" fill="#110a28" opacity=".76"/>${CART(552,289,1.82)}${STAR(1119,380,19,'#ffda52')}${STAR(608,440,10,'#d6c5f7')}
   <g transform="translate(1173 160) rotate(3) scale(1.28)"><path d="M37 -128L37 4" stroke="#b997f6" stroke-width="2.5"/><path d="M244 -145L244 4" stroke="#b997f6" stroke-width="2.5"/><rect width="275" height="376" rx="12" fill="#fff0cc" stroke="#cf9aff" stroke-width="4"/><text x="137.5" y="42" fill="#391f63" font-family="Inter" font-weight="700" font-size="18" letter-spacing="2.6" text-anchor="middle">SCAN TO JOIN</text>${q}<text x="137.5" y="304" fill="#573a74" font-family="Inter" font-weight="700" font-size="14" letter-spacing="2.6" text-anchor="middle">GAME CODE</text><text id="lcode" x="137.5" y="358" fill="#30224e" font-family="Oswald" font-weight="700" font-size="55" text-anchor="middle">${esc(code)}</text></g>
-  <text x="1352" y="728" fill="#d6c5f7" font-family="Nunito" font-weight="800" font-size="26" text-anchor="middle"><tspan id="pn" fill="#ffda52" font-weight="900">0</tspan><tspan id="pl" dx="8">carts on the street</tspan></text>`)}
+  <text id="pn" x="1352" y="748" fill="#ffda52" font-family="Oswald" font-weight="700" font-size="84" text-anchor="middle">0</text>`)}
 
  function decide(s){const d=DAYS[s.round-1],dn=d.title.replace('Shubra · ',''),[w,e]=d.chips,we=w.split(' ')[0],wt=w.split(' ').slice(1).join(' '),te=e.split(' ')[0],tt=e.split(' ').slice(1).join(' '),night=/Ramadan/.test(dn);
   const fs=dn.length>10?77:86,tx=night?513:518,lab=d.rivals.length===1?'YOUR RIVAL SELLS AT':'YOUR RIVALS SELL AT';
@@ -590,8 +590,10 @@ function host(){
     document.onkeydown=e=>{if(!st||st.phase!=='lobby')return;if(e.code==='Space'||e.code==='ArrowRight'||e.code==='PageDown'||e.code==='Enter'){e.preventDefault();$('go').click()}else if(e.code==='KeyN'&&e.shiftKey)$('ng').click()};
     $('ng').onclick=e=>{e.preventDefault();if(confirm('Start a brand-new game with a new code?'))newGame()};
     $('go').onclick=async e=>{if(e)e.preventDefault();if($('go').dataset.on)return;$('go').dataset.on=1;await setp('decide',1,T.decide)}}
-   $('pn').textContent=s.players;$('pl').textContent=s.players===1?'cart on the street':'carts on the street';
-   {const box=$('lnm'),bd2=s.board||[],seen=+(box.dataset.n||0);for(let i=seen;i<bd2.length;i++){const c=document.createElement('span');c.className='ln';c.innerHTML='<b></b>'+(bd2[i].brand?'<i></i>':'');c.querySelector('b').textContent=bd2[i].name;if(bd2[i].brand)c.querySelector('i').textContent=bd2[i].brand;box.appendChild(c);while(box.scrollHeight>box.clientHeight+2&&box.children.length>1)box.removeChild(box.firstChild)}box.dataset.n=bd2.length}
+   $('pn').textContent=s.players;
+   {const box=$('lnm'),bd2=s.board||[],seen=+(box.dataset.n||0);for(let i=seen;i<bd2.length;i++){const c=document.createElement('span');c.className='ln';c.innerHTML='<b></b>'+(bd2[i].brand?'<i></i>':'');c.querySelector('b').textContent=bd2[i].name;if(bd2[i].brand)c.querySelector('i').textContent=bd2[i].brand;box.appendChild(c)}box.dataset.n=bd2.length;
+    // everyone stays: the chips shrink together until the whole class fits along the bottom
+    if(bd2.length>seen){let fz=22;box.style.fontSize=fz+'px';while(box.scrollHeight>box.clientHeight+1&&fz>9){fz-=.5;box.style.fontSize=fz+'px'}}}
    return}
   if(ph==='decide'){if(boardDrawn!=='d'+s.round){boardDrawn='d'+s.round;bd.innerHTML=decide(s);fitPills(bd);$('rdt').dataset.k=''}updReady();return}
   if(ph==='report'){const pr=(s.board||[]).map(p=>(p.r.find(x=>x.round===s.round)||{}).profit).filter(x=>x!=null);const key='r'+s.round+':'+pr.length;
