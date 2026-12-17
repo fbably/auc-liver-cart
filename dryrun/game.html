@@ -555,12 +555,12 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   const dash=`<rect x="56" y="174" width="410" height="2" rx="1" fill="#6c55a8"/><rect x="56" y="173" width="87" height="4" rx="2" fill="#ffda52"/>`;
   return svgEl('lob',`<defs><radialGradient id="halo"><stop stop-color="#593bb0"/><stop offset="1" stop-color="#593bb0" stop-opacity="0"/></radialGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#fbce8d" opacity=".12"/></pattern></defs>
   <rect width="1600" height="900" fill="#1a1238"/><circle cx="812" cy="665" r="710" fill="url(#halo)"/><rect width="1600" height="900" fill="url(#dots)"/><path d="M700 0H992L1137 642H550z" fill="#8758dc" opacity=".18"/>
-  <text x="55" y="109" fill="#fff2d1" font-family="Oswald" font-weight="700" font-size="79"><tspan>YOU OWN A </tspan><tspan fill="#ffda52">KEBDA CART.</tspan></text>
-  <g font-family="Nunito" font-weight="800"><text x="56" y="163" fill="#ffda52" font-size="37">How to play</text>${dash}
-  ${rows.map(([k,c,lab,lines],i)=>{const y=ys[i];return`<g transform="translate(71 ${y-3}) scale(1.02)"><rect x="-16" y="-16" width="32" height="32" rx="9" fill="${c}"/><g fill="none" stroke="#271644" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k][1]}</g></g><text x="103" y="${y-1}" fill="${c}" font-size="16" letter-spacing="2.4">${lab}</text>`+lines.map((l,j)=>`<text x="103" y="${y+31+j*30}" fill="#fff2d1" font-size="28">${l}</text>`).join('')}).join('')}</g>
+  <text class="lhead" x="55" y="109" fill="#fff2d1" font-family="Oswald" font-weight="700" font-size="79"><tspan>YOU OWN A </tspan><tspan fill="#ffda52">KEBDA CART.</tspan></text>
+  <g font-family="Nunito" font-weight="800"><g class="lrow"><text x="56" y="163" fill="#ffda52" font-size="37">How to play</text>${dash}</g>
+  ${rows.map(([k,c,lab,lines],i)=>{const y=ys[i];return`<g class="lrow"><g transform="translate(71 ${y-3}) scale(1.02)"><rect x="-16" y="-16" width="32" height="32" rx="9" fill="${c}"/><g fill="none" stroke="#271644" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k][1]}</g></g><text x="103" y="${y-1}" fill="${c}" font-size="16" letter-spacing="2.4">${lab}</text>`+lines.map((l,j)=>`<text x="103" y="${y+31+j*30}" fill="#fff2d1" font-size="28">${l}</text>`).join('')+'</g>'}).join('')}</g>
   <ellipse cx="858" cy="625" rx="278" ry="33.4" fill="#110a28" opacity=".76"/>${CART(600,272,1.585)}${STAR(1140,311,17,'#ffda52')}${STAR(586,365,9,'#d6c5f7')}
-  <g transform="translate(1194 131) scale(1.178)"><path d="M37 -125L37 4" stroke="#b997f6" stroke-width="2.5"/><path d="M244 -125L244 4" stroke="#b997f6" stroke-width="2.5"/><circle cx="37" cy="15" r="4" fill="#9a7ad8"/><circle cx="244" cy="15" r="4" fill="#9a7ad8"/><rect width="275" height="376" rx="12" fill="#fff0cc" stroke="#cf9aff" stroke-width="4"/><text x="137.5" y="42" fill="#391f63" font-family="Inter" font-weight="700" font-size="18" letter-spacing="2.6" text-anchor="middle">SCAN TO JOIN</text>${q}<text x="137.5" y="304" fill="#573a74" font-family="Inter" font-weight="700" font-size="14" letter-spacing="2.6" text-anchor="middle">GAME CODE</text><text id="lcode" x="137.5" y="358" fill="#30224e" font-family="Oswald" font-weight="700" font-size="55" text-anchor="middle">${esc(code)}</text></g>
-  <path d="M54 677H1546" stroke="#4a3a82" stroke-width="2"/><text id="pn" x="54" y="726" fill="#ffda52" font-family="Oswald" font-weight="700" font-size="50">0</text><text id="pnl" x="110" y="722" fill="#d6c5f7" font-family="Inter" font-weight="600" font-size="17" letter-spacing="3.2">PLAYERS JOINED</text>`)}
+  <g class="lqr" transform="translate(1194 131) scale(1.178)"><path d="M37 -125L37 4" stroke="#b997f6" stroke-width="2.5"/><path d="M244 -125L244 4" stroke="#b997f6" stroke-width="2.5"/><circle cx="37" cy="15" r="4" fill="#9a7ad8"/><circle cx="244" cy="15" r="4" fill="#9a7ad8"/><rect width="275" height="376" rx="12" fill="#fff0cc" stroke="#cf9aff" stroke-width="4"/><text x="137.5" y="42" fill="#391f63" font-family="Inter" font-weight="700" font-size="18" letter-spacing="2.6" text-anchor="middle">SCAN TO JOIN</text>${q}<text x="137.5" y="304" fill="#573a74" font-family="Inter" font-weight="700" font-size="14" letter-spacing="2.6" text-anchor="middle">GAME CODE</text><text id="lcode" x="137.5" y="358" fill="#30224e" font-family="Oswald" font-weight="700" font-size="55" text-anchor="middle">${esc(code)}</text></g>
+  <path class="lline" d="M54 677H1546" stroke="#4a3a82" stroke-width="2"/><text id="pn" x="54" y="726" fill="#ffda52" font-family="Oswald" font-weight="700" font-size="50">0</text><text id="pnl" x="110" y="722" fill="#d6c5f7" font-family="Inter" font-weight="600" font-size="17" letter-spacing="3.2">PLAYERS JOINED</text>`)}
 
  function decide(s){const d=DAYS[s.round-1],dn=d.title.replace('Shubra · ',''),[w,e]=d.chips,we=w.split(' ')[0],wt=w.split(' ').slice(1).join(' '),te=e.split(' ')[0],tt=e.split(' ').slice(1).join(' '),night=/Ramadan/.test(dn);
   const fs=dn.length>10?77:86,tx=night?513:518,lab=d.rivals.length===1?'YOUR RIVAL SELLS AT':'YOUR RIVALS SELL AT';
@@ -588,6 +588,20 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   return svgEl('rep',BLUE()+PILL(1546,'DAY '+s.round+' OF 3 · CLOSED','end')+`<text x="291" y="153" fill="#28077a" ${N9} font-size="27">${n} ${n===1?'cart':'carts'} played</text>`+TITLE(289,'Read your','report')+
    tile(52,'#e9f5d7','#24723c','<path d="M-24 10L-7-7 5 5 24-14M11-14h13v13"/>',up,'Carts made money')+tile(556,'#ffe5d5','#b73c27','<path d="M-24-10L-7 7 5-5 24 14M11 14h13V1"/>',dn,'Carts lost money')+tile(1060,'#efe4ff','#6a51a1','<rect x="-18" y="-4" width="36" height="27" rx="5"/><path d="M-11-4v-8a11 11 0 0 1 22 0v8M0 7v6"/>',cl,cl===1?'Cart stayed closed':'Carts stayed closed')+bar)}
 
+ // the opening hands the stage over (Faisal, 17 Dec): the cart is already in place; the card drops in on its strings, the rules
+ // slide in from the left, the headline lands, the player band draws in, and only then do sign-ups start
+ addEventListener('message',e=>{if(e.data==='lobby:enter'){window.__lobGo=1;if(window.__lobPlay)window.__lobPlay()}});
+ function lobbyEnter(wait){const svg=document.querySelector('.lob3 svg');if(!svg)return;const q=c=>[...svg.querySelectorAll(c)];
+  const head=q('.lhead')[0],rows=q('.lrow'),qr=q('.lqr')[0],line=q('.lline')[0],band=[$('pn'),$('pnl'),$('lnm')],stars=[...svg.children].filter(n=>n.tagName==='path'&&/L.22 -.22|\.22/.test(n.getAttribute('d')||''));
+  const eo=x=>1-Math.pow(1-x,3),cl=x=>Math.max(0,Math.min(1,x)),sg=(t,a,b)=>cl((t-a)/(b-a));
+  const set=t=>{ // t in seconds from the hand-over
+   rows.forEach((r,i)=>{const u=eo(sg(t,.15+i*.08,.75+i*.08));r.style.transform=`translateX(${(-460*(1-u)).toFixed(1)}px)`;r.style.opacity=u.toFixed(3)});
+   {const u=sg(t,0,1.7),drop=eo(sg(t,0,.55)),sw=u<=.32?0:Math.sin((u-.32)*14)*5.5*Math.exp(-(u-.32)*4.2);qr.setAttribute('transform',`translate(1194 ${(131-560*(1-drop)).toFixed(1)}) scale(1.178) rotate(${(-6*(1-drop)+sw).toFixed(2)} 140 -125)`)}
+   {const u=eo(sg(t,.7,1.25));head.style.opacity=u.toFixed(3);head.style.transform=`translateY(${(-24*(1-u)).toFixed(1)}px)`}
+   {const u=eo(sg(t,1.15,1.75));line.style.transformOrigin='54px 677px';line.style.transform=`scaleX(${u.toFixed(3)})`;band.forEach(e=>e&&(e.style.opacity=sg(t,1.35,1.75).toFixed(3)))}};
+  if(!wait){set(9);window.postMessage('lobby:start','*');return}
+  set(0);window.__lobPlay=()=>{window.__lobPlay=null;const t0=performance.now();(function f(n){const t=(n-t0)/1000;set(t);if(t<1.9)requestAnimationFrame(f);else{set(9);window.postMessage('lobby:start','*')}})(t0)};
+  if(window.__lobGo)window.__lobPlay()}
  function draw(){const s=st,ph=s.phase,bd=$('bd');const join=location.origin+location.pathname+'?g='+g.code;
   $('fr').textContent='';$('ft').textContent=ph==='lobby'?'Scan, type your name, wait for the start':DAYS[Math.max(0,Math.min(2,(ph==='board'?s.round:s.round-1)))].foot;
   document.body.style.background=ph==='lobby'?'#1a1238':'#5fb4f7';
@@ -596,6 +610,7 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
     document.onkeydown=e=>{if(!st||st.phase!=='lobby')return;if(e.code==='Space'||e.code==='ArrowRight'||e.code==='PageDown'||e.code==='Enter'){e.preventDefault();$('go').click()}else if(e.code==='KeyN'&&e.shiftKey)$('ng').click()};
     $('ng').onclick=e=>{e.preventDefault();if(confirm('Start a brand-new game with a new code?'))newGame()};
     $('go').onclick=async e=>{if(e)e.preventDefault();if($('go').dataset.on)return;$('go').dataset.on=1;await setp('decide',1,T.decide)}}
+   if(!window.__lobIn){window.__lobIn=1;lobbyEnter(window.parent!==window&&!window.__lobGo)}
    $('pn').textContent=s.players;try{$('pnl').setAttribute('x',(54+$('pn').getComputedTextLength()+18).toFixed(0))}catch(e){}
    {const box=$('lnm'),bd2=s.board||[],seen=+(box.dataset.n||0);for(let i=seen;i<bd2.length;i++){const c=document.createElement('span');c.className='ln';c.innerHTML='<b></b>'+(bd2[i].brand?'<i></i>':'');c.querySelector('b').textContent=bd2[i].name;if(bd2[i].brand)c.querySelector('i').textContent=bd2[i].brand;box.appendChild(c)}box.dataset.n=bd2.length;
     // everyone stays: the chips shrink together until the whole class fits along the bottom

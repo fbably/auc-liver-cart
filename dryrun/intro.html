@@ -63,10 +63,22 @@ function frame(t){
  let o=0;if(f>0){o=1;for(let i=0;i<FL.length-1;i++)if(f<FL[i+1][0]){const z=(f-FL[i][0])/(FL[i+1][0]-FL[i][0]);o=FL[i][1]+(FL[i+1][1]-FL[i][1])*z;break}}
  $('spot').setAttribute('opacity',o.toFixed(3));$('stars').setAttribute('opacity',cl((f-.85)/.5).toFixed(3))}
 const END=DRIVE[1]+.45+1.4;
-function loop(n){const dt=Math.min(.05,(n-(loop.l||n))/1000);loop.l=n;RT+=dt;QA=QAT?Math.min(1,QA+dt/.75):Math.max(0,QA-dt/.4);if(run){t=Math.min(END,t+dt);if(t>=END)run=false}frame(step===0?0:t);requestAnimationFrame(loop)}
+// screen 2 → lobby (Faisal, 17 Dec): the words leave, the sign fades, and the same cart and spotlight glide to where the lobby has them
+const T2=1.25,lerp=(a,b,u)=>a+(b-a)*u;let t2=0;
+function frame2(t){const u=eio(cl(t/1.05)),$s=$('spot'),[cone,pool,pad]=$s.children;
+ [['k',0],['h1',.05],['h2',.1],['sub',.15]].forEach(([id,l])=>{const v=eio(cl((t-l)/.55));$(id).style.transform=`translateX(${(-700*v).toFixed(1)}px)`;$(id).style.opacity=(1-v).toFixed(3)});
+ $('logo').style.opacity=(1-eio(cl(t/.5))).toFixed(3);$('stars').setAttribute('opacity',(1-cl(t/.3)).toFixed(3));
+ const s=lerp(1,.666,u);$('cart').setAttribute('transform',`translate(${(101.8*u).toFixed(1)} ${(133.5*u).toFixed(1)}) scale(${s.toFixed(4)})`);
+ const P=[[1010,0,700,0],[1272,0,992,0],[1530,780,1137,642],[790,780,550,642]].map(([a,b,c,d])=>[lerp(a,c,u),lerp(b,d,u)]);
+ cone.setAttribute('d',`M${P[0]}H${P[1][0]}L${P[2]}H${P[3][0]}Z`);
+ const ex=lerp(1140,858,u),k=lerp(1,278/330,u);
+ pool.setAttribute('cx',ex);pool.setAttribute('cy',lerp(730,620,u));pool.setAttribute('rx',400*k);pool.setAttribute('ry',74*k);
+ pad.setAttribute('cx',ex);pad.setAttribute('cy',lerp(735,624,u));pad.setAttribute('rx',392*k);pad.setAttribute('ry',66*k);
+ const sh=$('shadow');sh.setAttribute('cx',ex);sh.setAttribute('cy',lerp(738,625,u));sh.setAttribute('rx',lerp(330,278,u));sh.setAttribute('ry',lerp(40,33.4,u))}
+function loop(n){const dt=Math.min(.05,(n-(loop.l||n))/1000);loop.l=n;RT+=dt;QA=QAT?Math.min(1,QA+dt/.75):Math.max(0,QA-dt/.4);if(step===2){t2=Math.min(T2,t2+dt);frame(END);frame2(t2);if(t2>=T2&&!loop.done){loop.done=1;try{if(parent!==window&&parent.__introDone){parent.__introDone();}}catch(x){}}}else{if(run){t=Math.min(END,t+dt);if(t>=END)run=false}frame(step===0?0:t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);frame(0);
-function next(){if(run)return;if(step===0&&!QAT){QAT=1;return}if(step===0){step=1;t=0;run=true;return}try{if(parent!==window&&parent.__introDone){parent.__introDone();return}}catch(x){}location.href='index.html?host'}
-function prev(){if(run)return;if(step===1){step=0;t=0;frame(0);return}if(QAT)QAT=0}
+function next(){if(run)return;if(step===0&&!QAT){QAT=1;return}if(step===0){step=1;t=0;run=true;return}if(step===1){if(parent!==window){step=2;t2=0;loop.done=0;return}location.href='index.html?host'}}
+function prev(){if(run||step===2)return;if(step===1){step=0;t=0;frame(0);return}if(QAT)QAT=0}
 addEventListener('keydown',e=>{if(['ArrowRight',' ','Spacebar','PageDown','Enter'].includes(e.key)||e.code==='Space'){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}});
 addEventListener('pointerup',e=>{if(e.clientX<innerWidth*.25)prev();else next()});
 window.__intro={set:v=>{QA=QAT=1;step=1;run=false;t=v;frame(v)},END};
