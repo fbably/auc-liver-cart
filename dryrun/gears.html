@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>The day engine · gears</title>
+<style>
+@font-face{font-family:Oswald;src:url(fonts/Oswald.ttf);font-weight:200 700}
+@font-face{font-family:Inter;src:url(fonts/InterVariable.ttf);font-weight:100 900}
+@font-face{font-family:JBM;src:url(fonts/JetBrainsMono-Bold.ttf);font-weight:700}
+html,body{margin:0;background:transparent;overflow:hidden}
+#st{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;
+ font-family:Inter,sans-serif;color:#E9E8F2}
+.mono{font-family:JBM,monospace;font-weight:700;letter-spacing:.5px}
+.abs{position:absolute}
+.hd{left:70px;top:41px;font-size:16px;color:#C9C8D6;font-weight:400}
+.hd i{font-style:normal;margin:0 18px}
+.pg{right:70px;top:41px;font-size:17px;color:#A998FF}
+.rule{left:70px;right:70px;height:1px;background:#2B2939}
+.ttl{font-family:Oswald;font-weight:700;color:#fff;letter-spacing:.5px;line-height:1;white-space:nowrap;transform-origin:0 0}
+.sub{color:#CFCEDB;white-space:nowrap;transform-origin:0 0}
+.lab{font-size:16px;color:#A998FF}
+.gear{transform-origin:0 0}
+.inp{display:grid;grid-template-columns:1fr 1fr;transform-origin:0 0}
+.inp .row{position:relative;display:flex;justify-content:space-between;align-items:center;background:#24222F;border:1px solid #34314A;border-radius:4px;box-sizing:border-box}
+.inp .row:before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:#9B8BFF;border-radius:2px}
+.inp .row span{color:#ECEBF4}.inp .row b{color:#A998FF;font-weight:600}
+.big .inp{left:810px;top:335px;width:710px;gap:31px 20px}
+.big .inp .row{height:53px;padding:0 16px 0 17px}.big .inp .row span{font-size:22px}.big .inp .row b{font-size:28px}
+.vd{left:566px;top:110px;width:1px;height:700px;background:#2B2939}
+.card{position:absolute;width:458px;height:157px;box-sizing:border-box;border-radius:6px;border:1px solid color-mix(in srgb,var(--a) 28%,#2a2838);background:color-mix(in srgb,var(--a) 6%,#1c1b27);overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a)}
+.card img{position:absolute;left:8px;top:22px;width:122px;height:116px}
+.card .n{position:absolute;right:16px;top:13px;font-family:JBM;font-weight:700;font-size:14px;color:var(--a)}
+.card .t{position:absolute;left:137px;top:6px;font-family:Oswald;font-weight:700;font-size:30px;line-height:1;color:#fff;letter-spacing:.3px}
+.card .ds{position:absolute;left:137px;top:39px;font-size:12.5px;color:#A6A5B8;font-style:italic}
+.card .bd{position:absolute;left:137px;right:15px;top:58px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;line-height:1.15;color:#E4E3EE;white-space:nowrap}
+.kv b{font-weight:600;color:var(--a)}
+.hero{font-size:14px}.hero b{font-family:Oswald;font-weight:600;font-size:21px}
+.tr{height:2px;background:#353446;margin:1px 0 3px;position:relative}.tr i{position:absolute;left:0;top:0;bottom:0;background:var(--a)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.ft{left:70px;right:70px;top:860px;font-size:15px;color:#C9C8D6;font-weight:400;display:flex;justify-content:space-between}
+</style></head><body><div id="st">
+<div id="bg" class="abs" style="inset:0;background:radial-gradient(900px 600px at 30% 58%,#1d1a2c 0%,#13111d 55%,#0E0D17 100%)"></div>
+<div id="A">
+<div class="abs mono hd">EGYPTIAN TYCOON<i>/</i>THE DAY ENGINE</div>
+<div class="abs mono pg" id="pg">01 / 09</div>
+<div class="abs rule" style="top:80px" id="r1"></div>
+
+<div class="abs mono lab" id="sec" style="left:70px;top:111px;font-size:17px;opacity:0">01&nbsp;&nbsp;/&nbsp;&nbsp;PLAYER SETUP</div>
+<div class="abs ttl" id="ttl">CONTROLS</div>
+<div class="abs sub" id="sub">Eight decisions a player makes.<span id="rest"> The engine does the rest.</span></div>
+<img class="abs gear" id="g1" src="gears2/g01.png">
+<div class="abs mono lab" id="pin">PLAYER INPUTS</div>
+<div class="abs inp" id="inp">
+ <div class="row"><span>Price step</span><b>Standard</b></div><div class="row"><span>Menu</span><b>Liver</b></div>
+ <div class="row"><span>Recipe</span><b>Classic</b></div><div class="row"><span>Gear</span><b>Level 1</b></div>
+ <div class="row"><span>Campaign</span><b>None</b></div><div class="row"><span>Stock</span><b>150</b></div>
+ <div class="row"><span>Format</span><b>Cart</b></div><div class="row"><span>Move</span><b>Stay</b></div>
+</div>
+<div class="abs rule" style="top:812px" id="r2"></div>
+<div class="abs mono" id="ps" style="left:74px;top:840px;font-size:16px;color:#C9C8D6;font-weight:400">PLAYER SETUP</div>
+
+<div class="abs vd" id="vd"></div>
+<div class="abs mono" id="rh" style="left:602px;top:110px;font-size:17px;color:#D6D5E2;font-weight:400"><span style="color:#A998FF">02–09</span>&nbsp;&nbsp;/&nbsp;&nbsp;THE REST OF THE ENGINE</div>
+</div><div id="cards">
+<div class="card" style="--a:#73C6FF;left:603px;top:143px"><img src="gears2/g02.png"><div class="n">02</div><div class="t">CROWD</div><div class="ds">How many people walk past.</div><div class="bd">
+ <div class="kv hero"><span>Street traffic</span><b>2,500</b></div><div class="tr"><i style="width:100%"></i></div>
+ <div class="kv"><span>Morning</span><b>625</b></div><div class="tr"><i style="width:25%"></i></div>
+ <div class="two"><div><div class="kv"><span>Afternoon</span><b>750</b></div><div class="tr"><i style="width:30%"></i></div><div class="kv"><span>Day</span><b>Weekday</b></div></div>
+ <div><div class="kv"><span>Evening</span><b>1,125</b></div><div class="tr"><i style="width:45%"></i></div><div class="kv"><span>Weather</span><b>Fair</b></div></div></div></div></div>
+<div class="card" style="--a:#FFB461;left:1072px;top:143px"><img src="gears2/g03.png"><div class="n">03</div><div class="t">PULL</div><div class="ds">How many of them stop.</div><div class="bd">
+ <div class="two"><div><div class="kv"><span>Looks</span><b>×1.00</b></div><div class="tr"><i style="width:100%"></i></div><div class="kv"><span>Format</span><b>×0.68</b></div><div class="tr"><i style="width:68%"></i></div></div>
+ <div><div class="kv"><span>Campaign</span><b>×1.00</b></div><div class="tr"><i style="width:100%"></i></div><div class="kv"><span>Extra products</span><b>×1.00</b></div><div class="tr"><i style="width:100%"></i></div></div></div>
+ <div class="kv hero" style="margin-top:6px"><span>Last week's score</span><b style="font-family:Inter;font-size:13px">×1.00</b></div><div class="tr"><i style="width:100%"></i></div></div></div>
+<div class="card" style="--a:#F3A2F0;left:603px;top:312px"><img src="gears2/g04.png"><div class="n">04</div><div class="t">VALUE</div><div class="ds">Whether the price feels worth it.</div><div class="bd">
+ <div class="two"><div><div class="kv"><span>Student</span><b>2.5</b></div><div class="tr"><i style="width:100%"></i></div><div class="kv"><span>Family</span><b>1.5</b></div><div class="tr"><i style="width:60%"></i></div></div>
+ <div><div class="kv"><span>Worker</span><b>1.8</b></div><div class="tr"><i style="width:72%"></i></div><div class="kv"><span>Tourist</span><b>0.8</b></div><div class="tr"><i style="width:32%"></i></div></div></div>
+ <div class="kv hero" style="margin-top:8px"><span>Price &amp; recipe</span><b style="font-family:Inter;font-size:13px">×1.00</b></div></div></div>
+<div class="card" style="--a:#FF8590;left:1072px;top:312px"><img src="gears2/g05.png"><div class="n">05</div><div class="t">KITCHEN</div><div class="ds">How many orders the cart can serve.</div><div class="bd">
+ <div class="kv hero"><span>Orders wanted</span><b>167</b></div><div class="tr" style="background:#3a3846"></div>
+ <div class="two" style="margin-top:4px"><div><div class="kv"><span>Grill lines</span><b>1</b></div><div class="kv" style="margin-top:8px"><span>Hours open</span><b>16</b></div></div>
+ <div><div class="kv"><span>Grill speed</span><b>40</b></div><div class="kv" style="margin-top:8px"><span>Stock bought</span><b>150</b></div></div></div></div></div>
+<div class="card" style="--a:#72DF9D;left:603px;top:481px"><img src="gears2/g06.png"><div class="n">06</div><div class="t">MONEY</div><div class="ds">What&#39;s left after the costs.</div><div class="bd">
+ <div class="kv hero"><span>Sales</span><b>6,000</b></div><div class="tr" style="background:#3a3846"></div>
+ <div class="two"><div><div class="kv"><span>Food</span><b>2,775</b></div><div class="tr"><i style="width:46%"></i></div><div class="kv"><span>Rent</span><b>480</b></div><div class="tr"><i style="width:8%"></i></div><div class="kv"><span>Wages</span><b>350</b></div><div class="tr"><i style="width:6%"></i></div></div>
+ <div><div class="kv"><span>Running</span><b>800</b></div><div class="tr"><i style="width:13%"></i></div><div class="kv"><span>Cash leak</span><b>300</b></div><div class="tr"><i style="width:5%"></i></div><div class="kv"><span>App</span><b>0</b></div><div class="tr"><i style="width:0"></i></div></div></div></div></div>
+<div class="card" style="--a:#FFDC63;left:1072px;top:481px"><img src="gears2/g07.png"><div class="n">07</div><div class="t" style="font-size:26px;top:9px">CUSTOMER EXPERIENCE</div><div class="ds">How the day felt to customers.</div><div class="bd">
+ <div class="kv hero"><span>Value for money</span><b style="font-family:Inter;font-size:13px">50</b></div><div class="tr"><i style="width:100%"></i></div>
+ <div class="kv hero"><span>Quality</span><b style="font-family:Inter;font-size:13px">41</b></div><div class="tr"><i style="width:82%"></i></div>
+ <div class="kv hero"><span>Experience &amp; wait</span><b style="font-family:Inter;font-size:13px">30</b></div><div class="tr"><i style="width:60%"></i></div></div></div>
+<div class="card" style="--a:#64D8D6;left:603px;top:650px"><img src="gears2/g08.png"><div class="n">08</div><div class="t">REPUTATION</div><div class="ds">What builds up and opens new streets.</div><div class="bd">
+ <div class="kv hero"><span>To open Mostorod</span><b>441</b></div><div class="tr" style="background:#3a3846"></div>
+ <div class="kv hero" style="margin-top:8px"><span>Served</span><b style="font-family:Inter;font-size:13px">61</b></div>
+ <div class="kv hero" style="margin-top:6px"><span>Day score</span><b style="font-family:Inter;font-size:13px">40</b></div></div></div>
+<div class="card" style="--a:#C5CCE0;left:1072px;top:650px"><img src="gears2/g09.png"><div class="n">09</div><div class="t">CHASSIS</div><div class="ds">Every number the engine runs on.</div><div class="bd">
+ <div class="kv hero"><span>Typed numbers</span><b>517</b></div><div class="tr" style="background:#3a3846"></div>
+ <div class="kv hero" style="margin-top:6px"><span>In the day's rules</span><b style="font-family:Inter;font-size:13px">412</b></div><div class="tr"><i style="width:80%"></i></div>
+ <div class="two"><div><div class="kv"><span>Streets</span><b>50</b></div><div class="kv" style="margin-top:6px"><span>Formats</span><b>5</b></div></div>
+ <div><div class="kv"><span>Customer types</span><b>4</b></div><div class="kv" style="margin-top:6px"><span>Gear</span><b>100</b></div></div></div></div></div>
+</div>
+<div id="F"><div class="abs rule" style="top:848px;opacity:0" id="r3"></div>
+<div class="abs mono ft" id="ft" style="opacity:0"><span>THE DAY ENGINE</span><span>FULL GEAR LINEUP</span></div></div>
+</div>
+<script>
+// two states: A (Controls alone) and B (Controls on the left, the eight gear cards on the right); u in 0..1 blends A→B
+const L=(a,b,u)=>a+(b-a)*u,$=id=>document.getElementById(id);
+const io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,cl=x=>Math.max(0,Math.min(1,x)),sg=(u,a,b)=>cl((u-a)/(b-a));
+function set(u){
+ const m=io(sg(u,0,.6));
+ const T=$('ttl');T.style.left=L(70,70,m)+'px';T.style.top=L(96,140,m)+'px';T.style.fontSize=L(84,84,m)+'px';
+ const S=$('sub');S.style.left=L(74,72,m)+'px';S.style.top=L(193,246,m)+'px';S.style.fontSize=L(24,21,m)+'px';$('rest').style.opacity=1-sg(u,0,.2);
+ if(u>.2)$('rest').style.display='none';else $('rest').style.display='inline';
+ const G=$('g1');G.style.left=L(170,95,m)+'px';G.style.top=L(280,281,m)+'px';G.style.width=L(510,385,m)+'px';
+ $('pin').style.left=L(810,70,m)+'px';$('pin').style.top=L(283,640,m)+'px';$('pin').style.fontSize=L(16,15,m)+'px';
+ const I=$('inp');I.style.left=L(810,70,m)+'px';I.style.top=L(335,670,m)+'px';I.style.width=L(710,452,m)+'px';I.style.gap=`${L(31,6,m)}px ${L(20,12,m)}px`;
+ I.querySelectorAll('.row').forEach(r=>{r.style.height=L(53,31,m)+'px';r.style.padding=`0 ${L(16,10,m)}px 0 ${L(17,12,m)}px`;r.querySelector('span').style.fontSize=L(22,15,m)+'px';r.querySelector('b').style.fontSize=L(28,15,m)+'px'});
+ $('sec').style.opacity=sg(u,.35,.6);$('pg').textContent=u<.5?'01 / 09':'02 / 02';$('pg').style.opacity=u<.5?1-sg(u,.4,.5):sg(u,.5,.6);
+ $('r2').style.opacity=1-sg(u,0,.3);$('ps').style.opacity=1-sg(u,0,.3);$('r3').style.opacity=sg(u,.7,1);$('ft').style.opacity=sg(u,.7,1);
+ $('vd').style.transform=`scaleY(${io(sg(u,.4,.7))})`;$('vd').style.transformOrigin='0 0';$('rh').style.opacity=sg(u,.45,.65);
+ document.querySelectorAll('.card').forEach((c,k)=>{const v=io(sg(u,.5+k*.04,.72+k*.04));c.style.opacity=v;c.style.transform=`translateX(${(1-v)*60}px) scale(${.96+.04*v})`});
+}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('st').style.transform=`translate(${(innerWidth-1600*s)/2}px,${(innerHeight-900*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+window.__set=set;window.__icons=a=>{document.querySelectorAll('#g1,.card img').forEach(i=>i.style.opacity=a)};
+let DD=0;window.__bg=b=>{$('bg').style.opacity=b};
+window.__a=a=>{$('A').style.opacity=ez0(cl(a/.5));document.querySelectorAll('#inp .row').forEach((r,i)=>{const v=ez0(cl((a-.3-i*.05)/.35));r.style.opacity=v;r.style.transform=`translateX(${(1-v)*-28}px)`})};
+window.__d=d=>{DD=d;['A','cards','F'].forEach(id=>{const e=$(id);e.style.opacity=id==='A'&&d===0?e.style.opacity:1-d;e.style.filter=d>0?`blur(${d*7}px)`:''})};
+const ez0=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+set(+(new URLSearchParams(location.search).get('u')||0));
+</script></body></html>

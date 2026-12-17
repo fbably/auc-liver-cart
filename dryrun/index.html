@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AUC talk · dry run</title>
+<style>html,body{margin:0;height:100%;background:#07060D;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+#game{z-index:2}#les{z-index:3;opacity:0;visibility:hidden;pointer-events:none}</style></head><body>
+<iframe id="eng" title="The engine"></iframe><iframe id="game" title="The game"></iframe><iframe id="les" title="Lessons" src="lessons.html"></iframe>
+<script>
+// The whole talk in one page, three layers: the game, the lessons slide over it, and the engine underneath.
+// The engine loads while the class plays and waits, paused. Nothing reloads between parts, so every hand-off is seamless:
+// final board → lessons (soft cross-fade), lessons → the lift (the engine's first frame is the same slide, then the camera pulls back).
+const $=id=>document.getElementById(id),eng=$('eng'),game=$('game'),les=$('les');let active=game,busy=false;
+game.src=new URLSearchParams(location.search).get('game')||'game.html?host';
+// On a laptop the engine loads straight away; on a phone or tablet it loads once the lessons slide is up, to save memory.
+const LITE=matchMedia('(pointer:coarse)').matches,loadEng=()=>{if(!eng.src)eng.src='engine.html?embed'};if(!LITE)loadEng();
+const ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function fade(el,a,b,ms,done){const t0=performance.now();const st=n=>{const u=Math.min(1,(n-t0)/ms);el.style.opacity=a+(b-a)*ez(u);if(u<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
+const show=el=>{el.style.visibility='visible';el.style.pointerEvents='auto'},hide=el=>{el.style.visibility='hidden';el.style.pointerEvents='none'};
+const focus=el=>{active=el;try{el.contentWindow.focus()}catch(e){}};
+const engReady=()=>{try{const w=eng.contentWindow;return w&&w.__activate&&w.document.body.dataset.ready==='1'}catch(e){return false}};
+window.__toLessons=()=>{if(busy)return;busy=true;loadEng();show(les);les.style.opacity=0;focus(les);fade(les,0,1,500,()=>{busy=false})};
+window.__lessonsBack=()=>{if(busy)return;busy=true;focus(game);fade(les,1,0,400,()=>{hide(les);busy=false})};
+window.__toEngine=()=>{if(busy)return;busy=true;loadEng();const go=()=>{if(!engReady()){setTimeout(go,100);return}
+  eng.contentWindow.__activate();les.style.pointerEvents='none';game.style.pointerEvents='none';focus(eng);
+  fade(les,1,0,650,()=>{hide(les);hide(game);busy=false})};go()};
+window.__toGame=()=>{if(busy)return;busy=true;show(game);game.style.opacity=1;show(les);les.style.opacity=0;
+  fade(les,0,1,450,()=>{try{eng.contentWindow.__reset()}catch(e){}focus(les);busy=false})};
+addEventListener('keydown',e=>{try{active.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true}))}catch(x){}});
+game.addEventListener('load',()=>focus(game));
+</script></body></html>
