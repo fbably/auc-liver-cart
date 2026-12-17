@@ -103,7 +103,8 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('dryer
 </head><body><div id="stage"><div id="void"><div class="glow"></div><div class="grid"></div></div>
 <iframe id="gv" src="gears.html" title="The gears" style="position:absolute;left:0;top:0;width:1600px;height:900px;border:0;opacity:0;display:none;pointer-events:none;background:transparent" allowtransparency="true"></iframe><canvas id="gl" width="1600" height="900"></canvas><svg id="ln" width="1600" height="900"></svg>
 <div id="ui"></div><div id="fui"></div>
-<div id="thx" style="position:absolute;left:0;right:0;top:765px;transform:translateY(-50%);text-align:center;pointer-events:none;z-index:6;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:65px;line-height:1;color:#fff;text-shadow:0 5px 0 rgba(40,2,123,.55);white-space:nowrap"><span class="w">Thank</span> <span class="w" style="color:#FED70B">you.</span> <span class="w">You've</span> <span class="w">been</span> <span class="w">awesome.</span></div><div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t" id="mkt">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
+<div id="thx" style="position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:6;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center"><div style="position:absolute;left:0;right:0;top:630px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px"><span class="w">Thank</span> <span class="w" style="color:#ffd21f">you.</span></div><div style="position:absolute;left:0;right:0;top:717px;transform:translateY(-50%);font-weight:700;font-size:29px;line-height:1;color:#d2c2f7;letter-spacing:.5px"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome.</span></div></div><div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t" id="mkt">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
+<div id="pwT" style="position:absolute;left:96px;top:50%;transform:translateY(-50%);transform-origin:left center;opacity:0;pointer-events:none;z-index:6;line-height:.86"><div style="font-family:JBMono,monospace;font-weight:800;font-size:22px;letter-spacing:.5em;color:#b9a6ff;margin-bottom:14px">EGYPTIAN TYCOON</div><div style="font-family:Oswald;font-weight:700;font-size:200px;letter-spacing:-.01em;background:linear-gradient(180deg,#ffffff 30%,#c9b6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(123,87,230,.45))">Sakalans</div><div style="font-family:Oswald;font-weight:700;font-size:150px;color:#9d7bff;margin-top:6px;filter:drop-shadow(0 4px 22px rgba(123,87,230,.5))">2.1</div></div>
 <div id="mk2" class="mark" style="opacity:0"><div class="e">TEARDOWN · ENGINE SPEC V3.15 · NINE PARTS, ONE DAY</div></div>
 <div class="ctl"><button id="bp">◀</button><button id="pp">❚❚</button><button id="bn">▶</button></div>
 </div>
@@ -401,7 +402,7 @@ if(V3){
  wheel(-1.15,.95);wheel(1.15,.95);wheel(-1.15,-.95);wheel(1.15,-.95);
  bx(3.2,.08,.08,S('#333'),0,.62,.95);bx(3.2,.08,.08,S('#333'),0,.62,-.95);
  C.rotation.y=-.42;C.visible=false;gr.visible=false;sl.visible=false;blob.visible=false;
- sky.material=new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,color:'#64B8FD',toneMapped:false});sky.position.set(0,SLY,ZS-34);
+ sky.material=new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,color:'#1b1338',toneMapped:false});sky.position.set(0,SLY,ZS-34);
  const ec=ct('tex/endcard2.jpg');const card=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({map:ec,toneMapped:false}));card.position.set(0,SLY,ZS-34);cartG.add(card);
  const hl=new THREE.HemisphereLight('#dff1ff','#e9d6b0',1.1);hl.position.set(0,GY+20,CZ);cartG.add(hl);
  const sun=new THREE.DirectionalLight('#fff4e0',1.6);sun.position.set(-8,GY+14,CZ+10);sun.target.position.set(0,GY,CZ);cartG.add(sun,sun.target);
@@ -413,6 +414,21 @@ function world(devPos,devRot,lp,lr,ls=1){const d=new THREE.Object3D();d.position
 const CL=parts.map((_,i)=>world(new THREE.Vector3(1.3,0,0),new THREE.Euler(.16,-.55,.06),new THREE.Vector3(0,closedY[i],0),new THREE.Euler()));
 const OP=parts.map((_,i)=>{const [x,y,z,rx,ry,rz]=OPEN[i];return world(new THREE.Vector3(),new THREE.Euler(0,-.18,0),new THREE.Vector3(x,y,z),new THREE.Euler(rx,ry,rz))});
 const FO={p:new THREE.Vector3(-2.3,.75*.82-.15,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.5,.35,-.12)),s:.82};
+// Power-up (Faisal, 17 Dec): Sakalans waits switched off. One press lights it from the bottom ring up, the camera eases right,
+// and only when it is fully lit does the title land. PW runs 0..1 over the sequence; POWT is where it is heading.
+const PWON=/[?&]pw\b/.test(location.search)||/pw/.test(location.hash);   // storyboard only until Faisal approves
+let PW=V3&&PWON?0:1,PWT=PW;const PWD=2.6;
+const PWM=[];parts.forEach(([g],i)=>{const u=(parts.length-1-i)/(parts.length-1);g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.userData.pw)return;
+  const c=m.color?m.color.clone():null,hsl={};if(c)c.getHSL(hsl);
+  if(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.02){m.userData.pw={k:'glow',u,c,e:m.emissive.clone(),ei:m.emissiveIntensity};PWM.push(m)}
+  else if(m.isMeshBasicMaterial){m.userData.pw={k:'basic',u,c};PWM.push(m)}
+  else if(c&&hsl.s>.35&&hsl.l>.12){m.userData.pw={k:'tint',u,c};PWM.push(m)}})})});
+const PWOFF=new THREE.Color('#17181f'),sm01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+let pwLast=-1;function pwApply(){const L=sm01(PW/.62);if(Math.abs(L-pwLast)<1e-4)return;pwLast=L;
+  PWM.forEach(m=>{const d=m.userData.pw,k=sm01((L*1.3-d.u)/.3);   // each ring catches as the light climbs past it
+   if(d.k==='glow'){m.emissiveIntensity=d.ei*k*(1+.6*Math.sin(Math.PI*k));m.color.copy(PWOFF).lerp(d.c,k)}
+   else if(d.k==='basic'){m.color.setRGB(.13,.13,.16).lerp(new THREE.Color(1,1,1),k)}
+   else m.color.copy(PWOFF).lerp(d.c,k)})}
 const CAM={closed:V3?{p:new THREE.Vector3(0,TOP*.5+8.6,19),t:new THREE.Vector3(0,TOP*.46,0),f:31}:{p:new THREE.Vector3(2.2,9.5,17.5),t:new THREE.Vector3(.9,TOP*.42,0),f:30},open:{p:new THREE.Vector3(4,10.5,37),t:new THREE.Vector3(0,5.0,0),f:34},focus:{p:new THREE.Vector3(0,2.2,17.5),t:new THREE.Vector3(0,.4,0),f:30}};
 const cam=new THREE.PerspectiveCamera(30,W/H,.1,200);window.__cam=cam;
 const cl=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ob=(x,s=1.5)=>1+(s+1)*Math.pow(x-1,3)+s*Math.pow(x-1,2);
@@ -538,6 +554,7 @@ function luStep(dt){if(LU===LUT)return;const seg=Math.min(2,Math.floor(LU<LUT?LU
  if(LU>=3){LU=LUT=0;T=BACKT;playing=false;target=null}luApply()}
 window.__dbgParts=()=>parts.map(([g])=>[g.visible,+g.scale.x.toFixed(3),g.position.toArray().map(x=>+x.toFixed(1))]).slice(0,4);window.__lu=v=>{LU=LUT=v;luApply()};
 function frame(t){
+ if(V3&&PWON){pwApply();{const vk=t<3?.1+.9*sm01(PW/.7):1,vg=document.querySelector('#void .grid'),vl=document.querySelector('#void .glow');if(vg)vg.style.opacity=vk.toFixed(3);if(vl)vl.style.opacity=(t<3?.15+.85*sm01((PW-.2)/.5):1).toFixed(3)}const ttl=document.getElementById('pwT');if(ttl){const k=sm01((PW-.78)/.22)*(1-seg(t,3,3.5));ttl.style.opacity=k.toFixed(3);ttl.style.transform=`translateY(-50%) translateX(${(-40*(1-k)).toFixed(1)}px) scale(${(1.06-.06*k).toFixed(3)})`}}
  const LUon=V3&&LU>0;
  parts.forEach(([g],i)=>{let P=pose(i,t);if(LUon){const Q=pose(i,LU>2?BACKT:OPENT);P=luPose(i,{p:Q.p.clone(),q:Q.q.clone(),s:Q.s})}g.position.copy(P.p);g.quaternion.copy(P.q);g.scale.setScalar(Math.max(.001,P.s));g.visible=P.s>.01});
  const s5=SB(5);const sep=io(seg(t,s5+1.4,s5+2.4))*(1-io(seg(t,SB(6)-.9,SB(6)-.1)))*(true?0:1);
@@ -576,12 +593,14 @@ root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
   const a=Math.PI*.6*e4e,fw=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));cam.up.set(0,1,0).lerp(fw,e3).normalize();
   cam.lookAt(CAM.closed.t.clone().lerp(pair.t,e1).lerp(overT,e2).lerp(downT,e3));cam.updateMatrixWorld();}
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
- else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();cam.lookAt(A.t.clone().lerp(B.t,u));cam.updateMatrixWorld();}
+ else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
+  if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
+  cam.lookAt(LT);cam.updateMatrixWorld();}
  liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
  if(ghost){const on=V3&&t<ROLL0&&HV>0;ghost.visible=on;if(on){GMAT.uniforms.uA.value=eio(sgc(HV,0,.16))*(.8+.7*sgc(HV,.8,1));GMAT.uniforms.uT.value=RT;ghostParts.forEach((c,i)=>{const P=pose(i,BACKT),G=ghostPose(i,P);c.position.copy(G.p);c.quaternion.copy(G.q);c.scale.setScalar(G.s)})}}
  R.render(scene,cam);
- if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[100,184,253],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
- document.getElementById('mk').style.opacity=(1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
+ if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[27,19,52],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
+ document.getElementById('mk').style.opacity=(V3&&PWON&&t<3?0:1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
  document.getElementById('mk2').style.opacity=(V3&&LU>0?1-sgc(LU,0,.2):1)*Math.min(seg(t,4.8,5.6),1-seg(t,S0-.6,S0-.1))+Math.min(seg(t,S9+1.6,S9+2.2),1-seg(t,REA-.5,REA-.1));
  svg.innerHTML='';
  const la=i=>Math.max(cl(seg(t,4.6+i*.12,5.2+i*.12))*(1-seg(t,S0-.6,S0-.1)),cl(seg(t,S9+1.6+i*.05,S9+2.2+i*.05))*(1-seg(t,REA-.5,REA-.1)));
@@ -616,7 +635,7 @@ window.__gearShot=(k,yaw=0)=>{const sv=parts.map(([g])=>[g.visible,g.position.cl
  R.setClearColor(0x000000,0);R.render(scene,cam);const url=R.domElement.toDataURL('image/png');
  parts.forEach(([g],i)=>{g.visible=sv[i][0];g.position.copy(sv[i][1]);g.quaternion.copy(sv[i][2]);g.scale.copy(sv[i][3])});liftG.visible=lv;if(cartG)cartG.visible=cv;root.position.copy(rp);root.quaternion.copy(rq);
  cam.position.copy(cp);cam.quaternion.copy(cq);cam.fov=cf;cam.updateProjectionMatrix();return url};
-window.__seek=t=>{T=t;playing=false;frame(T)};window.__state=()=>({T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
+window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
 window.__paused=location.search.includes('embed');if(location.search.includes('embed')){const c=document.querySelector('.ctl');if(c)c.style.display='none'}
 function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt)}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.

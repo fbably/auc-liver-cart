@@ -336,7 +336,10 @@ const LS=(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k
  const BASE=[[40,19,300],[36,17,350],[45,18,250]];
  const plan=(i,r)=>{const b=BASE[r-1],k=i*31+r*7;if(i%11===6&&r===2)return null;const sk=i%4===0?1.6:1;
   return[Math.max(25,Math.min(60,Math.round(b[0]+(rnd(k)-.5)*16*sk))),Math.max(12,Math.min(30,Math.round(b[1]+(rnd(k+1)-.5)*9*sk))),Math.max(0,Math.min(1500,Math.round((b[2]+(rnd(k+2)-.5)*900*sk)/50)*50))]};
- const joined=()=>G.phase==='lobby'?Math.min(NAMES.length,Math.floor((Date.now()-G.t0)/450)):NAMES.length;
+ // students join one by one once the lobby is on screen (after the opening): uneven gaps, like a real room scanning the code
+ const JT=[];{let t=1.2;for(let i=0;i<NAMES.length;i++){JT.push(t);t+=.5+rnd(i*5+3)*1.6}}
+ let LT=(window.parent!==window)?Infinity:Date.now();addEventListener('message',e=>{if(e.data==='lobby:start'&&LT===Infinity)LT=Date.now()});
+ const joined=()=>G.phase==='lobby'?JT.filter(x=>x*1000<=Date.now()-LT).length:NAMES.length;
  rpc=async(fn,a)=>{a=a||{};const now=new Date();
   if(fn==='auc_create_game'){G.t0=Date.now();return{code:G.code,secret:G.secret}}
   if(fn==='auc_set_phase'){G.phase=a.p_phase;G.round=a.p_round;G.tp=Date.now();G.ends=Date.now()+(a.p_seconds||0)*1000;return null}
