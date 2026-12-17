@@ -1390,6 +1390,7 @@ uniform vec4 uGrid;
 uniform vec2 uCells;
 uniform vec2 uSheetSize;
 uniform float uInset;
+uniform vec2 uSlim;
 float cellH(ivec2 c){
   if (c.x < 0 || c.y < 0 || c.x >= int(uCells.x) || c.y >= int(uCells.y)) return 0.0;
   return texelFetch(uHeights, c, 0).r;
@@ -1618,6 +1619,12 @@ void main(){
       vec3 alb = vec3(0.30, 0.055, 0.045) * (0.80 + 0.4 * grain(vP.xz * 0.6));
       col = light(alb, UP, vP, 0.45 + 0.35 * edge);
     } else {
+      if (uMode == 1 && (uSlim.x > 0.01 || uSlim.y > 0.01) && vRect.z - vRect.x > 20.0) {
+        // slimmed towers keep their whole number: the roof shows the full cell, squeezed, never a cropped middle
+        vec4 F = vRect + vec4(-uSlim, uSlim);
+        vec2 q = F.xy + (vP.xz - vRect.xy) / max(vRect.zw - vRect.xy, vec2(1.0)) * (F.zw - F.xy);
+        uv = (q + uSheetSize * 0.5) / uSheetSize;
+      }
       vec3 alb = toLin(texture(uSheet, uv, -0.6).rgb);
       float ao = occlusion(vP, uMode == 1 ? c : ivec2(-99));
       if (uMode == 1) {
@@ -2565,6 +2572,11 @@ void main(){
         [8.05, [X(4) + 36, 40, Z(6)], [X(7), 42, Z(6)], [140, 0, 0]],
         [9.0, [X(7) - 20, 62, Z(6)], [X(9) + 60, 80, Z(6) - 40], [240, 40, 0]],
         [11.4, pH, lH]];
+      // leaving (Faisal, 17 Dec): the camera lifts back up out of the city into the light, then the engine takes over at the vortex
+      window.__hcExit = () => { if (window.__hcLeaving) return; window.__hcLeaving = true; fly = null; holdCam = true; yawVel = pitchVel = 0;
+        tween = { t: 0, dur: 1.8, from: { ...cam }, to: { ...cam, dist: Math.max(cam.dist, 3600), pitch: 1.42 } }; dirty = true;
+        const v = document.getElementById('spiritVeil'); if (v) { v.style.transition = 'opacity .7s cubic-bezier(.55,0,.6,1)'; setTimeout(() => { v.style.opacity = '1'; }, 1050); }
+        setTimeout(() => { if (parent !== window) parent.postMessage('health:next', '*'); }, 1850); };
       window.__hcFly = { cam: () => ({ ...cam, insX, insZ }), probe: (t0, t1, dt) => { const out = []; for (let t = t0; t <= t1; t += dt) { step(t); const cp = Math.cos(cam.pitch), P = [cam.tx + cam.dist * cp * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * cp * Math.cos(cam.yaw)]; let near = 1e9; lots.forEach((q, k) => { const x0 = q.x - W / 2 + insX, x1 = q.x + q.w - W / 2 - insX, z0 = q.y - H / 2 + insZ, z1 = q.y + q.h - H / 2 - insZ; if (hGoal[k] < 5) return; const dx = Math.max(x0 - P[0], 0, P[0] - x1), dz = Math.max(z0 - P[2], 0, P[2] - z1), dy = Math.max(0, P[1] - hGoal[k]); near = Math.min(near, Math.hypot(dx, dy, dz)); }); out.push([+t.toFixed(2), P.map(v => +v.toFixed(1)), +near.toFixed(1)]); } return out; }, X: [...Array(10).keys()].map(c => [X(c), cb(c, 0).w]), Z: [...Array(21).keys()].map(r => [Z(r), cb(1, r).h]), K, set: t => { holdCam = true; fly = { t, end: K[K.length - 1][0], step, hold: true }; step(t); }, home, W, H };
       const tan = (i, j) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)]; if (j === 1 && Array.isArray(K[i][3])) return K[i][3]; return (i === 0 || i === K.length - 1) ? [0, 0, 0] : [0, 1, 2].map(n => 0.5 * (b[j][n] - a[j][n]) / (b[0] - a[0])); };
       const herm = (i, j, u, d) => { const A = K[i][j], B = K[i + 1][j], ta = tan(i, j), tb = tan(i + 1, j), u2 = u * u, u3 = u2 * u;
@@ -2608,7 +2620,7 @@ void main(){
       gl.uniform4f(pr.u.uGrid, gridX, gridZ, cellW, cellH);
       gl.uniform2f(pr.u.uCells, GC, GR);
       gl.uniform2f(pr.u.uSheetSize, W, H);
-      gl.uniform1f(pr.u.uInset, INSET);
+      gl.uniform1f(pr.u.uInset, INSET); if (pr.u.uSlim) gl.uniform2f(pr.u.uSlim, insX - INSET, insZ - INSET);
     }
     function lighting(pr) {
       gl.uniformMatrix4fv(pr.u.uSunVP, false, sunVP);
@@ -3044,4 +3056,4 @@ addEventListener('keydown', e => { if (parent !== window && (e.key === 'PageUp' 
 
 <div id="spiritVeil" style="position:fixed;inset:0;z-index:98;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#e9fdff 0%,#8ff1ff 30%,#26c6e6 70%,#0f86b4 100%);opacity:1;transition:opacity 1.5s cubic-bezier(.55,0,.35,1)"></div><script>requestAnimationFrame(()=>requestAnimationFrame(()=>{const v=document.getElementById("spiritVeil");if(window.__hcWait){addEventListener("message",e=>{if(e.data==="health:go"){window.__hcWait=false;v.style.transition="opacity .8s cubic-bezier(.4,0,.3,1)";v.style.opacity="0"}})}else setTimeout(()=>{v.style.opacity="0"},250)}))</script>
 <button id="cityNext" title="Back up to the street" style="position:fixed;right:22px;bottom:22px;z-index:99;width:58px;height:58px;border-radius:50%;border:0;background:rgba(20,18,34,.82);color:#fff;font:700 22px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer">▶</button>
-<script>document.getElementById('cityNext').addEventListener('click',e=>{e.stopPropagation();if(parent!==window)parent.postMessage('health:next','*')});</script>
+<script>document.getElementById('cityNext').addEventListener('click',e=>{e.stopPropagation();if(window.__hcExit)window.__hcExit();else if(parent!==window)parent.postMessage('health:next','*')});</script>

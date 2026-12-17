@@ -520,7 +520,9 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
  const NS='http://www.w3.org/2000/svg',N9='font-family="Nunito" font-weight="900"';
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const SKY=`<path d="M0 0H1600V235C1270 156 1147 82 938 84S352 241 0 186Z" fill="#87cafd" opacity=".24"/>`;
- const BLUE=(a='#47a7f2',b='#77c2fa')=>`<defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#blue)"/>${SKY}<image href="logo.png" x="53" y="32" width="200" height="136"/>`;
+ // the sign is held in memory as data, decoded once, so it is there in the very first frame of every screen (Faisal, 17 Dec)
+ let LOGO='logo.png';{const im=new Image();im.src='logo.png';im.decode&&im.decode().catch(()=>{});window.__logoKeep=im;fetch('logo.png').then(r=>r.blob()).then(b=>{const fr=new FileReader();fr.onload=()=>{LOGO=fr.result;const i2=new Image();i2.src=LOGO;window.__logoKeep2=i2};fr.readAsDataURL(b)}).catch(()=>{})}
+ const BLUE=(a='#47a7f2',b='#77c2fa')=>`<defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#blue)"/>${SKY}<image href="${LOGO}" x="53" y="32" width="200" height="136"/>`;
  // the big two-tone heading; the last word goes yellow
  const TITLE=(x,words,hi,fs=86)=>`<text x="${x}" y="104" fill="#322676" ${N9} font-size="${fs}" stroke="#322676" stroke-width="2.1" paint-order="stroke">${esc(words+' '+hi)}</text><text class="ttl" x="${x}" y="98" ${N9} font-size="${fs}" fill="#fff8eb" stroke="#fff8eb" stroke-width="1.8" paint-order="stroke"><tspan>${esc(words)}</tspan><tspan dx="${Math.round(fs*.22)}" fill="#ffda24" stroke="#ffda24">${esc(hi)}</tspan></text>`;
  // yellow pill; width is fitted to its text after it is drawn

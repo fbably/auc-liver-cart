@@ -325,8 +325,10 @@ if(V3){
  box(W,.4,DEP-.08,mat('concrete_wall',[18,8],{color:'#5f6168'}),0,YB-.2,(ZF-.08+ZB)/2);
  liftLamp=new THREE.SpotLight('#ffe9cf',220,60,.75,.65,1.2);liftG.add(liftLamp,liftLamp.target);
  const key=new THREE.DirectionalLight('#fff0dc',.9);key.position.set(-14,LY+20,ZF+25);key.target.position.set(0,LY,ZF);liftG.add(key,key.target);
- liftG.add(new THREE.AmbientLight('#c9cdd8',.45));
+ const liftAmb=new THREE.AmbientLight('#c9cdd8',.45);liftG.add(liftAmb);
  const glow=new THREE.PointLight('#7cc3ff',80,26,1.4);glow.position.set(0,LY+4,ZS+3.5);liftG.add(glow);
+ // the shaft's own lights dim out before Sakalans comes into view, so it never changes colour when they switch off (Faisal, 17 Dec)
+ window.__liftL=[liftLamp,key,liftAmb,glow].map(l=>[l,l.intensity]);
  scene.add(liftG);
 }
 
@@ -402,7 +404,7 @@ if(V3){
  wheel(-1.15,.95);wheel(1.15,.95);wheel(-1.15,-.95);wheel(1.15,-.95);
  bx(3.2,.08,.08,S('#333'),0,.62,.95);bx(3.2,.08,.08,S('#333'),0,.62,-.95);
  C.rotation.y=-.42;C.visible=false;gr.visible=false;sl.visible=false;blob.visible=false;
- sky.material=new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,color:'#1b1338',toneMapped:false});sky.position.set(0,SLY,ZS-34);
+ sky.material=new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,color:'#141129',toneMapped:false});sky.position.set(0,SLY,ZS-34);
  const ec=ct('tex/endcard2.jpg');const card=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({map:ec,toneMapped:false}));card.position.set(0,SLY,ZS-34);cartG.add(card);
  const hl=new THREE.HemisphereLight('#dff1ff','#e9d6b0',1.1);hl.position.set(0,GY+20,CZ);cartG.add(hl);
  const sun=new THREE.DirectionalLight('#fff4e0',1.6);sun.position.set(-8,GY+14,CZ+10);sun.target.position.set(0,GY,CZ);cartG.add(sun,sun.target);
@@ -596,10 +598,10 @@ root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
   if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
   cam.lookAt(LT);cam.updateMatrixWorld();}
- liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
+ liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3&&window.__liftL){const f=t>=ROLL0?io(seg(t-ROLL0,.6,2.6)):1-io(seg(t,-5.2,-3.4));window.__liftL.forEach(([l,i])=>l.intensity=i*f)}if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
  if(ghost){const on=V3&&t<ROLL0&&HV>0;ghost.visible=on;if(on){GMAT.uniforms.uA.value=eio(sgc(HV,0,.16))*(.8+.7*sgc(HV,.8,1));GMAT.uniforms.uT.value=RT;ghostParts.forEach((c,i)=>{const P=pose(i,BACKT),G=ghostPose(i,P);c.position.copy(G.p);c.quaternion.copy(G.q);c.scale.setScalar(G.s)})}}
  R.render(scene,cam);
- if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[27,19,52],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
+ if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[20,17,41],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
  document.getElementById('mk').style.opacity=(V3&&PWON&&t<3?0:1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
  document.getElementById('mk2').style.opacity=(V3&&LU>0?1-sgc(LU,0,.2):1)*Math.min(seg(t,4.8,5.6),1-seg(t,S0-.6,S0-.1))+Math.min(seg(t,S9+1.6,S9+2.2),1-seg(t,REA-.5,REA-.1));
  svg.innerHTML='';
@@ -655,7 +657,7 @@ function fieldEnsure(){if(ghost)return;GMAT=new THREE.ShaderMaterial({transparen
 function ghostPose(i,P){const r=ez(sgc(HV,.14,.5)),sway=Math.sin(Math.PI*r);
  const p=P.p.clone().add(new THREE.Vector3(SPX*r,sway*2.6+i*.06*sway,sway*.9));
  const q=P.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sway*.35,0)));return {p,q,s:P.s*(1+.04*sway)}}
-function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/4.2):Math.max(HVT,HV-dt/2.2);if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;startRoll()}}
+function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/4.2):Math.max(HVT,HV-dt/3.6);if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;startRoll()}}
 // Health City is loaded hidden while the spirit flies, so the light only flashes: it shows the moment the spirit lands
 let hfShown=false,hfLoaded=false,hfWant=false;
 function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait';hf.id='health';hf.title='Model health city';
@@ -666,7 +668,7 @@ function openHealth(){if(!hf)preloadHealth();hfWant=true;if(hfLoaded)showHealth(
 function closeHealth(){if(!hf)return;const f=hf;hf=null;hfShown=hfLoaded=hfWant=false;f.style.transition='opacity .6s ease';f.style.opacity='0';setTimeout(()=>{f.remove();HVT=0},600);window.focus()}
 // leaving the dungeon (Faisal, 17 Dec): Sakalans shuts down first, the power-up played backwards, then the camera climbs
 let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;return}rollPend=false;T=ROLL0;target=ROLL0+RE;playing=true}
-let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){rollAfter=false;HV=HVT=0;LU=LUT=0;startRoll();closeHealth()}});
+let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){LU=LUT=0;HV=1;HVT=0;rollAfter=true;closeHealth()/* back out through the vortex, then shut down, then climb */}});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
 const next=()=>{if(hf||rollPend)return;
