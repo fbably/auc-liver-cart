@@ -548,11 +548,17 @@ function frame(t){
   cam.position.copy(P);cam.fov=34+(CAM.closed.f-34)*me;cam.updateProjectionMatrix();cam.lookAt(L);cam.updateMatrixWorld();
   const fade=1-cl(seg(sc,LDUR-1.1,LDUR-.15));liftMats.forEach(m=>{m.opacity=fade;m.depthWrite=fade>.98});
   if(liftLamp){liftLamp.position.set(P.x-1.5,P.y+3,P.z+2);liftLamp.target.position.copy(L)}}
- else if(V3&&HV>0&&t<ROLL0){fieldEnsure();const e=eio(sgc(HV,.1,1)),inP=fieldC.clone().add(new THREE.Vector3(0,fieldR*.22,fieldR*.97));cam.position.copy(CAM.closed.p).lerp(inP,e);cam.fov=CAM.closed.f+(78-CAM.closed.f)*eio(sgc(HV,.55,1));cam.updateProjectionMatrix();cam.lookAt(CAM.closed.t.clone().lerp(fieldC,e));cam.updateMatrixWorld();}
+ else if(V3&&HV>0&&t<ROLL0){fieldEnsure();root.updateMatrixWorld(true);
+  const gc=root.localToWorld(fieldC.clone().add(new THREE.Vector3(SPX,0,0))),mid=CAM.closed.t.clone().add(new THREE.Vector3(SPX*.5,0,0));
+  const pair={p:CAM.closed.p.clone().add(new THREE.Vector3(SPX*.5,1.2,6.5)),t:mid};
+  const e1=eio(sgc(HV,.08,.5)),e2=eio(sgc(HV,.58,1));
+  const inP=gc.clone().add(new THREE.Vector3(0,fieldR*.15,fieldR*.6));
+  cam.position.copy(CAM.closed.p).lerp(pair.p,e1).lerp(inP,e2);cam.fov=CAM.closed.f+(70-CAM.closed.f)*eio(sgc(HV,.8,1));cam.updateProjectionMatrix();
+  cam.lookAt(CAM.closed.t.clone().lerp(pair.t,e1).lerp(gc,e2));cam.updateMatrixWorld();}
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();cam.lookAt(A.t.clone().lerp(B.t,u));cam.updateMatrixWorld();}
  liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
- if(field){field.material.uniforms.uA.value=V3&&t<ROLL0?eio(sgc(HV,0,.35))*(1+.8*sgc(HV,.7,1)):0;field.material.uniforms.uT.value=RT;field.visible=field.material.uniforms.uA.value>0}
+ if(ghost){const on=V3&&t<ROLL0&&HV>0;ghost.visible=on;if(on){GMAT.uniforms.uA.value=eio(sgc(HV,0,.16))*(.8+.7*sgc(HV,.8,1));GMAT.uniforms.uT.value=RT;ghostParts.forEach((c,i)=>{const P=pose(i,BACKT),G=ghostPose(i,P);c.position.copy(G.p);c.quaternion.copy(G.q);c.scale.setScalar(G.s)})}}
  R.render(scene,cam);
  if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[100,184,253],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
  document.getElementById('mk').style.opacity=(1-seg(t,3,3.5)+seg(t,REA+2.4,REA+3.2))*seg(t,-.4,0)*(t>=ROLL0?1-cl(seg(t-ROLL0,0,.6)):1)*(V3&&LU>0?(LU>2?ez(sgc(LU,2.72,3)):0):1)*(V3?1-sgc(HV,0,.25):1);
@@ -596,19 +602,26 @@ function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);retu
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
 let hf=null;
 
-// The health field (Faisal): Sakalans glows inside a living energy field; the camera flies into it and the health city opens from inside.
-let HV=0,HVT=0,field=null,fieldC=null,fieldR=5;
-function fieldEnsure(){if(field)return;const b=new THREE.Box3();parts.forEach(([g])=>b.expandByObject(g));fieldC=new THREE.Vector3();b.getCenter(fieldC);const v=new THREE.Vector3();b.getSize(v);fieldR=Math.max(v.x,v.y,v.z)*.62;
- const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uA:{value:0},uT:{value:0}},
-  vertexShader:'varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=position;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'uniform float uA;uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){float f=pow(1.-abs(dot(vN,vV)),2.4);float b=.5+.5*sin(vP.y*5.5-uT*2.2);float h=.5+.5*sin(atan(vP.z,vP.x)*9.+uT*1.3);vec3 c=mix(vec3(.15,.85,.75),vec3(.45,1.,.55),b);gl_FragColor=vec4(c*(.10+f*1.15)*(.7+.3*b)*(.85+.15*h),1.)*uA;}'});
- field=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),mat);field.position.copy(fieldC);field.scale.setScalar(fieldR);field.renderOrder=5;scene.add(field)}
-function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/2.8):Math.max(HVT,HV-dt/2.2);if(HV>=1&&HVT===1)openHealth()}
+// The health spirit (Faisal): an apparition of Sakalans made of light leaves the model like a spirit leaving a body,
+// stands beside it, and the camera flies into it to open the health city.
+let HV=0,HVT=0,ghost=null,ghostParts=[],GMAT=null,fieldC=null,fieldR=5;
+const SPX=6.2; // how far the spirit stands from the model
+function fieldEnsure(){if(ghost)return;GMAT=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uA:{value:0},uT:{value:0}},
+  vertexShader:'varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform float uA;uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){float f=pow(1.-abs(dot(vN,vV)),1.6);float sc=.6+.4*sin(vW.y*14.-uT*5.);float fl=.85+.15*sin(uT*9.+vW.x*3.);vec3 c=mix(vec3(.12,.55,.95),vec3(.55,.95,1.),f);gl_FragColor=vec4(c*(.035+f*.55)*sc*fl,1.)*uA;}'});
+ ghost=new THREE.Group();root.add(ghost);
+ parts.forEach(([g])=>{const c=g.clone(true);c.traverse(o=>{if(o.isMesh)o.material=GMAT;else if(o.isLine||o.isPoints||o.isSprite)o.visible=false});ghost.add(c);ghostParts.push(c)});
+ const b=new THREE.Box3();parts.forEach(([g])=>b.expandByObject(g));fieldC=new THREE.Vector3();b.getCenter(fieldC);const v=new THREE.Vector3();b.getSize(v);fieldR=Math.max(v.x,v.y,v.z)*.62}
+// spirit pose: fades in inside the body, rises out with a sway, and comes down to stand beside the model
+function ghostPose(i,P){const r=ez(sgc(HV,.14,.5)),sway=Math.sin(Math.PI*r);
+ const p=P.p.clone().add(new THREE.Vector3(SPX*r,sway*2.6+i*.06*sway,sway*.9));
+ const q=P.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sway*.35,0)));return {p,q,s:P.s*(1+.04*sway)}}
+function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/2.8):Math.max(HVT,HV-dt/2.2);if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;T=ROLL0;target=ROLL0+RE;playing=true}}
 function openHealth(){if(hf)return;hf=document.createElement('iframe');hf.src='health.html';hf.id='health';hf.title='Model health city';
   hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;transition:opacity .6s ease;background:#3c4a4c';
   document.body.appendChild(hf);hf.onload=()=>{hf.style.opacity='1';hf.focus()}}
 function closeHealth(){if(!hf)return;const f=hf;hf=null;f.style.opacity='0';setTimeout(()=>{f.remove();HVT=0},600);window.focus()}
-addEventListener('message',e=>{if(e.data==='health:back')closeHealth()});
+let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){rollAfter=true;closeHealth()}});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
 const next=()=>{if(hf)return;if(playing||(V3&&LU!==LUT))return; // a press during a move is ignored, so nothing ever jumps

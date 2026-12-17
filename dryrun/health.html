@@ -1770,6 +1770,7 @@ void main(){
     const TS = 2;                                   // texture pixels per sheet pixel
     const TW = W * TS, TH = H * TS;
     const INSET = 6, SLAB = 9, TALLEST = 560;
+    let fly = null, insX = INSET, insZ = INSET;
     const GC = Sheet.gridCols, GR = Sheet.gridRows;
     const lots = Sheet.towers();
     const NT = lots.length;
@@ -2097,7 +2098,7 @@ void main(){
       camU = V.cross(camR, camF);
       const key = [cam.yaw, cam.pitch, cam.dist, cam.tx, cam.ty, cam.tz, cssW, cssH, viewShift].join();
       if (key !== camKey) { camKey = key; camStamp++; }
-      near = Math.max(40, cam.dist * 0.12); far = cam.dist * 3 + 9000;
+      near = fly ? 2 : Math.max(40, cam.dist * 0.12); far = cam.dist * 3 + 9000;
       const P_ = persp(FOV, cssW / cssH, near, far); P_[8] = -2 * viewShift / cssW;
       VP = mul(P_, viewOf(camPos, camR, camU, camF));
     }
@@ -2424,6 +2425,7 @@ void main(){
       // the lens focuses on whatever the pointer is on, or on the cell being edited
       const want = focusGoal();
       if (Math.abs(want - focus) > 0.5) { focus += (want - focus) * (1 - Math.exp(-dt * 7)); dirty = true; }
+      if (fly) { if (acted) { fly = null; insX = insZ = INSET; } else { fly.t = Math.min(fly.end, fly.t + dt); fly.step(fly.t); dirty = true; shadowDirty = true; heightStamp++; } }
       { const g = window.cityShiftGoal || 0; if (Math.abs(g - viewShift) > 0.5) { viewShift += (g - viewShift) * Math.min(1, dt * 3.2); dirty = true; } else if (viewShift !== g) { viewShift = g; dirty = true; } }
       if (tween) {
         tween.t += dt / tween.dur;
@@ -2483,21 +2485,38 @@ void main(){
         hint.classList.add('show');
         return;
       }
-      // Opening flight (Faisal): plain city, no cards. In close and flat, swoop down a street at roof height,
-      // fly along the Fun street past its weak spots, rise over Accuracy, then pull out to the whole city.
-      const flat = flatView(), a0 = Sheet.cellBox(Sheet.idx(2, 3)), mid = Sheet.cellBox(Sheet.idx(5, 8));
-      const st1 = Sheet.cellBox(Sheet.idx(1, 16)), st2 = Sheet.cellBox(Sheet.idx(9, 16)), st3 = Sheet.cellBox(Sheet.idx(5, 7));
-      Object.assign(cam, { yaw: -0.10, pitch: 1.26, dist: flat.dist * 0.56, tx: a0.x - W / 2, ty: 0, tz: a0.y - H / 2 });
-      const low = { yaw: -0.95, pitch: 0.02, dist: home.dist * 0.26, tx: mid.x - W / 2, ty: 90, tz: mid.y - H / 2 };
-      const s1 = { yaw: -1.05, pitch: 0.16, dist: home.dist * 0.30, tx: st1.x - W / 2 + 40, ty: 40, tz: st1.y - H / 2 + 30 };
-      const s2 = { yaw: -0.70, pitch: 0.22, dist: home.dist * 0.30, tx: st2.x - W / 2, ty: 40, tz: st2.y - H / 2 + 30 };
-      const s3 = { yaw: -0.25, pitch: 0.42, dist: home.dist * 0.42, tx: st3.x - W / 2, ty: 60, tz: st3.y - H / 2 };
-      later(60, () => { if (!acted) { holdCam = true; tween = { from: { ...cam }, via: low, to: s1, t: 0, dur: 2.9 }; } });
+      // Fly-through (Faisal): the towers slim down so the streets open, the camera dives in at street level,
+      // runs up a street, turns, climbs over the roofs, dives into another street, then pulls out to the whole city.
+      const cb = (c, r) => Sheet.cellBox(Sheet.idx(c, r)), X = c => cb(c, 0).x - W / 2, Z = r => cb(1, r).y - H / 2;
+      const zEnd = cb(1, 17).y + cb(1, 17).h - H / 2, flat = flatView();
+      const toPL = q => { const cp = Math.cos(q.pitch), L = [q.tx, q.ty, q.tz]; return [[L[0] + q.dist * cp * Math.sin(q.yaw), L[1] + q.dist * Math.sin(q.pitch), L[2] + q.dist * cp * Math.cos(q.yaw)], L]; };
+      const s0 = { yaw: -0.10, pitch: 1.26, dist: flat.dist * 0.56, tx: X(3), ty: 0, tz: Z(7) };
+      Object.assign(cam, s0);
+      const [p0, l0] = toPL(s0), [pH, lH] = toPL(home), x5 = X(5), x2 = X(2), x8 = X(8), zA = Z(12), zB = Z(6), zC = Z(1), y = 34;
+      const S = 0.8, xl = cb(0, 0).x + cb(0, 0).w * 0.55 - W / 2;
+      Object.assign(cam, (() => { const P = [xl, 520, Z(2) + 280], L = [xl, 0, Z(2)], v = [0, 520, 280], d = Math.hypot(...v); return { tx: L[0], ty: 0, tz: L[2], dist: d, yaw: 0, pitch: Math.asin(520 / d) }; })());
+      const K = [
+        [0.0, [xl, 520, Z(2) + 280], [xl, 0, Z(2)]],
+        [1.9, [xl, 500, Z(13) + 280], [xl + 30, 0, Z(13)]],
+        [3.6, [x5, 140, zEnd + 260], [x5, 30, zEnd - 140]],
+        [5.8, [x5, 42, Z(9)], [x5, 70, Z(9) - 340]],
+        [7.6, [x5, 430, Z(5)], [x5, 60, Z(1) - 260]],
+        [9.6, pH, lH]].map(k => [k[0] * S, k[1], k[2], k[3]]);
+      const tan = (i, j) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)]; return (i === 0 || i === K.length - 1 || (K[i][3] && j === 1)) ? [0, 0, 0] : [0, 1, 2].map(n => 0.5 * (b[j][n] - a[j][n]) / (b[0] - a[0])); };
+      const herm = (i, j, u, d) => { const A = K[i][j], B = K[i + 1][j], ta = tan(i, j), tb = tan(i + 1, j), u2 = u * u, u3 = u2 * u;
+        return [0, 1, 2].map(n => (2 * u3 - 3 * u2 + 1) * A[n] + (u3 - 2 * u2 + u) * d * ta[n] + (-2 * u3 + 3 * u2) * B[n] + (u3 - u2) * d * tb[n]); };
+      const step = t => {
+        let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+        const d = K[i + 1][0] - K[i][0], u = Math.min(1, Math.max(0, (t - K[i][0]) / d));
+        const P = herm(i, 1, u, d), L = herm(i, 2, u, d), v = [P[0] - L[0], P[1] - L[1], P[2] - L[2]], dist = Math.hypot(...v);
+        Object.assign(cam, { tx: L[0], ty: L[1], tz: L[2], dist, yaw: Math.atan2(v[0], v[2]), pitch: Math.asin(v[1] / dist) });
+        const slim = Math.min(1, Math.max(0, (t - K[1][0]) / (K[2][0] - K[1][0]))) * (1 - Math.min(1, Math.max(0, (t - K[4][0]) / (K[5][0] - K[4][0]))));
+        const e = slim * slim * (3 - 2 * slim); insX = INSET + 26 * e; insZ = INSET + 16 * e;
+      };
+      later(60, () => { if (!acted) { holdCam = true; fly = { t: 0, end: K[K.length - 1][0], step }; } });
       later(90, release);
-      later(3000, () => { if (!acted) tween = { from: { ...cam }, to: s2, t: 0, dur: 3.2 }; });
-      later(6300, () => { if (!acted) tween = { from: { ...cam }, to: s3, t: 0, dur: 2.2 }; });
-      later(8600, () => { tween = { from: { ...cam }, to: home, t: 0, dur: 2.4 }; idleFrom = clock + 2.4; });
-      later(11100, () => { holdCam = false; hint.classList.add('show'); dispatchEvent(new Event('city:overall')); });
+      later(Math.round(K[K.length - 1][0] * 1000) + 120, () => { if (fly) { fly = null; Object.assign(cam, home); insX = insZ = INSET; }
+        holdCam = false; idleFrom = clock; hint.classList.add('show'); dispatchEvent(new Event('city:overall')); });
     }
 
     // ---- drawing
@@ -2506,8 +2525,8 @@ void main(){
       for (let k = 0; k < NT; k++) {
         const t = lots[k], b = k * 10, h = hNow[k];
         const flat = h === 0;
-        inst[b] = t.x - W / 2 + INSET; inst[b + 1] = t.y - H / 2 + INSET;
-        inst[b + 2] = flat ? inst[b] : t.x + t.w - W / 2 - INSET; inst[b + 3] = flat ? inst[b + 1] : t.y + t.h - H / 2 - INSET;
+        inst[b] = t.x - W / 2 + insX; inst[b + 1] = t.y - H / 2 + insZ;
+        inst[b + 2] = flat ? inst[b] : t.x + t.w - W / 2 - insX; inst[b + 3] = flat ? inst[b + 1] : t.y + t.h - H / 2 - insZ;
         inst[b + 4] = 0; inst[b + 5] = h; inst[b + 6] = Math.max(0, flash[k]); inst[b + 7] = t.i === sel ? 1 : 0;
         inst[b + 8] = (t.x + 3.5) / W; inst[b + 9] = (t.y + 3.5) / H;      // a corner of the cell that only ever shows its fill
       }
@@ -2960,3 +2979,5 @@ addEventListener('keydown', e => { if (parent !== window && (e.key === 'PageUp' 
 })();
 </script>
 
+<button id="cityNext" title="Back up to the street" style="position:fixed;right:22px;bottom:22px;z-index:99;width:58px;height:58px;border-radius:50%;border:0;background:rgba(20,18,34,.82);color:#fff;font:700 22px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer">▶</button>
+<script>document.getElementById('cityNext').addEventListener('click',e=>{e.stopPropagation();if(parent!==window)parent.postMessage('health:next','*')});</script>
