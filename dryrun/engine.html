@@ -106,7 +106,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('dryer
 <div id="thx" style="position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:6;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center"><div style="position:absolute;left:0;right:0;top:630px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px"><span class="w">Thank</span> <span class="w" style="color:#ffd21f">you.</span></div><div style="position:absolute;left:0;right:0;top:717px;transform:translateY(-50%);font-weight:700;font-size:29px;line-height:1;color:#d2c2f7;letter-spacing:.5px"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome.</span></div></div><div id="mk" class="mark"><div class="e">EGYPTIAN TYCOON</div><div class="t" id="mkt">THE DAY ENGINE</div><div class="s">Three dials on top. One day of business inside.</div></div>
 <div id="pwT" style="position:absolute;left:96px;top:50%;transform:translateY(-50%);transform-origin:left center;opacity:0;pointer-events:none;z-index:6;line-height:.86"><div style="font-family:JBMono,monospace;font-weight:800;font-size:22px;letter-spacing:.5em;color:#b9a6ff;margin-bottom:14px">EGYPTIAN TYCOON</div><div style="font-family:Oswald;font-weight:700;font-size:200px;letter-spacing:-.01em;background:linear-gradient(180deg,#ffffff 30%,#c9b6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(123,87,230,.45))">Sakalans</div><div style="font-family:Oswald;font-weight:700;font-size:150px;color:#9d7bff;margin-top:6px;filter:drop-shadow(0 4px 22px rgba(123,87,230,.5))">2.1</div></div>
 <div id="mk2" class="mark" style="opacity:0"><div class="e">TEARDOWN · ENGINE SPEC V3.15 · NINE PARTS, ONE DAY</div></div>
-<div class="ctl"><button id="bp">◀</button><button id="pp">❚❚</button><button id="bn">▶</button></div>
+<div class="ctl" style="display:none"><button id="bp">◀</button><button id="pp">❚❚</button><button id="bn">▶</button></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -416,7 +416,7 @@ const OP=parts.map((_,i)=>{const [x,y,z,rx,ry,rz]=OPEN[i];return world(new THREE
 const FO={p:new THREE.Vector3(-2.3,.75*.82-.15,0),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(.5,.35,-.12)),s:.82};
 // Power-up (Faisal, 17 Dec): Sakalans waits switched off. One press lights it from the bottom ring up, the camera eases right,
 // and only when it is fully lit does the title land. PW runs 0..1 over the sequence; POWT is where it is heading.
-const PWON=/[?&]pw\b/.test(location.search)||/pw/.test(location.hash);   // storyboard only until Faisal approves
+const PWON=true;   // approved 17 Dec
 let PW=V3&&PWON?0:1,PWT=PW;const PWD=2.6;
 const PWM=[];parts.forEach(([g],i)=>{const u=(parts.length-1-i)/(parts.length-1);g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.userData.pw)return;
   const c=m.color?m.color.clone():null,hsl={};if(c)c.getHSL(hsl);
@@ -635,9 +635,9 @@ window.__gearShot=(k,yaw=0)=>{const sv=parts.map(([g])=>[g.visible,g.position.cl
  R.setClearColor(0x000000,0);R.render(scene,cam);const url=R.domElement.toDataURL('image/png');
  parts.forEach(([g],i)=>{g.visible=sv[i][0];g.position.copy(sv[i][1]);g.quaternion.copy(sv[i][2]);g.scale.copy(sv[i][3])});liftG.visible=lv;if(cartG)cartG.visible=cv;root.position.copy(rp);root.quaternion.copy(rq);
  cam.position.copy(cp);cam.quaternion.copy(cq);cam.fov=cf;cam.updateProjectionMatrix();return url};
-window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
+window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({PW,T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
 window.__paused=location.search.includes('embed');if(location.search.includes('embed')){const c=document.querySelector('.ctl');if(c)c.style.display='none'}
-function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt)}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
+function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt);if(PW!==PWT)PW=PW<PWT?Math.min(PWT,PW+dt/PWD):Math.max(PWT,PW-dt/(rollPend?PWD*.85:.8));if(rollPend&&PW<=0)startRoll()}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
 let hf=null;
 
@@ -655,7 +655,7 @@ function fieldEnsure(){if(ghost)return;GMAT=new THREE.ShaderMaterial({transparen
 function ghostPose(i,P){const r=ez(sgc(HV,.14,.5)),sway=Math.sin(Math.PI*r);
  const p=P.p.clone().add(new THREE.Vector3(SPX*r,sway*2.6+i*.06*sway,sway*.9));
  const q=P.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sway*.35,0)));return {p,q,s:P.s*(1+.04*sway)}}
-function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/4.2):Math.max(HVT,HV-dt/2.2);if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;T=ROLL0;target=ROLL0+RE;playing=true}}
+function hvStep(dt){if(HV===HVT)return;HV=HV<HVT?Math.min(HVT,HV+dt/4.2):Math.max(HVT,HV-dt/2.2);if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;startRoll()}}
 // Health City is loaded hidden while the spirit flies, so the light only flashes: it shows the moment the spirit lands
 let hfShown=false,hfLoaded=false,hfWant=false;
 function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait';hf.id='health';hf.title='Model health city';
@@ -664,10 +664,12 @@ function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.
 function showHealth(){if(!hf||hfShown)return;hfShown=true;hf.style.visibility='visible';hf.style.pointerEvents='auto';hf.style.opacity='1';hf.focus();try{hf.contentWindow.postMessage('health:go','*')}catch(e){}}
 function openHealth(){if(!hf)preloadHealth();hfWant=true;if(hfLoaded)showHealth()}
 function closeHealth(){if(!hf)return;const f=hf;hf=null;hfShown=hfLoaded=hfWant=false;f.style.transition='opacity .6s ease';f.style.opacity='0';setTimeout(()=>{f.remove();HVT=0},600);window.focus()}
-let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){rollAfter=false;HV=HVT=0;LU=LUT=0;T=ROLL0;target=ROLL0+RE;playing=true;closeHealth()}});
+// leaving the dungeon (Faisal, 17 Dec): Sakalans shuts down first, the power-up played backwards, then the camera climbs
+let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;return}rollPend=false;T=ROLL0;target=ROLL0+RE;playing=true}
+let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){rollAfter=false;HV=HVT=0;LU=LUT=0;startRoll();closeHealth()}});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
-const next=()=>{if(hf)return;
+const next=()=>{if(hf||rollPend)return;
  // the burst is fully open by 5.8 s and nothing moves after it: a press in that still hold goes straight on (one click, not two)
  if(V3&&playing&&target===OPENT&&T>=5.8){T=OPENT;playing=false;target=null;LUT=1;return}
  if(playing||(V3&&LU!==LUT))return; // a press during a move is ignored, so nothing ever jumps
@@ -675,16 +677,17 @@ const next=()=>{if(hf)return;
  if(V3&&LU>0){LUT=LU+1;return}
  if(V3&&Math.abs(T-OPENT)<.02){LUT=1;return}
  if(V3&&HV!==HVT)return;
- if(V3&&T>=LEN-.1&&T<ROLL0){if(!healthSeen){healthSeen=true;fieldEnsure();HVT=1;preloadHealth();return}T=ROLL0;target=ROLL0+RE;playing=true;return}
+ if(V3&&T>=LEN-.1&&T<ROLL0){if(!healthSeen){healthSeen=true;fieldEnsure();HVT=1;preloadHealth();return}startRoll();return}
  if(V3&&T>=ROLL0)return;
+ if(V3&&PWON&&Math.abs(T-1.5)<.02){if(PW!==PWT)return;if(PW<1){PWT=1;return}}   // first press wakes Sakalans; the next one blows it open
  const i=STOPS.findIndex(x=>x>T+.01);if(i<0){healthSeen=true;openHealth();return}if(V3&&STOPS[i]===OPENT&&T<2.98)T=2.98;   // nothing moves between the reveal and the burst: the press starts the burst at once
  target=STOPS[i];playing=true};
-const prev=()=>{if(hf&&!hfShown){hf.remove();hf=null;hfLoaded=hfWant=false}if(hf){closeHealth();return}if(V3&&T<=LIFTT+.01&&!playing&&window.parent!==window){try{if(parent.__toGame){parent.__toGame();return}}catch(e){}}if(V3&&(LU>0||LUT>0)){LU=LUT=Math.max(0,Math.ceil(LU)-1);luApply();return}if(V3&&Math.abs(T-BACKT)<.02&&T<ROLL0){T=OPENT;LU=LUT=2;luApply();return}if(V3&&T>=ROLL0){T=LEN-0.05;playing=false;target=null;return}const done=STOPS.filter(x=>x<T-.01);T=done.length?done[done.length-1]:STOPS[0];playing=false;target=null};
+const prev=()=>{if(V3&&PWON&&!hf&&!playing&&Math.abs(T-1.5)<.02&&PWT>0){PWT=0;return}if(hf&&!hfShown){hf.remove();hf=null;hfLoaded=hfWant=false}if(hf){closeHealth();return}if(V3&&T<=LIFTT+.01&&!playing&&window.parent!==window){try{if(parent.__toGame){parent.__toGame();return}}catch(e){}}if(V3&&(LU>0||LUT>0)){LU=LUT=Math.max(0,Math.ceil(LU)-1);luApply();return}if(V3&&Math.abs(T-BACKT)<.02&&T<ROLL0){T=OPENT;LU=LUT=2;luApply();return}if(V3&&T>=ROLL0){T=LEN-0.05;playing=false;target=null;return}const done=STOPS.filter(x=>x<T-.01);T=done.length?done[done.length-1]:STOPS[0];playing=false;target=null};
 document.getElementById('pp').onclick=next;document.getElementById('pp').textContent='▶︎';
 const jump=d=>d>0?next():prev();
 document.getElementById('bn').onclick=()=>jump(1);document.getElementById('bp').onclick=()=>jump(-1);
-window.__activate=()=>{hf&&closeHealth();LU=LUT=0;HV=HVT=0;healthSeen=false;T=LIFTT;playing=false;target=null;window.__paused=false;last=performance.now();frame(T);next()};
-window.__reset=()=>{window.__paused=true;LU=LUT=0;T=LIFTT;playing=false;target=null;frame(T)};
+window.__activate=()=>{hf&&closeHealth();PW=PWT=0;LU=LUT=0;HV=HVT=0;healthSeen=false;T=LIFTT;playing=false;target=null;window.__paused=false;last=performance.now();frame(T);next()};
+window.__reset=()=>{window.__paused=true;PW=PWT=0;LU=LUT=0;T=LIFTT;playing=false;target=null;frame(T)};
 addEventListener('keydown',e=>{if([' ','ArrowRight','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
 document.fonts.ready.then(()=>{centrePans();document.body.dataset.ready='1';if(!location.search.includes('still'))requestAnimationFrame(loop);else frame(0)});
 </script><script>

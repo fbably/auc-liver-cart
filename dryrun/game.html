@@ -337,7 +337,7 @@ const LS=(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k
  const plan=(i,r)=>{const b=BASE[r-1],k=i*31+r*7;if(i%11===6&&r===2)return null;const sk=i%4===0?1.6:1;
   return[Math.max(25,Math.min(60,Math.round(b[0]+(rnd(k)-.5)*16*sk))),Math.max(12,Math.min(30,Math.round(b[1]+(rnd(k+1)-.5)*9*sk))),Math.max(0,Math.min(1500,Math.round((b[2]+(rnd(k+2)-.5)*900*sk)/50)*50))]};
  // students join one by one once the lobby is on screen (after the opening): uneven gaps, like a real room scanning the code
- const JT=[];{let t=1.2;for(let i=0;i<NAMES.length;i++){JT.push(t);t+=.5+rnd(i*5+3)*1.6}}
+ const JT=[];{let t=.6;for(let i=0;i<NAMES.length;i++){JT.push(t);t+=.12+rnd(i*5+3)*.4}}
  let LT=(window.parent!==window)?Infinity:Date.now();addEventListener('message',e=>{if(e.data==='lobby:start'&&LT===Infinity)LT=Date.now()});
  const joined=()=>G.phase==='lobby'?JT.filter(x=>x*1000<=Date.now()-LT).length:NAMES.length;
  rpc=async(fn,a)=>{a=a||{};const now=new Date();
@@ -345,7 +345,7 @@ const LS=(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k
   if(fn==='auc_set_phase'){G.phase=a.p_phase;G.round=a.p_round;G.tp=Date.now();G.ends=Date.now()+(a.p_seconds||0)*1000;return null}
   if(fn==='auc_state'){const n=joined();return{phase:G.phase,round:G.round,ends_at:new Date(G.ends).toISOString(),now:now.toISOString(),players:n,
    board:NAMES.slice(0,n).map((nm,i)=>({name:nm,brand:BRANDS[i],r:[1,2,3].filter(r=>RES[i+':'+r]!=null).map(r=>({round:r,profit:RES[i+':'+r]}))}))}}
-  if(fn==='auc_host_choices'){const r=a.p_round,el=(Date.now()-G.tp)/1000;return NAMES.map((nm,i)=>{const p=G.phase!=='decide'||G.round!==r||el>2+i*.45?plan(i,r):null;return{player:'p'+i,name:nm,price:p?p[0]:null,liver:p?p[1]:null,marketing:p?p[2]:null}})}
+  if(fn==='auc_host_choices'){const r=a.p_round,el=(Date.now()-G.tp)/1000;return NAMES.map((nm,i)=>{const p=G.phase!=='decide'||G.round!==r||el>.8+i*.12+rnd(i*3+r)*.6?plan(i,r):null;return{player:'p'+i,name:nm,price:p?p[0]:null,liver:p?p[1]:null,marketing:p?p[2]:null}})}
   if(fn==='auc_host_results'){(a.p_rows||[]).forEach(x=>{RES[x.player.slice(1)+':'+a.p_round]=x.profit});return null}
   return null}}
 
