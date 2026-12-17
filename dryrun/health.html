@@ -1643,8 +1643,24 @@ void main(){
         vec3 glass = mix(alb * vec3(0.36, 0.42, 0.54) * (0.72 + 0.62 * smoothstep(r.z, r.w, f.y)), alb * 0.92 + 0.05, blind);
         float far = 1.0 - 0.45 * smoothstep(1600.0, 4800.0, length(uCam - vP));
         glow += w * far * fres * sky * 0.50 * (1.0 - blind);
-        float lit = clamp(cellH(ivec2(c.x, int(uCells.y) - 1)) / (FLOOR_H * 25.0), 0.015, 0.17);   // more lights on in a healthy run
-        glow += w * far * step(rnd, lit) * (1.0 - blind) * vec3(1.0, 0.72, 0.36) * 1.25 * (1.15 - 0.5 * smoothstep(r.z, r.w, f.y));
+        float lit = clamp(cellH(ivec2(c.x, int(uCells.y) - 1)) / (FLOOR_H * 25.0), 0.03, 0.26);   // more lights on in a healthy run
+        // people: most lit rooms have someone in them, a dark figure against the warm light (head and shoulders, one or two)
+        float ppl = 0.0;
+        {
+          vec2 q = vec2((f.x - r.x) / (r.y - r.x), (f.y - r.z) / (r.w - r.z));
+          float h2 = hash(id * 1.7 + vec2(c) * 3.1 + 11.0), sp = fwidth(q.x) * 1.5 + 0.01;
+          float px = 0.28 + 0.44 * h2, sc = 0.85 + 0.3 * hash(id + 5.3);
+          vec2 d = (q - vec2(px, 0.0)) / sc;
+          float head = length(vec2(d.x, (d.y - 0.60) * 0.85)) - 0.12;
+          vec2 bq = vec2(abs(d.x), d.y - 0.12); float body = length(max(abs(bq) - vec2(0.14, 0.24), 0.0)) - 0.09;
+          float m = 1.0 - smoothstep(-sp, sp, min(head, body));
+          if (h2 > 0.62) { vec2 d2 = (q - vec2(px - 0.34 * sign(px - 0.5) , 0.0)) / (sc * 0.92);
+            float hd2 = length(vec2(d2.x, (d2.y - 0.58) * 0.85)) - 0.115; vec2 b2 = vec2(abs(d2.x), d2.y - 0.11);
+            float bd2 = length(max(abs(b2) - vec2(0.13, 0.23), 0.0)) - 0.09; m = max(m, 1.0 - smoothstep(-sp, sp, min(hd2, bd2))); }
+          ppl = m * step(0.22, hash(id + vec2(c) * 1.3 + 2.0)) * keep;
+        }
+        glass *= 1.0 - 0.62 * ppl * step(rnd, lit) * (1.0 - blind);               // the figure is a dark shape, not a grey one
+        glow += w * far * step(rnd, lit) * (1.0 - blind) * vec3(1.0, 0.72, 0.36) * 1.25 * (1.15 - 0.5 * smoothstep(r.z, r.w, f.y)) * (1.0 - 0.88 * ppl);
         float slab = (1.0 - smoothstep(0.045, 0.045 + aa.y, f.y)) * keep * (1.0 - step(top - 4.5, vP.y));
         alb *= 1.0 - 0.10 * slab;                                                       // floor line
         if (style == 0) alb *= 1.0 - 0.07 * (1.0 - smoothstep(0.03, 0.03 + aa.x, min(f.x, 1.0 - f.x))) * keep;   // pilasters
@@ -2425,7 +2441,7 @@ void main(){
       // the lens focuses on whatever the pointer is on, or on the cell being edited
       const want = focusGoal();
       if (Math.abs(want - focus) > 0.5) { focus += (want - focus) * (1 - Math.exp(-dt * 7)); dirty = true; }
-      if (fly) { if (acted) { fly = null; insX = insZ = INSET; } else { fly.t = Math.min(fly.end, fly.t + dt); fly.step(fly.t); dirty = true; shadowDirty = true; heightStamp++; } }
+      if (fly) { if (acted) { fly = null; insX = insZ = INSET; } else { if (!fly.hold) fly.t = Math.min(fly.end, fly.t + dt); fly.step(fly.t); dirty = true; shadowDirty = true; heightStamp++; } }
       { const g = window.cityShiftGoal || 0; if (Math.abs(g - viewShift) > 0.5) { viewShift += (g - viewShift) * Math.min(1, dt * 3.2); dirty = true; } else if (viewShift !== g) { viewShift = g; dirty = true; } }
       if (tween) {
         tween.t += dt / tween.dur;
@@ -2495,14 +2511,25 @@ void main(){
       const [p0, l0] = toPL(s0), [pH, lH] = toPL(home), x5 = X(5), x2 = X(2), x8 = X(8), zA = Z(12), zB = Z(6), zC = Z(1), y = 34;
       const S = 0.8, xl = cb(0, 0).x + cb(0, 0).w * 0.55 - W / 2;
       Object.assign(cam, (() => { const P = [xl, 520, Z(2) + 280], L = [xl, 0, Z(2)], v = [0, 520, 280], d = Math.hypot(...v); return { tx: L[0], ty: 0, tz: L[2], dist: d, yaw: 0, pitch: Math.asin(520 / d) }; })());
+      // v2 (Faisal, 17 Dec): out of the spirit's light, high in the sky; look down; a roller-coaster drop to the
+      // foot of the row titles; a low run up the titles to the top row; then pull up and out to the city view.
+      const zF = zEnd + 40, xs = xl - 70;
+      // [time, camera, look-at, camera velocity (optional: keeps the ride moving through the bottom of the drop)]
       const K = [
-        [0.0, [xl, 520, Z(2) + 280], [xl, 0, Z(2)]],
-        [1.9, [xl, 500, Z(13) + 280], [xl + 30, 0, Z(13)]],
-        [3.6, [x5, 140, zEnd + 260], [x5, 30, zEnd - 140]],
-        [5.8, [x5, 42, Z(9)], [x5, 70, Z(9) - 340]],
-        [7.6, [x5, 430, Z(5)], [x5, 60, Z(1) - 260]],
-        [9.6, pH, lH]].map(k => [k[0] * S, k[1], k[2], k[3]]);
-      const tan = (i, j) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)]; return (i === 0 || i === K.length - 1 || (K[i][3] && j === 1)) ? [0, 0, 0] : [0, 1, 2].map(n => 0.5 * (b[j][n] - a[j][n]) / (b[0] - a[0])); };
+        [0.0, [0, 4300, zF + 700], [0, 0, zF - 250], [0, -900, -20]],
+        [1.5, [-60, 2500, zF + 650], [-220, 0, zF - 150], [-50, -950, -260]],
+        [3.3, [xs, 160, zF + 210], [xl, 40, Z(15)], [0, -140, -430]],
+        // up the row titles, then a right turn into the streets: right, left, right, then the pan out
+        [4.5, [xs + 10, 110, Z(13) + 20], [xl + 80, 30, Z(12) - 120], [0, -40, -330]],
+        [5.2, [X(1) - 32, 42, Z(12)], [X(3), 40, Z(12)], [300, -20, 0]],
+        [6.3, [X(4) - 20, 40, Z(12)], [X(4) + 130, 40, Z(12) - 70], [260, 0, 0]],
+        [6.55, [X(4), 40, Z(12) - 20], [X(4), 40, Z(12) - 300], [0, 0, -260]],
+        [7.75, [X(4), 40, Z(6) + 20], [X(4) + 70, 40, Z(6) - 130], [0, 0, -260]],
+        [8.0, [X(4) + 20, 40, Z(6)], [X(7), 42, Z(6)], [260, 0, 0]],
+        [9.0, [X(7) - 20, 62, Z(6)], [X(9) + 60, 80, Z(6) - 40], [240, 40, 0]],
+        [11.4, pH, lH]];
+      window.__hcFly = { X: [...Array(10).keys()].map(c => [X(c), cb(c, 0).w]), Z: [...Array(21).keys()].map(r => [Z(r), cb(1, r).h]), K, set: t => { holdCam = true; fly = { t, end: K[K.length - 1][0], step, hold: true }; step(t); }, home, W, H };
+      const tan = (i, j) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)]; if (j === 1 && Array.isArray(K[i][3])) return K[i][3]; return (i === 0 || i === K.length - 1) ? [0, 0, 0] : [0, 1, 2].map(n => 0.5 * (b[j][n] - a[j][n]) / (b[0] - a[0])); };
       const herm = (i, j, u, d) => { const A = K[i][j], B = K[i + 1][j], ta = tan(i, j), tb = tan(i + 1, j), u2 = u * u, u3 = u2 * u;
         return [0, 1, 2].map(n => (2 * u3 - 3 * u2 + 1) * A[n] + (u3 - 2 * u2 + u) * d * ta[n] + (-2 * u3 + 3 * u2) * B[n] + (u3 - u2) * d * tb[n]); };
       const step = t => {
@@ -2510,8 +2537,7 @@ void main(){
         const d = K[i + 1][0] - K[i][0], u = Math.min(1, Math.max(0, (t - K[i][0]) / d));
         const P = herm(i, 1, u, d), L = herm(i, 2, u, d), v = [P[0] - L[0], P[1] - L[1], P[2] - L[2]], dist = Math.hypot(...v);
         Object.assign(cam, { tx: L[0], ty: L[1], tz: L[2], dist, yaw: Math.atan2(v[0], v[2]), pitch: Math.asin(v[1] / dist) });
-        const slim = Math.min(1, Math.max(0, (t - K[1][0]) / (K[2][0] - K[1][0]))) * (1 - Math.min(1, Math.max(0, (t - K[4][0]) / (K[5][0] - K[4][0]))));
-        const e = slim * slim * (3 - 2 * slim); insX = INSET + 26 * e; insZ = INSET + 16 * e;
+        { const sm = x => x * x * (3 - 2 * x), on = sm(Math.min(1, Math.max(0, (t - 4.4) / 0.8))) * (1 - sm(Math.min(1, Math.max(0, (t - 9.0) / 1.2)))); insX = INSET + 26 * on; insZ = INSET + 16 * on; }   // the towers slim so the streets open while the ride is in them
       };
       later(60, () => { if (!acted) { holdCam = true; fly = { t: 0, end: K[K.length - 1][0], step }; } });
       later(90, release);
@@ -2979,5 +3005,6 @@ addEventListener('keydown', e => { if (parent !== window && (e.key === 'PageUp' 
 })();
 </script>
 
+<div id="spiritVeil" style="position:fixed;inset:0;z-index:98;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#e9fdff 0%,#8ff1ff 30%,#26c6e6 70%,#0f86b4 100%);opacity:1;transition:opacity 1.5s cubic-bezier(.55,0,.35,1)"></div><script>requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{document.getElementById("spiritVeil").style.opacity="0"},250)}))</script>
 <button id="cityNext" title="Back up to the street" style="position:fixed;right:22px;bottom:22px;z-index:99;width:58px;height:58px;border-radius:50%;border:0;background:rgba(20,18,34,.82);color:#fff;font:700 22px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer">▶</button>
 <script>document.getElementById('cityNext').addEventListener('click',e=>{e.stopPropagation();if(parent!==window)parent.postMessage('health:next','*')});</script>
