@@ -151,6 +151,7 @@ body { margin: 0; background: var(--backdrop); color: var(--ink); font-family: v
   <p id="hint">Click a check name to isolate its row · click a rooftop to raise it</p>
   <a id="what" target="_blank" rel="noopener" hidden>What is this?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a>
 </div>
+<script>window.__hcWait=/[?&]wait\b/.test(location.search)</script>
 <script>/*
  * unsupported.js
  * One small page for browsers and phones that cannot show HTML-in-Canvas.
@@ -1427,6 +1428,37 @@ const vec2 DISC[12] = vec2[12](${disc(12)});
 const vec2 RING[8] = vec2[8](${disc(8)});
 vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// A person seen through a window, as a signed distance (inside < 0). q: the pane, 0..1 across and up.
+// cx: where they stand, s: size, pose: 0 standing, 1 seated, 2 on the phone, 3 side-on.
+float sminP(float a, float b, float k){ float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+float capP(vec2 p, vec2 a, vec2 b, float r){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - r; }
+float person(vec2 q, float cx, float s, float pose, float face){
+  vec2 p = (q - vec2(cx, 0.0)) / s;
+  float sh = pose == 1.0 ? 0.40 : 0.56;                       // shoulder line height
+  float side = pose == 3.0 ? 1.0 : 0.0;
+  float hw = mix(0.18, 0.125, side);                            // half the shoulder width
+  vec2 hc = vec2(0.012 * face + 0.025 * face * side, sh + 0.175);
+  vec2 hp = p - hc; hp.x *= mix(1.0, 0.92, side);
+  float head = length(vec2(hp.x * 1.06, hp.y * 0.84)) - 0.098;                         // a skull, a touch taller than wide
+  float jaw = capP(p, hc + vec2(0.004 * face, -0.03), hc + vec2(0.018 * face, -0.075), 0.045);
+  head = sminP(head, jaw, 0.03);
+  if (side > 0.5) head = sminP(head, capP(p, hc + vec2(-0.05 * face, 0.04), hc + vec2(-0.07 * face, -0.03), 0.05), 0.04);   // back of the head in profile
+  float neck = capP(p, vec2(0.0, sh - 0.02), vec2(0.008 * face, sh + 0.10), 0.036);
+  // rounded shoulders into a torso that runs on below the sill, so the window frames them from the waist up
+  float sb = min(capP(p, vec2(-0.03, sh + 0.035), vec2(-hw + 0.035, sh - 0.06), 0.055), capP(p, vec2(0.03, sh + 0.035), vec2(hw - 0.035, sh - 0.06), 0.055));   // trapezius slope
+  float yb = clamp((sh - 0.05 - p.y) / 0.6, 0.0, 1.0);
+  float tw = hw * (1.0 - 0.12 * smoothstep(0.2, 0.9, yb)) + 0.01;          // a little narrower at the waist
+  float slope = 0.095 / max(hw - 0.065, 0.02), topY = sh + 0.035 - slope * max(abs(p.x) - 0.03, 0.0);
+  float torso = max(abs(p.x) - tw, max(p.y - topY, -1.0 - p.y));
+  float body = sminP(sb, torso, 0.09);
+  // upper arms show only as the outline of the elbows; one hand goes to the ear on the phone
+  float al = capP(p, vec2(-hw + 0.02, sh - 0.08), vec2(-hw - 0.01, sh - 0.40), 0.045);
+  float ar = pose == 2.0 ? sminP(capP(p, vec2(hw - 0.02, sh - 0.08), vec2(hw + 0.05, sh - 0.24), 0.042), capP(p, vec2(hw + 0.05, sh - 0.24), hc + vec2(0.085, -0.03), 0.04), 0.04)
+                         : capP(p, vec2(hw - 0.02, sh - 0.08), vec2(hw + 0.01, sh - 0.40), 0.045);
+  if (side > 0.5) { al = 1.0; ar = capP(p, vec2(0.0, sh - 0.08), vec2(0.03 * face, sh - 0.38), 0.05); }
+  body = sminP(body, min(al, ar), 0.06);
+  return sminP(sminP(head, neck, 0.035), body, 0.03) * s;
+}
 float grain(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
@@ -1644,23 +1676,27 @@ void main(){
         float far = 1.0 - 0.45 * smoothstep(1600.0, 4800.0, length(uCam - vP));
         glow += w * far * fres * sky * 0.50 * (1.0 - blind);
         float lit = clamp(cellH(ivec2(c.x, int(uCells.y) - 1)) / (FLOOR_H * 25.0), 0.03, 0.26);   // more lights on in a healthy run
-        // people: most lit rooms have someone in them, a dark figure against the warm light (head and shoulders, one or two)
+        // people: most lit rooms have someone in them, a soft dark figure behind the glass, backlit by the room
         float ppl = 0.0;
         {
           vec2 q = vec2((f.x - r.x) / (r.y - r.x), (f.y - r.z) / (r.w - r.z));
-          float h2 = hash(id * 1.7 + vec2(c) * 3.1 + 11.0), sp = fwidth(q.x) * 1.5 + 0.01;
-          float px = 0.28 + 0.44 * h2, sc = 0.85 + 0.3 * hash(id + 5.3);
-          vec2 d = (q - vec2(px, 0.0)) / sc;
-          float head = length(vec2(d.x, (d.y - 0.60) * 0.85)) - 0.12;
-          vec2 bq = vec2(abs(d.x), d.y - 0.12); float body = length(max(abs(bq) - vec2(0.14, 0.24), 0.0)) - 0.09;
-          float m = 1.0 - smoothstep(-sp, sp, min(head, body));
-          if (h2 > 0.62) { vec2 d2 = (q - vec2(px - 0.34 * sign(px - 0.5) , 0.0)) / (sc * 0.92);
-            float hd2 = length(vec2(d2.x, (d2.y - 0.58) * 0.85)) - 0.115; vec2 b2 = vec2(abs(d2.x), d2.y - 0.11);
-            float bd2 = length(max(abs(b2) - vec2(0.13, 0.23), 0.0)) - 0.09; m = max(m, 1.0 - smoothstep(-sp, sp, min(hd2, bd2))); }
-          ppl = m * step(0.22, hash(id + vec2(c) * 1.3 + 2.0)) * keep;
+          q.y *= (r.w - r.z) * FLOOR_H / max((r.y - r.x) * len / bays, 1e-3);   // keep people in proportion however the pane is shaped
+          float h2 = hash(id * 1.7 + vec2(c) * 3.1 + 11.0), h3 = hash(id * 2.3 + vec2(c) * 0.7 + 4.0);
+          float sp = fwidth(q.x) * 1.2 + 0.026;                          // edges softened, as through a sheer curtain
+          float pose = floor(h3 * 4.0);
+          float cx = 0.24 + 0.52 * h2, sc = 0.78 + 0.22 * hash(id + 5.3), face = h3 > 0.5 ? 1.0 : -1.0;
+          float dP = person(q, cx, sc, pose, face);
+          if (h2 > 0.66) {                                             // two people talking, facing each other
+            float cx2 = cx - 0.36 * sign(cx - 0.5);
+            dP = min(dP, person(q, cx2, sc * (0.88 + 0.12 * h3), 3.0, sign(cx - cx2)));
+          }
+          float m = 1.0 - smoothstep(-sp, sp, dP);
+          float near = 1.0 - smoothstep(0.0, 0.12, dP);                // the light wraps a little round the figure
+          float depth = 0.9 + 0.1 * hash(id + vec2(c) * 9.1);          // some stand close to the glass, some deeper in the room
+          ppl = (m * depth + (near - m) * 0.12) * step(0.22, hash(id + vec2(c) * 1.3 + 2.0)) * keep;
         }
-        glass *= 1.0 - 0.62 * ppl * step(rnd, lit) * (1.0 - blind);               // the figure is a dark shape, not a grey one
-        glow += w * far * step(rnd, lit) * (1.0 - blind) * vec3(1.0, 0.72, 0.36) * 1.25 * (1.15 - 0.5 * smoothstep(r.z, r.w, f.y)) * (1.0 - 0.88 * ppl);
+        glass *= 1.0 - 0.7 * ppl * step(rnd, lit) * (1.0 - blind);
+        glow += w * far * step(rnd, lit) * (1.0 - blind) * vec3(1.0, 0.72, 0.36) * 1.25 * (1.15 - 0.5 * smoothstep(r.z, r.w, f.y)) * (1.0 - 0.93 * ppl);
         float slab = (1.0 - smoothstep(0.045, 0.045 + aa.y, f.y)) * keep * (1.0 - step(top - 4.5, vP.y));
         alb *= 1.0 - 0.10 * slab;                                                       // floor line
         if (style == 0) alb *= 1.0 - 0.07 * (1.0 - smoothstep(0.03, 0.03 + aa.x, min(f.x, 1.0 - f.x))) * keep;   // pilasters
@@ -2129,7 +2165,7 @@ void main(){
       if (cssW * cssH * s * s > budget) s = Math.sqrt(budget / (cssW * cssH));
       const w = Math.round(cssW * s), h = Math.round(cssH * s);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      if (started && released && !camTouched && !tween && !REC) { home = cityView(); Object.assign(cam, home); }
+      if (started && released && !camTouched && !tween && !REC) { home = cityView(); if (!fly) Object.assign(cam, home); }
       dirty = true;
     }
 
@@ -2529,7 +2565,7 @@ void main(){
         [8.05, [X(4) + 36, 40, Z(6)], [X(7), 42, Z(6)], [140, 0, 0]],
         [9.0, [X(7) - 20, 62, Z(6)], [X(9) + 60, 80, Z(6) - 40], [240, 40, 0]],
         [11.4, pH, lH]];
-      window.__hcFly = { X: [...Array(10).keys()].map(c => [X(c), cb(c, 0).w]), Z: [...Array(21).keys()].map(r => [Z(r), cb(1, r).h]), K, set: t => { holdCam = true; fly = { t, end: K[K.length - 1][0], step, hold: true }; step(t); }, home, W, H };
+      window.__hcFly = { cam: () => ({ ...cam, insX, insZ }), probe: (t0, t1, dt) => { const out = []; for (let t = t0; t <= t1; t += dt) { step(t); const cp = Math.cos(cam.pitch), P = [cam.tx + cam.dist * cp * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * cp * Math.cos(cam.yaw)]; let near = 1e9; lots.forEach((q, k) => { const x0 = q.x - W / 2 + insX, x1 = q.x + q.w - W / 2 - insX, z0 = q.y - H / 2 + insZ, z1 = q.y + q.h - H / 2 - insZ; if (hGoal[k] < 5) return; const dx = Math.max(x0 - P[0], 0, P[0] - x1), dz = Math.max(z0 - P[2], 0, P[2] - z1), dy = Math.max(0, P[1] - hGoal[k]); near = Math.min(near, Math.hypot(dx, dy, dz)); }); out.push([+t.toFixed(2), P.map(v => +v.toFixed(1)), +near.toFixed(1)]); } return out; }, X: [...Array(10).keys()].map(c => [X(c), cb(c, 0).w]), Z: [...Array(21).keys()].map(r => [Z(r), cb(1, r).h]), K, set: t => { holdCam = true; fly = { t, end: K[K.length - 1][0], step, hold: true }; step(t); }, home, W, H };
       const tan = (i, j) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)]; if (j === 1 && Array.isArray(K[i][3])) return K[i][3]; return (i === 0 || i === K.length - 1) ? [0, 0, 0] : [0, 1, 2].map(n => 0.5 * (b[j][n] - a[j][n]) / (b[0] - a[0])); };
       const herm = (i, j, u, d) => { const A = K[i][j], B = K[i + 1][j], ta = tan(i, j), tb = tan(i + 1, j), u2 = u * u, u3 = u2 * u;
         return [0, 1, 2].map(n => (2 * u3 - 3 * u2 + 1) * A[n] + (u3 - 2 * u2 + u) * d * ta[n] + (-2 * u3 + 3 * u2) * B[n] + (u3 - u2) * d * tb[n]); };
@@ -2540,7 +2576,7 @@ void main(){
         Object.assign(cam, { tx: L[0], ty: L[1], tz: L[2], dist, yaw: Math.atan2(v[0], v[2]), pitch: Math.asin(v[1] / dist) });
         { const sm = x => x * x * (3 - 2 * x), on = sm(Math.min(1, Math.max(0, (t - 4.4) / 0.8))) * (1 - sm(Math.min(1, Math.max(0, (t - 9.0) / 1.2)))); insX = INSET + 26 * on; insZ = INSET + 16 * on; }   // the towers slim so the streets open while the ride is in them
       };
-      later(60, () => { if (!acted) { holdCam = true; fly = { t: 0, end: K[K.length - 1][0], step }; } });
+      later(window.__hcWait ? 0 : 60, () => { if (!acted) { holdCam = true; fly = { t: 0, end: K[K.length - 1][0], step }; } });
       later(90, release);
       later(Math.round(K[K.length - 1][0] * 1000) + 120, () => { if (fly) { fly = null; Object.assign(cam, home); insX = insZ = INSET; }
         holdCam = false; idleFrom = clock; hint.classList.add('show'); dispatchEvent(new Event('city:overall')); });
@@ -2708,13 +2744,13 @@ void main(){
       const now = performance.now();
       if (lastFrame && now - lastFrame < 200 && busy) {
         const ms = now - lastFrame;
-        if (ms > 24) { if (++slowFrames > 24 && quality > 0.5) { quality = Math.max(0.5, quality * 0.8); slowFrames = 0; resize(); } }
+        if (ms > 24) { if (++slowFrames > 24 && quality > 0.5) { quality = Math.max(0.5, quality * 0.8); slowFrames = 0; resize(); render(); dirty = false; } }   // draw again at once: a resized canvas is blank (the black flashes)
         else if (ms < 18) slowFrames = Math.max(0, slowFrames - 1);
       }
       lastFrame = now;
     };
     function tick(now) {
-      const dt = REC ? 1 / 30 : Math.min(0.05, prev ? (now - prev) / 1000 : 0.016);
+      const dt = window.__hcWait ? 0 : REC ? 1 / 30 : Math.min(0.05, prev ? (now - prev) / 1000 : 0.016);   // preloaded behind the engine: the ride holds at its first frame until 'health:go'
       prev = now; clock += dt;
       runScript();
       let left = dt;
@@ -3006,6 +3042,6 @@ addEventListener('keydown', e => { if (parent !== window && (e.key === 'PageUp' 
 })();
 </script>
 
-<div id="spiritVeil" style="position:fixed;inset:0;z-index:98;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#e9fdff 0%,#8ff1ff 30%,#26c6e6 70%,#0f86b4 100%);opacity:1;transition:opacity 1.5s cubic-bezier(.55,0,.35,1)"></div><script>requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{document.getElementById("spiritVeil").style.opacity="0"},250)}))</script>
+<div id="spiritVeil" style="position:fixed;inset:0;z-index:98;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#e9fdff 0%,#8ff1ff 30%,#26c6e6 70%,#0f86b4 100%);opacity:1;transition:opacity 1.5s cubic-bezier(.55,0,.35,1)"></div><script>requestAnimationFrame(()=>requestAnimationFrame(()=>{const v=document.getElementById("spiritVeil");if(window.__hcWait){addEventListener("message",e=>{if(e.data==="health:go"){window.__hcWait=false;v.style.transition="opacity .8s cubic-bezier(.4,0,.3,1)";v.style.opacity="0"}})}else setTimeout(()=>{v.style.opacity="0"},250)}))</script>
 <button id="cityNext" title="Back up to the street" style="position:fixed;right:22px;bottom:22px;z-index:99;width:58px;height:58px;border-radius:50%;border:0;background:rgba(20,18,34,.82);color:#fff;font:700 22px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer">▶</button>
 <script>document.getElementById('cityNext').addEventListener('click',e=>{e.stopPropagation();if(parent!==window)parent.postMessage('health:next','*')});</script>
