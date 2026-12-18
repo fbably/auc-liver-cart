@@ -100,8 +100,8 @@ HB.setAttribute('t0',new THREE.InstancedBufferAttribute(new Float32Array(hexes.m
 const hU={map:{value:mapT},u:{value:0}};
 const tiles=new THREE.Mesh(HB,new THREE.ShaderMaterial({uniforms:hU,
  vertexShader:`attribute vec2 ctr;attribute float t0;uniform float u;varying vec2 vUv;varying float vTop,vSh;
- void main(){float f=clamp((u-t0)/.04,0.,1.),c1=1.70158*1.6,c3=c1+1.,e=f<=0.?0.:1.+c3*pow(f-1.,3.)+c1*pow(f-1.,2.);
-  vec3 p=position;p.y+=-${HH/2}.+.6-(1.-e)*${HH+10}.;vec3 w=vec3(p.x+ctr.x,p.y,p.z+ctr.y);
+ void main(){float f=clamp((u-t0)/.085,0.,1.),c1=.5,c3=c1+1.,g=f*f*(3.-2.*f),e=f<=0.?0.:1.+c3*pow(g-1.,3.)+c1*pow(g-1.,2.);
+  vec3 p=position;p.y+=-${HH/2}.+.6-(1.-e)*${HH+4}.;vec3 w=vec3(p.x+ctr.x,p.y,p.z+ctr.y);
   vUv=vec2((w.x+1920.)/3840.,1.-(w.z+1080.)/2160.);vTop=normal.y>.5?1.:0.;vSh=.55+.45*max(0.,dot(normalize(normal),normalize(vec3(-.4,.6,.7))));
   gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.);}`,
  fragmentShader:`uniform sampler2D map;varying vec2 vUv;varying float vTop,vSh;
