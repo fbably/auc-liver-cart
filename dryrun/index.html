@@ -2,15 +2,15 @@
 <title>AUC talk · dry run</title>
 <style>html,body{margin:0;height:100%;background:#07060D;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
 #game{z-index:2}#intro{z-index:4;opacity:1}#les{z-index:1;opacity:1;visibility:hidden;pointer-events:none}</style></head><body>
-<iframe id="eng" title="The engine"></iframe><iframe id="game" title="The game"></iframe><iframe id="les" title="The lesson map" src="map.html?v=1797588431"></iframe><iframe id="intro" title="Opening" src="intro.html?v=1797588431"></iframe>
+<iframe id="eng" title="The engine"></iframe><iframe id="game" title="The game"></iframe><iframe id="les" title="The lesson map" src="map.html?v=1797589759"></iframe><iframe id="intro" title="Opening" src="intro.html?v=1797589759"></iframe>
 <script>
 // The whole talk in one page, three layers: the game, the lessons slide over it, and the engine underneath.
 // The engine loads while the class plays and waits, paused. Nothing reloads between parts, so every hand-off is seamless:
 // final board → lessons (soft cross-fade), lessons → the lift (the engine's first frame is the same slide, then the camera pulls back).
 const $=id=>document.getElementById(id),eng=$('eng'),game=$('game'),les=$('les'),intro=$('intro');let active=intro,busy=false;
-game.src=new URLSearchParams(location.search).get('game')||'game.html?host&v=1797588431';
+game.src=new URLSearchParams(location.search).get('game')||'game.html?host&v=1797589759';
 // On a laptop the engine loads straight away; on a phone or tablet it loads once the lessons slide is up, to save memory.
-const LITE=matchMedia('(pointer:coarse)').matches,loadEng=()=>{if(!eng.src)eng.src='engine.html?embed&v=1797588431'};if(!LITE)loadEng();
+const LITE=matchMedia('(pointer:coarse)').matches,loadEng=()=>{if(!eng.src)eng.src='engine.html?embed&v=1797589759'};if(!LITE)loadEng();
 const ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function fade(el,a,b,ms,done){const t0=performance.now();const st=n=>{const u=Math.min(1,(n-t0)/ms);el.style.opacity=a+(b-a)*ez(u);if(u<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
 const show=el=>{el.style.visibility='visible';el.style.pointerEvents='auto'},hide=el=>{el.style.visibility='hidden';el.style.pointerEvents='none'};
@@ -24,7 +24,15 @@ const stageFit=()=>{const k=Math.min(innerWidth/1600,innerHeight/900);return{k,o
 window.__raceXform=({x,y,k:sk,f})=>{const{k,ox,oy}=stageFit();game.style.transformOrigin=`${ox}px ${oy}px`;
   game.style.transform=`translate(${(x*k).toFixed(1)}px,${(y*k).toFixed(1)}px) scale(${sk.toFixed(4)}) translateY(${(450*k).toFixed(1)}px) perspective(${(2400*k).toFixed(0)}px) rotateX(${(90*f).toFixed(1)}deg) translateY(${(-450*k).toFixed(1)}px)`;
   game.style.visibility=f>=1?'hidden':'visible';game.style.boxShadow=sk<.999?'0 0 0 3px #f6cd58,0 18px 40px rgba(20,5,40,.6)':''};
-const gameBack=()=>{game.style.transform='';game.style.boxShadow='';game.style.visibility='visible';game.style.pointerEvents='auto'};
+// v4 (Faisal, 18 Dec): the race screen is the face of a building in the map's 3D scene. Each frame the map tells us the face's
+// four corners on screen (top-left, top-right, bottom-right, bottom-left) and we bend the live game onto them, so the real race is the building.
+window.__raceQuad=q=>{if(!q){game.style.visibility='hidden';return}const{k,ox,oy}=stageFit(),P=q.map(([x,y])=>[ox+x*k,oy+y*k]),W=1600*k,H=900*k;
+  const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=P,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;let g=0,h=0;
+  if(Math.abs(dx3)>1e-6||Math.abs(dy3)>1e-6){const den=dx1*dy2-dx2*dy1;g=(dx3*dy2-dx2*dy3)/den;h=(dx1*dy3-dx3*dy1)/den}
+  const a=(x1-x0+g*x1)/W,b=(x3-x0+h*x3)/H,d=(y1-y0+g*y1)/W,e=(y3-y0+h*y3)/H;g/=W;h/=H;
+  game.style.transformOrigin='0 0';game.style.clipPath=`inset(${oy}px ${ox}px)`;game.style.boxShadow='';game.style.visibility='visible';
+  game.style.transform=`matrix3d(${[a,d,0,g,b,e,0,h,0,0,1,0,x0,y0,0,1].map(v=>+v.toFixed(9)).join(',')}) translate(${-ox}px,${-oy}px)`};
+const gameBack=()=>{game.style.transform='';game.style.boxShadow='';game.style.clipPath='';game.style.visibility='visible';game.style.pointerEvents='auto'};
 window.__toLessons=()=>{if(busy)return;loadEng();show(map);map.style.opacity=1;game.style.pointerEvents='none';focus(map);try{map.contentWindow.__map.reset();map.contentWindow.__map.start()}catch(e){}};
 window.__mapBack=()=>{gameBack();focus(game);hide(map);try{map.contentWindow.__map.reset()}catch(e){}};
 // level 10: the engine takes over, Sakalans waiting switched off
