@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nu
  background:linear-gradient(90deg,#1b0b52,#2d0f86 50%,#1b0b52);border-top:5px solid #ffd21f;border-bottom:5px solid #ffd21f;box-shadow:0 20px 60px rgba(0,0,0,.5);
  display:flex;align-items:center;justify-content:center;gap:56px;font:900 50px Nunito;color:#fff2d6;letter-spacing:.01em}
 #strip b{color:#ffd21f}
+#sak{position:absolute;inset:0;opacity:0;pointer-events:none;background:#060610;overflow:hidden}#sak img{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:50% 50%}
 #end{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center}
 #end img{position:absolute;left:0;top:0;width:1600px;height:2100px;will-change:transform}
 #end .t1{position:absolute;left:0;right:0;top:250px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px;text-shadow:0 6px 30px rgba(20,5,40,.55)}
@@ -22,6 +23,7 @@ html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nu
 </style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head><body><div id="s">
 <canvas id="c3" width="1600" height="900"></canvas>
+<div id="sak"><img src="tex/sakalans_off.webp" alt=""></div>
 <div id="end"><img src="tex/clouds_tall.webp" alt=""><div class="t1"><span class="w">Thank</span> <span class="w y">you.</span></div><div class="t2"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome</span> <span class="w y">geeks!</span></div></div>
 <div id="strip"><span><b>50</b> streets.</span><span><b>50</b> lessons.</span><span><b>100</b> business topics.</span></div>
 </div>
@@ -58,9 +60,8 @@ const XS=2280-1920;let fz=-1e9;data.poly.forEach(([x,y])=>{if(Math.abs(x-2280)<2
  const m=new THREE.Mesh(new THREE.PlaneGeometry(600,D),new THREE.MeshBasicMaterial({map:t}));m.position.set(XS,-D/2,fz+4);scene.add(m);
  // a dark lip around the cut so it reads as a hole in the earth
  const lip=new THREE.Mesh(new THREE.PlaneGeometry(624,D),new THREE.MeshBasicMaterial({color:'#120a10'}));lip.position.set(XS,-D/2,fz+2);scene.add(lip)}
-data.pins.push([1,'Revenue vs profit',2167,307,0]);   // the hero sign the building turns into, with its title
 // the pins stand up as signposts
-const pins=data.pins.map(([n,t,x,y,b])=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F=40,num=String(n).padStart(2,'0');g.font=`900 ${F}px Nunito`;
+const pins=data.pins.map(([n,t,x,y])=>{const b=1;   /* every sign the same: a numbered badge, the same in every scene (Faisal, 18 Dec) */const c=document.createElement('canvas'),g=c.getContext('2d'),F=40,num=String(n).padStart(2,'0');g.font=`900 ${F}px Nunito`;
  const tw=b?0:Math.min(F*7.2,g.measureText(t).width),W=Math.ceil(F*2.2+(b?0:tw+F*.9)+16),H=Math.ceil(F*2.1),P=Math.ceil(F*2.6);c.width=W;c.height=H+P;
  g.fillStyle='#f6cd58';g.beginPath();g.roundRect(4,4,W-8,H-8,F*.4);g.fill();const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2e5bc0');gr.addColorStop(1,'#1d3a8f');g.fillStyle=gr;g.beginPath();g.roundRect(10,10,W-20,H-20,F*.3);g.fill();
  g.fillStyle='#ffd84d';g.fillRect(18,18,F*1.75,H-36);g.fillStyle='#14214f';g.font=`900 ${F}px Nunito`;g.textAlign='center';g.textBaseline='middle';g.fillText(num,18+F*.875,H/2+2);
@@ -191,14 +192,14 @@ const tiles=new THREE.Mesh(HB,new THREE.ShaderMaterial({uniforms:hU,
  #include <colorspace_fragment>
  }`}));
 tiles.frustumCulled=false;scene.add(tiles);window.__tileTest=async(url,c,sc)=>{const t=await tex(url);t.anisotropy=8;hU.tile.value=t;hU.tC.value.set(...c);hU.tS.value.set(...sc)};
-// once every tile is map side up, a flat copy of the map just under their faces fills the hairline seams between them
-const under=new THREE.Mesh(new THREE.PlaneGeometry(3840,2160),new THREE.MeshBasicMaterial({map:mapT,alphaTest:.5}));under.rotation.x=-Math.PI/2;under.position.y=HT-.8;under.visible=false;scene.add(under);
+// a flat copy of the map just under the tiles' faces: as the last tiles land it fades in part-way, so the hairlines soften
+const under=new THREE.Mesh(new THREE.PlaneGeometry(3840,2160),new THREE.MeshBasicMaterial({map:mapT,alphaTest:.5,transparent:true,opacity:0,depthWrite:false}));under.rotation.x=-Math.PI/2;under.position.y=HT-.8;under.visible=false;scene.add(under);
 
 // each sign pops when its tile has risen (never before the building has become sign 01)
 const reach=(x,z)=>{const d=Math.hypot(x-BX,z-BZ)+60;for(let u=.3;u<1;u+=.002)if(RAD(u)>=d)return u;return .82};
-const HERO=pins.length-1,POP=pins.map((s,i)=>i===HERO?.545:i===0?.76:Math.max(.57,reach(s.position.x,s.position.z))+rnd()*.03);
+const HERO=0,POP=pins.map((s,i)=>i===HERO?.545:Math.max(.57,reach(s.position.x,s.position.z))+rnd()*.03);
 // one at a time (Faisal, 18 Dec): never two signs together; each waits 50-130 ms after the one before it
-{const ms=1/(14*1000),ord=pins.map((s,i)=>i).filter(i=>i!==HERO&&i!==0).sort((a,b)=>POP[a]-POP[b]);let last=POP[HERO]+.01;
+{const ms=1/(14*1000),ord=pins.map((s,i)=>i).filter(i=>i!==HERO).sort((a,b)=>POP[a]-POP[b]);let last=POP[HERO]+.01;
  ord.forEach(i=>{POP[i]=Math.max(POP[i],last+(50+rnd()*80)*ms);last=POP[i]})}
 function climbFrame(u){
  const e=ss(seg(u,0,1)),D=Math.exp(Math.log(d0)+(Math.log(Htop)-Math.log(d0))*e);
@@ -207,10 +208,10 @@ function climbFrame(u){
  cam.position.set(T.x+D*cp*hx,T.y+D*sp,T.z+D*cp*hz);cam.up.set(-sp*hx,cp,-sp*hz);cam.lookAt(T);
  // the building pops: a squash, then it is gone and sign 01 springs up where it stood
  const b=seg(u,.5,.56);const sq=b<.5?1-.18*Math.sin(b*2*Math.PI/2):Math.max(0,1-eio((b-.5)*2));bld.scale.set(sq*(1+.12*(1-sq)),sq*(b<.5?(1-.25*b*2):1),sq);bld.visible=sq>.001;base.visible=u>.03;
- hU.u.value=u;under.visible=u>=.95;
+ hU.u.value=u;under.visible=u>.74;under.material.opacity=.7*ss(seg(u,.74,.98));   /* the hairlines between tiles soften gradually, never vanish (Faisal, 18 Dec) */
  side.transparent=true;side.opacity=seg(u,.62,.8);side.depthWrite=side.opacity>.99;
  const m=Math.pow(D/Htop,.5),big=1+1.5*(1-eio(seg(u,.55,.8)));
- pins.forEach((s,i)=>{const d=s.userData,k=boing(seg(u,POP[i],POP[i]+.035));s.visible=k>0;{const g=i===HERO?big:1;s.material.opacity=1;if(i===HERO)s.material.opacity=1-seg(u,.76,.81);if(i===0)s.material.opacity=seg(u,.76,.81);s.scale.set(d.W*d.k*.5*m*k*g,(d.H+d.P)*d.k*.5*m*k*g,1)}});
+ pins.forEach((s,i)=>{const d=s.userData,k=boing(seg(u,POP[i],POP[i]+.035));s.visible=k>0;{const g=i===HERO?big:1;s.material.opacity=1;s.scale.set(d.W*d.k*.5*m*k*g,(d.H+d.P)*d.k*.5*m*k*g,1)}});
  strip(eio(seg(u,.9,.97)));stripEl.style.setProperty('--y',0);R.render(scene,cam);quad()}
 
 const stripEl=document.getElementById('strip'),strip=v=>{stripEl.style.setProperty('--s',v.toFixed(3));};
@@ -247,7 +248,7 @@ const SZ=1920*VK;
  const tun=new THREE.Mesh(new THREE.CylinderGeometry(RDw+1,RDw+1,48,128,1,true),tunM);tun.rotation.x=Math.PI/2;tun.position.z=-24;vault.add(tun)}
 // the room inside: a soft purple glow at the back of the tunnel
 const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),r=g.createRadialGradient(512,512,0,512,512,512);
- r.addColorStop(0,'#2e0d64');r.addColorStop(.6,'#2a0b5c');r.addColorStop(1,'#260a54');g.fillStyle=r;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+ r.addColorStop(0,'#0c0d26');r.addColorStop(.6,'#090a1c');r.addColorStop(1,'#060612');   /* Sakalans' own dark (Faisal, 18 Dec) */g.fillStyle=r;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 const glowM=new THREE.MeshBasicMaterial({map:glowT,color:'#000'}),glow=new THREE.Mesh(new THREE.CircleGeometry(RDw+2,96),glowM);glow.position.z=-47;vault.add(glow);
 const spill=new THREE.PointLight('#5a26b4',0,500,1.4);spill.position.set(0,0,-30);vault.add(spill);
 // the leaf: hinged on the left, swinging out towards the camera
@@ -274,8 +275,8 @@ function camAt(q){const e1=ss(seg(q,0,.74)),e2=ss(seg(q,.6,1));
  const dz=(ZF+1500-(ZF+16))*e2;P.z-=dz;T.z-=dz;P.y+=(YD-P.y)*e2*.0;
  const U=V(0,0,-1).lerp(V(0,1,0),ss(seg(t,0,.25))).normalize();cam.position.copy(P);cam.up.copy(U);cam.lookAt(T)}
 const SR=795,EP=V(0,0,fz);   // the strip's resting centre on screen; the edge of the board it rides on
-let E0=null;function dropFrame(q){if(E0===null){camAt(0);cam.updateMatrixWorld();E0=(1-EP.clone().project(cam).y)*450}camAt(q);vaultAt(q);bld.visible=false;hU.u.value=9;under.visible=true;side.opacity=1;side.depthWrite=true;
- pins.forEach((s,i)=>{const d=s.userData;s.visible=i!==HERO;s.scale.set(d.W*d.k*.5,(d.H+d.P)*d.k*.5,1);s.material.opacity=1-seg(q,.12,.3)});
+let E0=null;function dropFrame(q){if(E0===null){camAt(0);cam.updateMatrixWorld();E0=(1-EP.clone().project(cam).y)*450}camAt(q);vaultAt(q);bld.visible=false;hU.u.value=9;under.visible=true;under.material.opacity=.7;side.opacity=1;side.depthWrite=true;
+ pins.forEach((s,i)=>{const d=s.userData;s.visible=true;s.scale.set(d.W*d.k*.5,(d.H+d.P)*d.k*.5,1);s.material.opacity=1-seg(q,.12,.3)});
  cam.updateMatrixWorld();const e=EP.clone().project(cam),ey=(1-e.y)*450,e0=E0;
  strip(EXITING?0:1-ss(seg(q,0,.06)));stripEl.style.setProperty('--y',0);   /* the strip fades as the descent begins and never comes back */R.render(scene,cam)}
 
@@ -305,16 +306,21 @@ const CLIMB=14,DROP=18;let P=0,Q=0,phase='pre',raf=0;
 function run(dur,from,to,set,done){cancelAnimationFrame(raf);const t0=performance.now(),d=dur*Math.abs(to-from);(function f(n){const u=d?Math.min(1,(n-t0)/1000/d):1,v=from+(to-from)*u;set(v);if(u<1)raf=requestAnimationFrame(f);else done&&done()})(t0)}
 const setP=v=>{P=v;climbFrame(v)},setQ=v=>{Q=v;dropFrame(v)};
 function next(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='end'&&!EMB){exit();return}   /* on its own, a third press plays the exit */if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
- if(phase==='top'){phase='down';run(DROP,0,1,setQ,()=>{phase='end';try{if(EMB)parent.__mapDone()}catch(e){}});return}}
-function back(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);phase='top';setP(1);return}
+ if(phase==='top'){phase='down';run(DROP,0,1,setQ,()=>{phase='end';if(EMB){try{parent.__mapDone()}catch(e){}}else sakIn()});return}}
+function back(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);sakEl.style.opacity=0;phase='top';setP(1);return}
  if(phase==='top'||phase==='climb'){phase='rewind';run(CLIMB*.5,P,0,setP,()=>{phase='pre';try{if(EMB)parent.__mapBack()}catch(e){}});return}
  if(phase==='pre'){try{if(EMB)parent.__mapBack()}catch(e){}}}
 if(!EMB)addEventListener('pointerdown',e=>{e.clientX<innerWidth*.2?back():next()});
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}});
 const EXITDROP=13,SKY=17;
-function exit(){cancelAnimationFrame(raf);exitReset();EXITING=true;phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}
-window.__map={exit,stop:()=>cancelAnimationFrame(raf),sky:skyFrame,get phase(){return phase},get POP(){return POP},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
- reset:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();phase='top';setP(1)}};
+// standalone (Faisal, 18 Dec): the map page ends where the show does, on Sakalans powered down: far off in the dark, flown in, slow-fast-slow
+const sakEl=document.getElementById('sak'),sakImg=sakEl.querySelector('img');
+const sakAt=v=>{sakEl.style.opacity=Math.min(1,v*6).toFixed(3);sakImg.style.transform=`scale(${(.16+.84*ss(v)).toFixed(4)})`};
+function sakIn(){run(4.5,0,1,sakAt)}
+
+function exit(){cancelAnimationFrame(raf);exitReset();EXITING=true;if(!EMB){const o=+sakEl.style.opacity||0;if(o>0){let t0=performance.now();(function f(n){const v=Math.max(0,1-(n-t0)/1400);sakEl.style.opacity=(o*v).toFixed(3);if(v>0)requestAnimationFrame(f)})(t0)}}phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}
+window.__map={sak:sakAt,exit,stop:()=>cancelAnimationFrame(raf),sky:skyFrame,get phase(){return phase},get POP(){return POP},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
+ reset:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();sakEl.style.opacity=0;phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();sakEl.style.opacity=0;phase='top';setP(1)}};
 window.__m3={frame:dropFrame};
 setP(0);document.body.dataset.ready='1';
 </script>
