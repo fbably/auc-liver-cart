@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50 streets, 50 lessons · Egyptian Tycoon</title>
+<style>@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}</style>
+<style>
+/* After the last race (Faisal, 17 Dec): the camera rises off the race screen, which becomes pin 01 in Shubra; it keeps climbing
+   over Cairo and on until all of Egypt is in view, the 50 lessons popping up as their streets come into sight. */
+html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nunito,sans-serif}
+#s{width:1600px;height:900px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#5a1aa8,#2a0b5c 75%)}
+#world{position:absolute;left:0;top:0;width:3840px;height:2160px;transform-origin:0 0;will-change:transform}
+#world img.map{position:absolute;left:0;top:0;width:3840px;height:2160px}
+#race{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;box-shadow:0 0 0 3px #f6cd58,0 18px 40px rgba(20,5,40,.6);border-radius:6px;will-change:transform,opacity}
+#pins{position:absolute;inset:0;pointer-events:none}
+#c3{position:absolute;left:0;top:0;width:1600px;height:900px;opacity:0;pointer-events:none}
+/* the point of the map (Faisal, 18 Dec) */
+#msg{position:absolute;left:0;right:0;top:26px;text-align:center;color:#fff6e0;opacity:0;pointer-events:none;text-shadow:0 4px 18px rgba(20,5,40,.6)}
+#msg .m1{font:900 54px/1 Nunito;letter-spacing:-.5px}#msg .m1 b{color:#ffd84d}#msg .m1 span{color:#b99cff;margin:0 .1em}
+#msg .m2{font:800 21px/1.3 Nunito;color:#d6c5f7;margin-top:8px}
+#leads{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+.pin{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform,opacity}
+.pin .sign{position:relative;display:flex;align-items:center;gap:.55em;padding:.42em .9em .42em .42em;border-radius:.42em;color:#fff6e0;
+ background:linear-gradient(180deg,#2e5bc0,#1d3a8f);box-shadow:0 0 0 .12em #1a2f70,0 0 0 .26em #f6cd58,0 .55em .6em -.1em rgba(20,5,40,.55),inset 0 0 0 .1em rgba(255,240,200,.35);
+ font-weight:900;font-size:1em;line-height:1.02;white-space:nowrap}
+.pin .sign:before,.pin .sign:after{content:"";position:absolute;width:.32em;height:.32em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a3,#c8901e);top:.22em;left:.22em;box-shadow:calc(100% * 0) 0 0}
+.pin .sign:after{left:auto;right:.22em}
+.pin .n{display:grid;place-items:center;min-width:1.75em;height:1.75em;border-radius:.2em;background:#ffd84d;color:#14214f;font-size:1em;font-weight:900;letter-spacing:-.02em;flex:none}
+.pin .t{font-size:.86em;max-width:8.2em;white-space:normal;overflow:hidden}
+.pin .tail{position:absolute;left:50%;bottom:-.78em;width:1.1em;height:.8em;transform:translateX(-50%);background:#f6cd58;clip-path:polygon(0 0,100% 0,50% 100%)}
+.pin .tail:after{content:"";position:absolute;left:.2em;right:.2em;top:0;height:.55em;background:#1d3a8f;clip-path:polygon(0 0,100% 0,50% 100%)}
+.pin .dot{position:absolute;left:50%;bottom:-1.02em;width:1.3em;height:.38em;transform:translateX(-50%);border-radius:50%;background:rgba(20,5,40,.45)}
+</style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head><body><div id="s">
+<div id="world"><img class="map" src="tex/egypt_map.webp" alt="Map of Egypt"></div>
+<svg id="leads" viewBox="0 0 1600 900"></svg>
+<div id="pins"></div>
+<img id="race" src="tex/race_day3.webp" alt="">
+<canvas id="c3" width="1600" height="900"></canvas>
+<div id="msg"><div class="m1"><b>50</b> streets <span>·</span> <b>100</b> top topics</div><div class="m2">Business, economics, finance and management. An MBA, one street at a time.</div></div>
+</div>
+<script>
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);const s=document.getElementById('s');s.style.transform=`scale(${k})`;s.style.left=(innerWidth-1600*k)/2+'px';s.style.top=(innerHeight-900*k)/2+'px'}addEventListener('resize',fit);fit();
+const $=id=>document.getElementById(id);
+// the 50 streets (curriculum v4), placed on the map: Cairo's districts round the city, the rest where they are in Egypt
+const L=[[1,'Revenue vs profit',2150,372],[2,'How much to buy',2310,318],[3,'Perceived value',2415,452],[4,'Learning curve',1905,430],[5,'Free vs paid marketing',2210,336],
+[6,'Fair pay',2325,455],[7,'Break-even',2265,478],[8,'Price elasticity',1560,1040],[9,'Value proposition',2262,566],[10,'Opportunity cost',1712,140],
+[11,'Willingness to pay',1870,622],[12,'Segmentation',2120,300],[13,'Reference prices',2462,566],[14,'Contribution margin',1800,602],[15,'Stockout costs',1828,660],
+[16,'Division of labour',1560,640],[17,'Cost of turnover',2700,602],[18,'Fixed vs variable',2470,1130],[19,'Brand equity',1795,540],[20,'Theory of constraints',690,175],
+[21,'Capacity planning',2200,470],[22,'Training pays',2300,400],[23,'Expectations',2240,625],[24,'Motivation',2232,432],[25,'Marketing ROI',2685,362],
+[26,'Word of mouth',2300,692],[27,'Service quality',2000,432],[28,'Return on investment',255,262],[29,'Working capital',1860,532],[30,'Diseconomies of scale',2790,560],
+[31,'Positioning',2600,385],[32,'Net profit margin',1882,500],[33,'Capacity utilisation',2382,486],[34,'Channel economics',2520,1660],[35,'Service recovery',2650,425],
+[36,'Online ratings',1905,565],[37,'Team mix',1400,560],[38,'Expected value',385,305],[39,'Paying above the market',2055,560],[40,'Capital allocation',2012,470],
+[41,'The 4Ps',2160,505],[42,'Price fairness',2022,522],[43,'Incremental profit',2620,472],[44,'Keeping your veterans',2432,512],[45,'Differentiation',2580,560],
+[46,'Inflation',515,292],[47,'Resilience',2660,522],[48,'Substitutes',2990,950],[49,'Key-person risk',1102,770],[50,'The grand case',1232,560]];
+const CAIRO=n=>{const p=L[n-1];return p[2]>1750&&p[2]<2760&&p[3]>280&&p[3]<720};
+// camera: from the race screen lying over Shubra to all of Egypt
+const S0=1.55,S1=.345,C0=[2150,300],C1=[1920,900];   // all of Egypt, with room above for the pins
+const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,cl=u=>Math.max(0,Math.min(1,u)),seg=(t,a,b)=>cl((t-a)/(b-a));
+function cam(p){const e=eio(p),s=Math.exp(Math.log(S0)+(Math.log(S1)-Math.log(S0))*e),k=cl((Math.log(S0)-Math.log(s))/(Math.log(S0)-Math.log(S1)));
+ const c=[C0[0]+(C1[0]-C0[0])*Math.pow(k,1.6),C0[1]+(C1[1]-C0[1])*Math.pow(k,1.6)];return{s,c,k}}
+// final layout: Cairo's lessons gather as number badges round the city, the rest keep their titles; nothing overlaps
+const FS=S1,pins=L.map(([n,t,x,y])=>{const d=document.createElement('div');d.className='pin';d.innerHTML=`<div class="sign"><span class="n">${String(n).padStart(2,'0')}</span><span class="t">${t}</span></div><div class="tail"></div><div class="dot"></div>`;$('pins').appendChild(d);return{n,t,x,y,d,cairo:CAIRO(n)}});
+// Cairo's badges settle in a tight cluster over the city, each as close to its street as room allows; titled pins stay put
+{pins.forEach(p=>{p.fx=p.x;p.fy=p.y});const cai=pins.filter(p=>p.cairo),fixed=pins.filter(p=>!p.cairo),B=44/FS;
+ for(let it=0;it<400;it++){cai.forEach(a=>{a.fx+=(a.x-a.fx)*.02;a.fy+=(a.y-a.fy)*.02;
+   cai.forEach(b=>{if(a===b)return;const dx=a.fx-b.fx,dy=a.fy-b.fy,d=Math.hypot(dx,dy)||.01;if(d<B){const f=(B-d)/2/d;a.fx+=dx*f;a.fy+=dy*f;b.fx-=dx*f;b.fy-=dy*f}});
+   fixed.forEach(b=>{const w=(2.6+Math.min(8.2,b.t.length*.5))*13/FS*.5+B*.5,h=1.5*B;const dx=a.fx-b.x,dy=a.fy-(b.y-h*.6);if(Math.abs(dx)<w&&Math.abs(dy)<h*.6){if(w-Math.abs(dx)<h*.6-Math.abs(dy))a.fx=b.x+Math.sign(dx||1)*w;else a.fy=b.y-h*.6+Math.sign(dy||1)*h*.6}})})}}
+// when each pin pops: number order along the climb, but never before its street is in view
+const POP=pins.map(p=>{let t=.17+(p.n-1)/49*.72;for(let q=0;q<=1;q+=.01){const{s,c}=cam(q),X=800+(p.x-c[0])*s,Y=450+(p.y-c[1])*s;if(X>60&&X<1540&&Y>90&&Y<880){t=Math.max(t,q);break}}return t});
+POP[0]=.16;   // 01 is the race screen itself
+function frame(p){const{s,c,k}=cam(p);$('world').style.transform=`translate(${800-c[0]*s}px,${450-c[1]*s}px) scale(${s})`;
+ const g=seg(k,.6,.95);let lines='',placed=[];
+ // Cairo's gathered badges claim their room first, then each pin by number takes a title if it fits
+ const ord=pins.map((P,i)=>i).sort((a,b)=>((pins[b].cairo&&g>.4)-(pins[a].cairo&&g>.4))||a-b);
+ ord.forEach(i=>{const P=pins[i];const u=cl((p-POP[i])/.06),pop=u<=0?0:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2);   // pop with a little overshoot
+  const gx=P.x+(P.fx-P.x)*eio(g),gy=P.y+(P.fy-P.y)*eio(g);
+  let want=P.cairo?eio(g):0;if(pop>0&&want>.5){const X0=800+(gx-c[0])*s,Y0=450+(gy-c[1])*s,sz=13;placed.push([X0-sz*1.3,Y0-sz*3,X0+sz*1.3,Y0])}
+  if(pop>0&&want<1){const X0=800+(gx-c[0])*s,Y0=450+(gy-c[1])*s,sz=Math.max(13,Math.min(30,9+11*Math.log2(s/S1+1))),W=sz*(2.4+Math.min(8.2,P.t.length*.5)),H=sz*2.9;
+   const r=[X0-W/2,Y0-H,X0+W/2,Y0];if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])){want=Math.max(want,1);placed.push([X0-sz,Y0-H,X0+sz,Y0])}else placed.push(r)}
+  P.b=window.__live&&P.b!=null?P.b+(want-P.b)*.18:want;const badge=P.b,fx=gx,fy=gy;
+  const X=800+(fx-c[0])*s,Y=450+(fy-c[1])*s,size=Math.max(13,Math.min(30,9+11*Math.log2(s/S1+1)))*(1-.25*badge);
+  P.sx=X;P.sy=Y;P.sz=size;  P.d.style.fontSize=size.toFixed(1)+'px';P.d.style.opacity=pop>0?1:0;
+  const tt=P.d.querySelector('.t');tt.style.maxWidth=(8.2*(1-badge)).toFixed(2)+'em';tt.style.opacity=(1-badge).toFixed(2);P.d.querySelector('.sign').style.gap=(.55*(1-badge)).toFixed(2)+'em';P.d.querySelector('.sign').style.paddingRight=(.42+.48*(1-badge)).toFixed(2)+'em';
+  const w=P.d.offsetWidth,h=P.d.offsetHeight;const fl=i===0?-90*(1-eio(seg(p,.16,.215))):0;P.d.style.transform=`translate(${(X-w/2).toFixed(1)}px,${(Y-h-size*1.02).toFixed(1)}px) perspective(600px) rotateX(${fl.toFixed(1)}deg) scale(${pop.toFixed(3)})`;
+  if(badge>.05&&pop>0){const tx=800+(P.x-c[0])*s,ty=450+(P.y-c[1])*s;lines+=`<path d="M${X.toFixed(1)} ${Y.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="#ffd84d" stroke-width="1.4" opacity="${(.7*badge).toFixed(2)}"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2.6" fill="#ffd84d" opacity="${badge.toFixed(2)}"/>`}});
+ $('leads').innerHTML=lines;{const m=eio(seg(p,.9,1));$('msg').style.opacity=m.toFixed(3);$('msg').style.transform=`translateY(${(-16*(1-m)).toFixed(1)}px)`}
+ // the race screen rises off the street and shrinks into pin 01
+ // then flips over like a card, with pin 01 on its back
+ {const P=pins[0],u=eio(seg(p,0,.13)),f=Math.pow(seg(p,.13,.16),1.6);
+  const tw=P.sz*9.5,th=tw*9/16,tx=P.sx-tw/2,ty=P.sy-P.sz*1.1-th;
+  const w=1600+(tw-1600)*u,x=tx*u,y=ty*u,k=w/1600;
+  if(EMB){try{parent.__raceXform({x,y,k,f})}catch(e){}$('race').style.display='none'}
+  else{$('race').style.transformOrigin='0 0';$('race').style.transform=`translate(${x.toFixed(1)}px,${(y).toFixed(1)}px) scale(${k.toFixed(4)}) translateY(450px) perspective(2400px) rotateX(${(90*f).toFixed(1)}deg) translateY(-450px)`;$('race').style.opacity=f>=1?0:1}}}
+const EMB=window.parent!==window&&(()=>{try{return!!parent.__raceXform}catch(e){return false}})();
+// playback (Faisal, 18 Dec): the click that leaves the last race starts the climb; the next click turns the map into a game piece
+// and drops down the shaft to level 10, then the engine takes over
+const CLIMB=9,DROP=7.2;let P=0,Q=0,phase='pre',raf=0;window.__live=1;
+function run(dur,from,to,set,done){cancelAnimationFrame(raf);const t0=performance.now(),d=dur*Math.abs(to-from);(function f(n){const u=d?Math.min(1,(n-t0)/1000/d):1,v=from+(to-from)*u;set(v);if(u<1)raf=requestAnimationFrame(f);else done&&done()})(t0)}
+const setP=v=>{P=v;frame(v)},setQ=v=>{Q=v;window.__m3&&window.__m3.frame(v);$('c3').style.opacity=Math.min(1,v/.06).toFixed(3);['world','pins','leads'].forEach(id=>$(id).style.opacity=v>=.06?0:1);$('msg').style.opacity=(1-Math.min(1,v/.06)).toFixed(3)};
+function next(){if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
+ if(phase==='top'&&window.__m3){phase='down';run(DROP,0,1,setQ,()=>{phase='end';try{if(EMB)parent.__mapDone()}catch(e){}});return}}
+function back(){if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);phase='top';setQ(0);$('c3').style.opacity=0;setP(1);return}
+ if(phase==='top'||phase==='climb'){phase='rewind';run(CLIMB*.5,P,0,setP,()=>{phase='pre';try{if(EMB)parent.__mapBack()}catch(e){}});return}
+ if(phase==='pre'){try{if(EMB)parent.__mapBack()}catch(e){}}}
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}});
+window.__map={get phase(){return phase},set:p=>frame(p),down:q=>{frame(1);setQ(q)},POP,start:()=>{if(phase==='pre')next()},reset:()=>{cancelAnimationFrame(raf);phase='pre';setQ(0);$('c3').style.opacity=0;setP(0)},toTop:()=>{cancelAnimationFrame(raf);phase='top';setQ(0);$('c3').style.opacity=0;setP(1)}};frame(0);
+</script>
+<script type="module">
+// The lesson map as a game piece (Faisal, 18 Dec): from straight above it tilts into a solid board standing on its own block of earth,
+// the pins stand up as little signposts, then the camera drops down the face of the block into the shaft and stops at level 10.
+import * as THREE from 'three';
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c3'),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(1600,900,false);R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,16/9,10,40000);
+scene.add(new THREE.HemisphereLight('#fff4e0','#3a2050',1.1));const sun=new THREE.DirectionalLight('#fff1d6',1.6);sun.position.set(-1500,3000,4000);scene.add(sun);
+const D=4300,LV=n=>-(260+n*360);   // depth of the block; level n's floor
+const data=await (await fetch('tex/map3d.json')).json();
+await document.fonts.load('900 40px Nunito');
+const TL=new THREE.TextureLoader(),tex=u=>new Promise(r=>TL.load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)}));
+const [mapT,earthT]=await Promise.all([tex('tex/egypt_map_cut.webp'),tex('tex/strata.webp')]);
+// the board: the map's outline extruded down into a block of earth
+const sh=new THREE.Shape(data.poly.map(([x,y])=>new THREE.Vector2(x-1920,-(y-1080))));
+const geo=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false,steps:1});
+mapT.repeat.set(1/3840,1/2160);mapT.offset.set(.5,.5);
+earthT.wrapS=THREE.MirroredRepeatWrapping;earthT.repeat.set(1/2400,1);
+// the earth wraps the sides: along the edge across, top of the image at the map, bottom at the foot of the block
+{const P=geo.attributes.position,N=geo.attributes.normal,U=geo.attributes.uv,g1=geo.groups.find(g=>g.materialIndex===1);
+ for(let i=g1.start;i<g1.start+g1.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),nx=N.getX(i),ny=N.getY(i);U.setXY(i,(Math.abs(nx)>Math.abs(ny)?y:x),z/D)}U.needsUpdate=true}
+const top=new THREE.MeshBasicMaterial({map:mapT,transparent:true}),side=new THREE.MeshLambertMaterial({map:earthT});
+const block=new THREE.Mesh(geo,[top,side]);block.rotation.x=-Math.PI/2;block.position.y=-D;scene.add(block);
+// the shaft, cut into the front face below Cairo
+const XS=2280-1920;let fz=-1e9;data.poly.forEach(([x,y])=>{if(Math.abs(x-2280)<260)fz=Math.max(fz,y-1080)});
+{const c=document.createElement('canvas');c.width=512;c.height=4096;const g=c.getContext('2d'),k=4096/D;
+ const gr=g.createLinearGradient(0,0,512,0);[[0,'#4a4262'],[.04,'#6e6690'],[.08,'#2a2042'],[.5,'#3a2c60'],[.92,'#2a2042'],[.96,'#6e6690'],[1,'#4a4262']].forEach(([o,cl])=>gr.addColorStop(o,cl));g.fillStyle=gr;g.fillRect(0,0,512,4096);
+ g.fillStyle='rgba(255,255,255,.05)';for(let y=0;y<4096;y+=36)g.fillRect(0,y,512,2);
+ [[86,14],[412,14]].forEach(([x,w])=>{const r=g.createLinearGradient(x,0,x+w,0);r.addColorStop(0,'#c3bcdc');r.addColorStop(.6,'#6a6388');r.addColorStop(1,'#3a3354');g.fillStyle=r;g.fillRect(x,0,w,4096)});
+ for(let n=1;n<=10;n++){const y=-LV(n)*k;g.fillStyle='#8e86a8';g.fillRect(0,y,512,10);g.fillStyle='#ffd84d';g.strokeStyle='#1d3a8f';g.lineWidth=5;
+  const txt=`LEVEL ${n}`;g.font='900 34px Nunito';const w=g.measureText(txt).width+30;g.beginPath();g.roundRect(30,y-58,w,46,8);g.fill();g.stroke();g.fillStyle='#14214f';g.fillText(txt,45,y-23);
+  g.fillStyle='#7cf0ff';g.shadowColor='#7cf0ff';g.shadowBlur=24;g.beginPath();g.arc(470,y-36,9,0,7);g.fill();g.shadowBlur=0}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(600,D),new THREE.MeshBasicMaterial({map:t}));m.position.set(XS,-D/2,fz+4);scene.add(m);
+ // a dark lip around the cut so it reads as a hole in the earth
+ const lip=new THREE.Mesh(new THREE.PlaneGeometry(660,D),new THREE.MeshBasicMaterial({color:'#1a0e1e'}));lip.position.set(XS,-D/2,fz+2);scene.add(lip)}
+// the pins stand up as signposts
+const pins=data.pins.map(([n,t,x,y,b])=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F=40,num=String(n).padStart(2,'0');g.font=`900 ${F}px Nunito`;
+ const tw=b?0:Math.min(F*7.2,g.measureText(t).width),W=Math.ceil(F*2.2+(b?0:tw+F*.9)+16),H=Math.ceil(F*2.1),P=Math.ceil(F*2.6);c.width=W;c.height=H+P;
+ g.fillStyle='#f6cd58';g.beginPath();g.roundRect(4,4,W-8,H-8,F*.4);g.fill();const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2e5bc0');gr.addColorStop(1,'#1d3a8f');g.fillStyle=gr;g.beginPath();g.roundRect(10,10,W-20,H-20,F*.3);g.fill();
+ g.fillStyle='#ffd84d';g.fillRect(18,18,F*1.75,H-36);g.fillStyle='#14214f';g.font=`900 ${F}px Nunito`;g.textAlign='center';g.textBaseline='middle';g.fillText(num,18+F*.875,H/2+2);
+ if(!b){g.fillStyle='#fff6e0';g.textAlign='left';g.font=`900 ${F*.86}px Nunito`;g.fillText(t,18+F*1.75+F*.5,H/2+2,tw)}
+ g.fillStyle='#6b5a3a';g.fillRect(W/2-5,H-6,10,P);g.fillStyle='rgba(20,5,40,.45)';g.beginPath();g.ellipse(W/2,H+P-8,F*.6,F*.18,0,0,7);g.fill();
+ const tt=new THREE.CanvasTexture(c);tt.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tt,transparent:true,depthWrite:false}));
+ const k=(b?31:30)/.345/F*.92;sp.scale.set(W*k*.5,(H+P)*k*.5,1);sp.center.set(.5,8/(H+P));sp.position.set(x-1920,0,y-1080);sp.userData={W,H,P,k};scene.add(sp);return sp});
+// camera: straight above (as the 2D map) → tilted board → down the face of the block to level 10
+const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,cl=u=>Math.max(0,Math.min(1,u)),seg=(t,a,b)=>cl((t-a)/(b-a)),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const Htop=(900/.345)/2/Math.tan(15*Math.PI/180),K=[
+ {p:V(0,Htop,-180),t:V(0,0,-180),u:V(0,0,-1)},
+ {p:V(0,2350,4300),t:V(0,-420,0),u:V(0,1,0)},
+ {p:V(XS,-1500,fz+3200),t:V(XS,-2100,fz),u:V(0,1,0)},
+ {p:V(XS,LV(10)+160,fz+1650),t:V(XS,LV(10)+90,fz),u:V(0,1,0)}];
+function camAt(q){const a=eio(seg(q,0,.42)),b=eio(seg(q,.5,1));let P,T,U;
+ if(q<.5){P=K[0].p.clone().lerp(K[1].p,a);T=K[0].t.clone().lerp(K[1].t,a);U=K[0].u.clone().lerp(K[1].u,eio(seg(q,0,.25))).normalize()}
+ else{const m=b<.5?0:1,u=b<.5?b*2:(b-.5)*2,e=u;P=b<.5?K[1].p.clone().lerp(K[2].p,eio(b*2)):K[2].p.clone().lerp(K[3].p,eio((b-.5)*2));T=b<.5?K[1].t.clone().lerp(K[2].t,eio(b*2)):K[2].t.clone().lerp(K[3].t,eio((b-.5)*2));U=V(0,1,0)}
+ cam.position.copy(P);cam.up.copy(U);cam.lookAt(T)}
+function frame(q){camAt(q);const st=eio(seg(q,.05,.4));pins.forEach((s,i)=>{const d=s.userData;s.material.opacity=1-seg(q,.55,.7)});R.render(scene,cam)}
+window.__m3={frame};frame(0);document.body.dataset.ready='1';
+</script>
+</body></html>
