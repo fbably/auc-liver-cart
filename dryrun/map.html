@@ -24,7 +24,7 @@ function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);const s=documen
 <script type="module">
 // The lesson map as a game piece (Faisal, 18 Dec): from straight above it tilts into a solid board standing on its own block of earth,
 // the pins stand up as little signposts, then the camera drops down the face of the block into the shaft and stops at level 10.
-import * as THREE from 'three';
+import * as THREE from 'three';import {RoomEnvironment} from './lib/RoomEnvironment.js';
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c3'),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(1600,900,false);R.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,16/9,10,40000);
 scene.add(new THREE.HemisphereLight('#fff4e0','#3a2050',1.1));const sun=new THREE.DirectionalLight('#fff1d6',1.6);sun.position.set(-1500,3000,4000);scene.add(sun);
@@ -45,17 +45,11 @@ const top=new THREE.MeshBasicMaterial({color:'#2a0b5c'})/* the floor is our purp
 const block=new THREE.Mesh(geo,[top,side]);block.rotation.x=-Math.PI/2;block.position.y=-D;scene.add(block);
 // the shaft, cut into the front face below Cairo
 const XS=2280-1920;let fz=-1e9;data.poly.forEach(([x,y])=>{if(Math.abs(x-2280)<260)fz=Math.max(fz,y-1080)});
-{const c=document.createElement('canvas');c.width=512;c.height=4096;const g=c.getContext('2d'),k=4096/D;
- const gr=g.createLinearGradient(0,0,512,0);[[0,'#4a4262'],[.04,'#6e6690'],[.08,'#2a2042'],[.5,'#3a2c60'],[.92,'#2a2042'],[.96,'#6e6690'],[1,'#4a4262']].forEach(([o,cl])=>gr.addColorStop(o,cl));g.fillStyle=gr;g.fillRect(0,0,512,4096);
- g.fillStyle='rgba(255,255,255,.05)';for(let y=0;y<4096;y+=36)g.fillRect(0,y,512,2);
- [[86,14],[412,14]].forEach(([x,w])=>{const r=g.createLinearGradient(x,0,x+w,0);r.addColorStop(0,'#c3bcdc');r.addColorStop(.6,'#6a6388');r.addColorStop(1,'#3a3354');g.fillStyle=r;g.fillRect(x,0,w,4096)});
- for(let n=1;n<=10;n++){const y=-LV(n)*k;g.fillStyle='#8e86a8';g.fillRect(0,y,512,10);g.fillStyle='#ffd84d';g.strokeStyle='#1d3a8f';g.lineWidth=5;
-  const txt=`LEVEL ${n}`;g.font='900 34px Nunito';const w=g.measureText(txt).width+30;g.beginPath();g.roundRect(30,y-58,w,46,8);g.fill();g.stroke();g.fillStyle='#14214f';g.fillText(txt,45,y-23);
-  g.fillStyle='#7cf0ff';g.shadowColor='#7cf0ff';g.shadowBlur=24;g.beginPath();g.arc(470,y-36,9,0,7);g.fill();g.shadowBlur=0}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+{// photoreal (Faisal, 18 Dec): a concrete-lined lift shaft with steel guide rails, a steel beam at each floor and stencilled level marks
+ const t=await tex('tex/shaft.webp');t.anisotropy=8;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(600,D),new THREE.MeshBasicMaterial({map:t}));m.position.set(XS,-D/2,fz+4);scene.add(m);
  // a dark lip around the cut so it reads as a hole in the earth
- const lip=new THREE.Mesh(new THREE.PlaneGeometry(660,D),new THREE.MeshBasicMaterial({color:'#1a0e1e'}));lip.position.set(XS,-D/2,fz+2);scene.add(lip)}
+ const lip=new THREE.Mesh(new THREE.PlaneGeometry(624,D),new THREE.MeshBasicMaterial({color:'#120a10'}));lip.position.set(XS,-D/2,fz+2);scene.add(lip)}
 data.pins.push([1,'Revenue vs profit',2167,307,0]);   // the hero sign the building turns into, with its title
 // the pins stand up as signposts
 const pins=data.pins.map(([n,t,x,y,b])=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F=40,num=String(n).padStart(2,'0');g.font=`900 ${F}px Nunito`;
@@ -137,23 +131,67 @@ function quad(){if(!EMB)return;bld.updateMatrixWorld();let ok=bld.visible,pts=[]
  for(const c of FC){const v=c.clone().applyMatrix4(bld.matrixWorld);const w=v.clone().applyMatrix4(cam.matrixWorldInverse);if(w.z>-1)ok=false;v.project(cam);pts.push([(v.x+1)*800,(1-v.y)*450])}
  if(ok){let a=0;for(let i=0;i<4;i++){const[p,q]=[pts[i],pts[(i+1)%4]];a+=p[0]*q[1]-q[0]*p[1]}if(a<=40)ok=false}
  try{parent.__raceQuad(ok?pts:null)}catch(e){}}
-// camera: straight above (as the 2D map) → tilted board → down the face of the block to level 10
-const K=[
- {p:V(0,Htop,-180),t:V(0,0,-180),u:V(0,0,-1)},
- {p:V(0,2350,4300),t:V(0,-420,0),u:V(0,1,0)},
- {p:V(XS,-1500,fz+3200),t:V(XS,-2100,fz),u:V(0,1,0)},
- {p:V(XS,LV(10)+160,fz+1650),t:V(XS,LV(10)+90,fz),u:V(0,1,0)}];
-function camAt(q){const a=eio(seg(q,0,.42)),b=eio(seg(q,.5,1));let P,T,U;
- if(q<.5){P=K[0].p.clone().lerp(K[1].p,a);T=K[0].t.clone().lerp(K[1].t,a);U=K[0].u.clone().lerp(K[1].u,eio(seg(q,0,.25))).normalize()}
- else{const m=b<.5?0:1,u=b<.5?b*2:(b-.5)*2,e=u;P=b<.5?K[1].p.clone().lerp(K[2].p,eio(b*2)):K[2].p.clone().lerp(K[3].p,eio((b-.5)*2));T=b<.5?K[1].t.clone().lerp(K[2].t,eio(b*2)):K[2].t.clone().lerp(K[3].t,eio((b-.5)*2));U=V(0,1,0)}
- cam.position.copy(P);cam.up.copy(U);cam.lookAt(T)}
-function dropFrame(q){camAt(q);bld.visible=false;hU.u.value=9;side.opacity=1;side.depthWrite=true;
- pins.forEach((s,i)=>{const d=s.userData;s.visible=i!==HERO;s.scale.set(d.W*d.k*.5,(d.H+d.P)*d.k*.5,1);s.material.opacity=1-seg(q,.55,.7)});
- strip(1);stripEl.style.setProperty('--y',(1100*eio(seg(q,0,.3))).toFixed(1));R.render(scene,cam)}
+// THE DROP (Faisal, 18 Dec): from straight above, a short tilt; the strip is the ground line and slides up, lifting the map off
+// the top of the screen and showing the earth underneath; the camera rides down the shaft, slows at level 10 where a round steel
+// bank vault sits locked, and without stopping glides in; the wheel spins, the bolts pull back, the door swings out towards us,
+// a soft purple glow spills from inside, and the camera goes through into the purple room where Sakalans waits, powered down.
+const YD=LV(10)+180,RO=118,ZF=fz+4,VK=RO/952,RDw=878*VK;   // the vault fills level 10's floor, centred in the shaft; RO its outer radius
+const pmrem=new THREE.PMREMGenerator(R);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+// the door is Faisal's pick (variation 1, a photoreal 1920s polished-steel vault): the picture is cut into its frame, the door leaf,
+// the wheel and the dial, so the wheel and dial can turn and the leaf can swing on its hinge; edges and bolts are real 3D steel
+const [vFrame,vDoor,vWheel,vDial]=await Promise.all(['frame','door','wheel','dial'].map(n=>tex(`tex/vault_${n}.webp`)));
+const flat=t=>new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02,depthWrite:true});
+const brushT=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=64;const g=c.getContext('2d');g.fillStyle='#9aa0a8';g.fillRect(0,0,1024,64);
+ for(let i=0;i<900;i++){const v=120+Math.random()*100|0;g.fillStyle=`rgba(${v},${v+2},${v+8},${.15+Math.random()*.25})`;g.fillRect(Math.random()*1024,0,1+Math.random()*2,64)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.repeat.set(3,1);return t})();
+const edgeM=new THREE.MeshStandardMaterial({map:brushT,metalness:.95,roughness:.28}),backM=new THREE.MeshStandardMaterial({color:'#5d6169',metalness:.9,roughness:.35}),
+ tunM=new THREE.MeshStandardMaterial({map:brushT,color:'#8a8296',metalness:.9,roughness:.4,side:THREE.BackSide}),chrome=new THREE.MeshStandardMaterial({color:'#e2e6ec',metalness:1,roughness:.15});
+const vault=new THREE.Group();vault.position.set(XS,YD,ZF+50);scene.add(vault);
+{// a soft contact shadow on the concrete, so the vault sits in the wall rather than on it
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,92,128,128,128);
+ r.addColorStop(0,'rgba(0,0,0,.85)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(RO*2.8,RO*2.8),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));sh.position.set(6,-10,-49);vault.add(sh)}
+const SZ=1920*VK;
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(SZ,SZ),flat(vFrame));vault.add(f);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(RO-2,RO,48,128,1,true),edgeM);rim.rotation.x=Math.PI/2;rim.position.z=-24.5;vault.add(rim);
+ const tun=new THREE.Mesh(new THREE.CylinderGeometry(RDw+1,RDw+1,48,128,1,true),tunM);tun.rotation.x=Math.PI/2;tun.position.z=-24;vault.add(tun)}
+// the room inside: a soft purple glow at the back of the tunnel
+const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),r=g.createRadialGradient(512,512,0,512,512,512);
+ r.addColorStop(0,'#3e1680');r.addColorStop(.55,'#2a0b5c');r.addColorStop(1,'#1c0740');g.fillStyle=r;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const glowM=new THREE.MeshBasicMaterial({map:glowT,color:'#000'}),glow=new THREE.Mesh(new THREE.CircleGeometry(RDw+2,96),glowM);glow.position.z=-47;vault.add(glow);
+const spill=new THREE.PointLight('#5a26b4',0,500,1.4);spill.position.set(0,0,-30);vault.add(spill);
+// the leaf: hinged on the left, swinging out towards the camera
+const hinge=new THREE.Group();hinge.position.set(-RDw,0,.6);vault.add(hinge);
+const door=new THREE.Group();door.position.set(RDw,0,0);hinge.add(door);
+{door.add(new THREE.Mesh(new THREE.PlaneGeometry(SZ,SZ),flat(vDoor)));
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(RDw,RDw,36,128,1,true),edgeM);body.rotation.x=Math.PI/2;body.position.z=-18;door.add(body);
+ const back=new THREE.Mesh(new THREE.CircleGeometry(RDw,128),backM);back.rotation.y=Math.PI;back.position.z=-36;door.add(back);
+ const wheel=new THREE.Mesh(new THREE.PlaneGeometry(660*VK,660*VK),flat(vWheel));wheel.position.set(-8*VK,-16*VK,.4);door.add(wheel);door.userData.wheel=wheel;
+ const dial=new THREE.Mesh(new THREE.PlaneGeometry(250*VK,250*VK),flat(vDial));dial.position.set(-8*VK,450*VK,.4);door.add(dial);door.userData.dial=dial;
+ // locking bolts round the edge of the leaf: out into the frame when locked, drawn back to unlock
+ const bolts=[];for(let i=0;i<12;i++){if(i===6)continue;const a=i/12*Math.PI*2,b=new THREE.Mesh(new THREE.CylinderGeometry(4,4,12,24),chrome);
+  b.userData.a=a;b.rotation.z=a-Math.PI/2;b.position.z=-18;door.add(b);bolts.push(b)}door.userData.bolts=bolts}
+function vaultAt(q){const w=ss(seg(q,.6,.71)),bo=ss(seg(q,.66,.75)),op=ss(seg(q,.71,.87));
+ door.userData.wheel.rotation.z=-w*Math.PI*1.25;door.userData.dial.rotation.z=w*Math.PI*3;
+ door.userData.bolts.forEach(b=>{const r=RDw+2-14*bo;b.position.x=Math.cos(b.userData.a)*r;b.position.y=Math.sin(b.userData.a)*r});
+ hinge.rotation.y=-op*Math.PI*.6;
+ const gl=ss(seg(q,.71,.86)),dim=1-.72*ss(seg(q,.9,1));glowM.color.setScalar((.12+.88*gl)*dim);spill.intensity=0}
+// the camera: down along a smooth path, then (overlapping, so there is never a stop) in through the door
+const s1=new THREE.CatmullRomCurve3([V(0,Htop,-180),V(XS*.5,2700,3600),V(XS,260,ZF+1900),V(XS,LV(4),ZF+1650),V(XS,YD+20,ZF+1500)],false,'centripetal');
+const t1=new THREE.CatmullRomCurve3([V(0,0,-180),V(XS*.5,-300,0),V(XS,160,ZF),V(XS,LV(4)-20,ZF),V(XS,YD,ZF)],false,'centripetal');
+function camAt(q){const e1=ss(seg(q,0,.74)),e2=ss(seg(q,.6,1));
+ const t=s1.getUtoTmapping(e1);const P=s1.getPoint(t),T=t1.getPoint(t);
+ const dz=(ZF+1500-(ZF+16))*e2;P.z-=dz;T.z-=dz;P.y+=(YD-P.y)*e2*.0;
+ const U=V(0,0,-1).lerp(V(0,1,0),ss(seg(t,0,.25))).normalize();cam.position.copy(P);cam.up.copy(U);cam.lookAt(T)}
+const SR=795,EP=V(0,0,fz);   // the strip's resting centre on screen; the edge of the board it rides on
+let E0=null;function dropFrame(q){if(E0===null){camAt(0);cam.updateMatrixWorld();E0=(1-EP.clone().project(cam).y)*450}camAt(q);vaultAt(q);bld.visible=false;hU.u.value=9;side.opacity=1;side.depthWrite=true;
+ pins.forEach((s,i)=>{const d=s.userData;s.visible=i!==HERO;s.scale.set(d.W*d.k*.5,(d.H+d.P)*d.k*.5,1);s.material.opacity=1-seg(q,.12,.3)});
+ cam.updateMatrixWorld();const e=EP.clone().project(cam),ey=(1-e.y)*450,e0=E0;
+ const y=q<.36?Math.min(SR,ey+(SR-e0)*(1-ss(seg(q,0,.16)))):-400;strip(1);stripEl.style.setProperty('--y',(SR-y).toFixed(1));R.render(scene,cam)}
 
 // playback (Faisal, 18 Dec): the click that leaves the last race starts the climb (the building on purple, the rising tiles, the signs, the strip);
 // the next click turns the board and drops down the shaft to level 10, then the engine takes over
-const CLIMB=14,DROP=7.2;let P=0,Q=0,phase='pre',raf=0;
+const CLIMB=14,DROP=18;let P=0,Q=0,phase='pre',raf=0;
 function run(dur,from,to,set,done){cancelAnimationFrame(raf);const t0=performance.now(),d=dur*Math.abs(to-from);(function f(n){const u=d?Math.min(1,(n-t0)/1000/d):1,v=from+(to-from)*u;set(v);if(u<1)raf=requestAnimationFrame(f);else done&&done()})(t0)}
 const setP=v=>{P=v;climbFrame(v)},setQ=v=>{Q=v;dropFrame(v)};
 function next(){if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
