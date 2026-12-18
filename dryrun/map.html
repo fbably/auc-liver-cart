@@ -155,7 +155,7 @@ const stripEl=document.getElementById('strip'),strip=v=>{stripEl.style.setProper
 side.transparent=true;
 // where the face of the building sits on screen, for the show to bend the game onto it
 const FC=[V(W/2,H,-DP/2),V(-W/2,H,-DP/2),V(-W/2,0,-DP/2),V(W/2,0,-DP/2)];
-function quad(){if(!EMB)return;bld.updateMatrixWorld();let ok=bld.visible,pts=[];
+function quad(){if(!EMB)return;try{if(phase==='pre')return}catch(e){return}   /* before the climb the game is left untouched, full screen (a bend set while waiting went stale on a resized window) */bld.updateMatrixWorld();let ok=bld.visible,pts=[];
  for(const c of FC){const v=c.clone().applyMatrix4(bld.matrixWorld);const w=v.clone().applyMatrix4(cam.matrixWorldInverse);if(w.z>-1)ok=false;v.project(cam);pts.push([(v.x+1)*800,(1-v.y)*450])}
  if(ok){let a=0;for(let i=0;i<4;i++){const[p,q]=[pts[i],pts[(i+1)%4]];a+=p[0]*q[1]-q[0]*p[1]}if(a<=40)ok=false}
  try{parent.__raceQuad(ok?pts:null)}catch(e){}}
