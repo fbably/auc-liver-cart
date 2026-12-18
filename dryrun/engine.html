@@ -601,7 +601,9 @@ root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
   if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
+  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),dir=cam.position.clone().sub(LT).normalize();cam.position.addScaledVector(dir,FAR*k)}
   cam.lookAt(LT);cam.updateMatrixWorld();}
+ if(V3)fiSpot.intensity=380*Math.max(1-ez(FI),XO>=0?ez(XO):0)*(1-sm01(PW/.4));   /* a soft spotlight while it is far off; gone once it is the usual frame */
  liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3&&window.__liftL){const f=t>=ROLL0?io(seg(t-ROLL0,.6,2.6)):1-io(seg(t,-5.2,-3.4));window.__liftL.forEach(([l,i])=>l.intensity=i*f)}if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
  if(ghost){const on=V3&&t<ROLL0&&HV>0;ghost.visible=on;if(on){GMAT.uniforms.uA.value=eio(sgc(HV,0,.16))*(.8+.7*sgc(HV,.8,1));GMAT.uniforms.uT.value=RT;ghostParts.forEach((c,i)=>{const P=pose(i,BACKT),G=ghostPose(i,P);c.position.copy(G.p);c.quaternion.copy(G.q);c.scale.setScalar(G.s)})}}
  R.render(scene,cam);
@@ -643,7 +645,7 @@ window.__gearShot=(k,yaw=0)=>{const sv=parts.map(([g])=>[g.visible,g.position.cl
  cam.position.copy(cp);cam.quaternion.copy(cq);cam.fov=cf;cam.updateProjectionMatrix();return url};
 window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({REA,PW,T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
 window.__paused=location.search.includes('embed');if(location.search.includes('embed')){const c=document.querySelector('.ctl');if(c)c.style.display='none'}
-function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt);if(PW!==PWT)PW=PW<PWT?Math.min(PWT,PW+dt/PWD):Math.max(PWT,PW-dt/(rollPend?PWD*.85:.8));if(rollPend&&PW<=0)startRoll()}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}frame(T);requestAnimationFrame(loop)}
+function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt);if(PW!==PWT)PW=PW<PWT?Math.min(PWT,PW+dt/PWD):Math.max(PWT,PW-dt/(rollPend?PWD*.85:.8));if(rollPend&&PW<=0)startRoll()}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}if(FI<1)FI=Math.min(1,FI+dt/FID);if(XO>=0&&XO<1){XO=Math.min(1,XO+dt/XOD);if(XO>.55&&!XOcall){XOcall=true;try{parent.__exitToMap()}catch(e){}}}frame(T);requestAnimationFrame(loop)}
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
 let hf=null;
 
@@ -671,7 +673,16 @@ function showHealth(){if(!hf||hfShown)return;hfShown=true;hf.style.visibility='v
 function openHealth(){if(!hf)preloadHealth();hfWant=true;if(hfLoaded)showHealth()}
 function closeHealth(){if(!hf)return;const f=hf;hf=null;hfShown=hfLoaded=hfWant=false;f.style.transition='opacity .6s ease';f.style.opacity='0';setTimeout(()=>{f.remove();HVT=0},600);window.focus()}
 // leaving the dungeon (Faisal, 17 Dec): Sakalans shuts down first, the power-up played backwards, then the camera climbs
-let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;return}rollPend=false;T=ROLL0;target=ROLL0+RE;playing=true}
+let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;return}rollPend=false;
+ // the new exit (Faisal, 18 Dec): in the show, the camera backs away from the powered-down model into the purple, and the lesson map
+ // takes over: back out through the vault, up the shaft, over Egypt and into the clouds
+ if(window.parent!==window&&(()=>{try{return!!parent.__exitToMap}catch(e){return false}})()){XO=0;XOD=3.6;XOcall=false;return}
+ T=ROLL0;target=ROLL0+RE;playing=true}
+// fly-in from the vault (Faisal, 18 Dec): Sakalans waits far off in the purple under a soft spotlight; the camera flies to it, slow-fast-slow,
+// until it is the usual powered-down frame. XO is the same move backwards, for the exit.
+let FI=1,FID=4.5,XO=-1,XOD=3.6,XOcall=false;const FAR=95;
+const fiSpot=new THREE.SpotLight('#d8c9ff',0,0,.3,.75,1.1);fiSpot.position.set(0,TOP+22,14);fiSpot.target.position.set(0,TOP*.46,0);scene.add(fiSpot,fiSpot.target);
+window.__flyIn=(d)=>{FI=0;FID=d||4.5;XO=-1};window.__exitNow=()=>{PW=PWT=0;rollPend=false;startRoll()};window.__fiSet=(v,o)=>{FI=v;XO=o==null?-1:o;XOcall=true;frame(T)};
 let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){LU=LUT=0;HV=1;HVT=0;rollAfter=true;closeHealth()/* back out through the vortex, then shut down, then climb */}});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
