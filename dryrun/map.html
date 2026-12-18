@@ -9,9 +9,9 @@
 html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nunito,sans-serif}
 #s{width:1600px;height:900px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#2a0b5c}
 #c3{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
-#strip{--s:0;position:absolute;left:0;right:0;top:50%;height:150px;margin-top:-75px;transform:scaleY(var(--s));opacity:var(--s);pointer-events:none;
+#strip{--s:0;--y:0;position:absolute;left:0;right:0;bottom:40px;height:130px;transform:translateY(calc((1 - var(--s)) * 190px + var(--y) * -1px));opacity:var(--s);pointer-events:none;
  background:linear-gradient(90deg,#1b0b52,#2d0f86 50%,#1b0b52);border-top:5px solid #ffd21f;border-bottom:5px solid #ffd21f;box-shadow:0 20px 60px rgba(0,0,0,.5);
- display:flex;align-items:center;justify-content:center;gap:56px;font:900 54px Nunito;color:#fff2d6;letter-spacing:.01em}
+ display:flex;align-items:center;justify-content:center;gap:56px;font:900 50px Nunito;color:#fff2d6;letter-spacing:.01em}
 #strip b{color:#ffd21f}
 </style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head><body><div id="s">
@@ -65,7 +65,7 @@ const pins=data.pins.map(([n,t,x,y,b])=>{const c=document.createElement('canvas'
  if(!b){g.fillStyle='#fff6e0';g.textAlign='left';g.font=`900 ${F*.86}px Nunito`;g.fillText(t,18+F*1.75+F*.5,H/2+2,tw)}
  g.fillStyle='#6b5a3a';g.fillRect(W/2-5,H-6,10,P);g.fillStyle='rgba(20,5,40,.45)';g.beginPath();g.ellipse(W/2,H+P-8,F*.6,F*.18,0,0,7);g.fill();
  const tt=new THREE.CanvasTexture(c);tt.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tt,transparent:true,depthWrite:false}));
- const k=(b?31:30)/.345/F*.92;sp.scale.set(W*k*.5,(H+P)*k*.5,1);sp.center.set(.5,8/(H+P));sp.position.set(x-1920,0,y-1080);sp.userData={W,H,P,k};scene.add(sp);return sp});
+ const k=(b?31:30)/.345/F*.92;sp.scale.set(W*k*.5,(H+P)*k*.5,1);sp.center.set(.5,8/(H+P));sp.position.set(x-1920,3,y-1080);sp.userData={W,H,P,k};scene.add(sp);return sp});
 const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,cl=u=>Math.max(0,Math.min(1,u)),seg=(t,a,b)=>cl((t-a)/(b-a)),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const ss=u=>u*u*u*(u*(u*6-15)+10),boing=u=>{const c=1.70158*1.4;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
 // the race screen is the front of a one-storey building standing on Cairo, facing north
@@ -100,7 +100,10 @@ const rnd=(()=>{let a=7;return()=>(a=(a*16807)%2147483647)/2147483647})();
 const RAD=u=>u<.3?0:180+3000*Math.pow(eio(seg(u,.3,.84)),1.1);
 // each sign pops when the carpet has rolled past it (never before the building has become sign 01)
 const reach=(x,z)=>{const d=Math.hypot(x-BX,z-BZ)+60;for(let u=.3;u<1;u+=.002)if(RAD(u)>=d)return u;return .82};
-const HERO=pins.length-1,POP=pins.map((s,i)=>i===HERO?.545:i===0?.76:Math.max(.57+rnd()*.04,reach(s.position.x,s.position.z)+rnd()*.05));
+const HERO=pins.length-1,POP=pins.map((s,i)=>i===HERO?.545:i===0?.76:Math.max(.57,reach(s.position.x,s.position.z))+rnd()*.03);
+// one at a time (Faisal, 18 Dec): never two signs together; each waits 50-130 ms after the one before it
+{const ms=1/(14*1000),ord=pins.map((s,i)=>i).filter(i=>i!==HERO&&i!==0).sort((a,b)=>POP[a]-POP[b]);let last=POP[HERO]+.01;
+ ord.forEach(i=>{POP[i]=Math.max(POP[i],last+(50+rnd()*80)*ms);last=POP[i]})}
 function climbFrame(u){
  const e=ss(seg(u,0,1)),D=Math.exp(Math.log(d0)+(Math.log(Htop)-Math.log(d0))*e);
  const p=(Math.PI/2)*ss(seg(u,.03,1)),th=Math.PI*ss(seg(u,.12,.9));
@@ -112,9 +115,9 @@ function climbFrame(u){
  side.transparent=true;side.opacity=seg(u,.62,.8);side.depthWrite=side.opacity>.99;
  const m=Math.pow(D/Htop,.5),big=1+1.5*(1-eio(seg(u,.55,.8)));
  pins.forEach((s,i)=>{const d=s.userData,k=boing(seg(u,POP[i],POP[i]+.035));s.visible=k>0;{const g=i===HERO?big:1;s.material.opacity=1;if(i===HERO)s.material.opacity=1-seg(u,.76,.81);if(i===0)s.material.opacity=seg(u,.76,.81);s.scale.set(d.W*d.k*.5*m*k*g,(d.H+d.P)*d.k*.5*m*k*g,1)}});
- strip(eio(seg(u,.9,.97)));R.render(scene,cam);quad()}
+ strip(eio(seg(u,.9,.97)));stripEl.style.setProperty('--y',0);R.render(scene,cam);quad()}
 
-const stripEl=document.getElementById('strip'),strip=v=>stripEl.style.setProperty('--s',v.toFixed(3));
+const stripEl=document.getElementById('strip'),strip=v=>{stripEl.style.setProperty('--s',v.toFixed(3));};
 side.transparent=true;
 // where the face of the building sits on screen, for the show to bend the game onto it
 const FC=[V(W/2,H,-DP/2),V(-W/2,H,-DP/2),V(-W/2,0,-DP/2),V(W/2,0,-DP/2)];
@@ -134,7 +137,7 @@ function camAt(q){const a=eio(seg(q,0,.42)),b=eio(seg(q,.5,1));let P,T,U;
  cam.position.copy(P);cam.up.copy(U);cam.lookAt(T)}
 function dropFrame(q){camAt(q);bld.visible=false;carpet.visible=true;cU.r.value=1e5;side.opacity=1;side.depthWrite=true;
  pins.forEach((s,i)=>{const d=s.userData;s.visible=i!==HERO;s.scale.set(d.W*d.k*.5,(d.H+d.P)*d.k*.5,1);s.material.opacity=1-seg(q,.55,.7)});
- strip(1-seg(q,0,.08));R.render(scene,cam)}
+ strip(1);stripEl.style.setProperty('--y',(1100*eio(seg(q,0,.3))).toFixed(1));R.render(scene,cam)}
 
 // playback (Faisal, 18 Dec): the click that leaves the last race starts the climb (the building on purple, the carpet, the signs, the strip);
 // the next click turns the board and drops down the shaft to level 10, then the engine takes over
@@ -148,7 +151,7 @@ function back(){if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);phas
  if(phase==='pre'){try{if(EMB)parent.__mapBack()}catch(e){}}}
 if(!EMB)addEventListener('pointerdown',e=>{e.clientX<innerWidth*.2?back():next()});
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}});
-window.__map={get phase(){return phase},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
+window.__map={get phase(){return phase},get POP(){return POP},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
  reset:()=>{cancelAnimationFrame(raf);phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);phase='top';setP(1)}};
 window.__m3={frame:dropFrame};
 setP(0);document.body.dataset.ready='1';
