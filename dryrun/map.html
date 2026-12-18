@@ -13,7 +13,6 @@ html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nu
  background:linear-gradient(90deg,#1b0b52,#2d0f86 50%,#1b0b52);border-top:5px solid #ffd21f;border-bottom:5px solid #ffd21f;box-shadow:0 20px 60px rgba(0,0,0,.5);
  display:flex;align-items:center;justify-content:center;gap:56px;font:900 50px Nunito;color:#fff2d6;letter-spacing:.01em}
 #strip b{color:#ffd21f}
-#sak{position:absolute;inset:0;opacity:0;pointer-events:none;background:#060610;overflow:hidden}#sak img{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:50% 50%}
 #end{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center}
 #end img{position:absolute;left:0;top:0;width:1600px;height:2100px;will-change:transform}
 #end .t1{position:absolute;left:0;right:0;top:250px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px;text-shadow:0 6px 30px rgba(20,5,40,.55)}
@@ -23,7 +22,6 @@ html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nu
 </style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head><body><div id="s">
 <canvas id="c3" width="1600" height="900"></canvas>
-<div id="sak"><img src="tex/sakalans_off.webp" alt=""></div>
 <div id="end"><img src="tex/clouds_tall.webp" alt=""><div class="t1"><span class="w">Thank</span> <span class="w y">you.</span></div><div class="t2"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome</span> <span class="w y">geeks!</span></div></div>
 <div id="strip"><span><b>50</b> streets.</span><span><b>50</b> lessons.</span><span><b>100</b> business topics.</span></div>
 </div>
@@ -305,22 +303,25 @@ let EXITING=false;const exitReset=()=>{endEl.style.opacity=0;clouds.forEach(m=>m
 const CLIMB=14,DROP=18;let P=0,Q=0,phase='pre',raf=0;
 function run(dur,from,to,set,done){cancelAnimationFrame(raf);const t0=performance.now(),d=dur*Math.abs(to-from);(function f(n){const u=d?Math.min(1,(n-t0)/1000/d):1,v=from+(to-from)*u;set(v);if(u<1)raf=requestAnimationFrame(f);else done&&done()})(t0)}
 const setP=v=>{P=v;climbFrame(v)},setQ=v=>{Q=v;dropFrame(v)};
-function next(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='end'&&!EMB){exit();return}   /* on its own, a third press plays the exit */if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
+function next(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='end'&&!EMB){try{eng.contentWindow.__exitNow()}catch(e){exit()}return}   /* on its own, a third press plays the exit */if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
  if(phase==='top'){phase='down';run(DROP,0,1,setQ,()=>{phase='end';if(EMB){try{parent.__mapDone()}catch(e){}}else sakIn()});return}}
-function back(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);sakEl.style.opacity=0;phase='top';setP(1);return}
+function back(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);if(eng){eng.style.opacity=0;eng.style.visibility='hidden'}phase='top';setP(1);return}
  if(phase==='top'||phase==='climb'){phase='rewind';run(CLIMB*.5,P,0,setP,()=>{phase='pre';try{if(EMB)parent.__mapBack()}catch(e){}});return}
  if(phase==='pre'){try{if(EMB)parent.__mapBack()}catch(e){}}}
 if(!EMB)addEventListener('pointerdown',e=>{e.clientX<innerWidth*.2?back():next()});
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}});
 const EXITDROP=13,SKY=17;
-// standalone (Faisal, 18 Dec): the map page ends where the show does, on Sakalans powered down: far off in the dark, flown in, slow-fast-slow
-const sakEl=document.getElementById('sak'),sakImg=sakEl.querySelector('img');
-const sakAt=v=>{sakEl.style.opacity=Math.min(1,v*6).toFixed(3);sakImg.style.transform=`scale(${(.16+.84*ss(v)).toFixed(4)})`};
-function sakIn(){run(4.5,0,1,sakAt)}
+// standalone (Faisal, 18 Dec): the map page ends where the show does: the real engine, the camera flying through the purple to
+// Sakalans powered down; the next press flies back out and the exit plays
+let eng=null;
+if(!EMB){eng=document.createElement('iframe');eng.src='engine.html?embed';eng.title='Sakalans';Object.assign(eng.style,{position:'fixed',inset:0,width:'100%',height:'100%',border:0,opacity:0,visibility:'hidden',zIndex:5,transition:'opacity .9s',pointerEvents:'none'});document.body.appendChild(eng)}
+function sakIn(){if(!eng)return;try{const w=eng.contentWindow;w.__activateClosed();w.__flyIn(5)}catch(e){}eng.style.visibility='visible';eng.style.opacity=1}
+window.__exitToMap=()=>{if(!eng)return;eng.style.opacity=0;setTimeout(()=>eng.style.visibility='hidden',950);exit()};
+const sakEl={style:{}},sakAt=()=>{};
 
-function exit(){cancelAnimationFrame(raf);exitReset();EXITING=true;if(!EMB){const o=+sakEl.style.opacity||0;if(o>0){let t0=performance.now();(function f(n){const v=Math.max(0,1-(n-t0)/1400);sakEl.style.opacity=(o*v).toFixed(3);if(v>0)requestAnimationFrame(f)})(t0)}}phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}
+function exit(){cancelAnimationFrame(raf);exitReset();EXITING=true;phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}
 window.__map={sak:sakAt,exit,stop:()=>cancelAnimationFrame(raf),sky:skyFrame,get phase(){return phase},get POP(){return POP},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
- reset:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();sakEl.style.opacity=0;phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();sakEl.style.opacity=0;phase='top';setP(1)}};
+ reset:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();if(eng){eng.style.opacity=0;eng.style.visibility='hidden'}phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();if(eng){eng.style.opacity=0;eng.style.visibility='hidden'}phase='top';setP(1)}};
 window.__m3={frame:dropFrame};
 setP(0);document.body.dataset.ready='1';
 </script>

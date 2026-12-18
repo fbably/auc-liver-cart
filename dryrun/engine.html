@@ -601,10 +601,14 @@ root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
   if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
-  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),dir=cam.position.clone().sub(LT).normalize();cam.position.addScaledVector(dir,FAR*k)}
+  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),off=cam.position.clone().sub(LT),d0=off.length(),dir=off.normalize();
+   // a real camera move through the purple (Faisal, 18 Dec): from far off and to one side, swinging round and in as it closes, so the model turns in perspective
+   dir.applyAxisAngle(new THREE.Vector3(0,1,0),.75*k);dir.y+=.22*k;dir.normalize();cam.position.copy(LT).addScaledVector(dir,d0+FAR*k)}
   cam.lookAt(LT);cam.updateMatrixWorld();}
+ if(V3){const fk=Math.max(1-ez(FI),XO>=0?ez(XO):0);dust.visible=false;haze.visible=fk>.002;grid3.visible=fk>.002;gridM.uniforms.uA.value=Math.min(1,fk*1.25);dust.material.opacity=.9*Math.min(1,fk*1.6);haze.material.opacity=Math.min(1,fk*1.3);
+  const hd=new THREE.Vector3();cam.getWorldDirection(hd);haze.position.copy(cam.position).addScaledVector(hd,cam.position.distanceTo(new THREE.Vector3(0,TOP*.46,0))+160)}
  if(V3)fiSpot.intensity=380*Math.max(1-ez(FI),XO>=0?ez(XO):0)*(1-sm01(PW/.4));   /* a soft spotlight while it is far off; gone once it is the usual frame */
- liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3&&window.__liftL){const f=t>=ROLL0?io(seg(t-ROLL0,.6,2.6)):1-io(seg(t,-5.2,-3.4));window.__liftL.forEach(([l,i])=>l.intensity=i*f)}if(V3)document.getElementById('void').style.opacity=t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6);
+ liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3&&window.__liftL){const f=t>=ROLL0?io(seg(t-ROLL0,.6,2.6)):1-io(seg(t,-5.2,-3.4));window.__liftL.forEach(([l,i])=>l.intensity=i*f)}if(V3)document.getElementById('void').style.opacity=(t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6))*(1-Math.min(1,Math.max(1-ez(FI),XO>=0?ez(XO):0)*1.25));   /* the fixed floor grid would give away a zoom: it only appears as the camera arrives */
  if(ghost){const on=V3&&t<ROLL0&&HV>0;ghost.visible=on;if(on){GMAT.uniforms.uA.value=eio(sgc(HV,0,.16))*(.8+.7*sgc(HV,.8,1));GMAT.uniforms.uT.value=RT;ghostParts.forEach((c,i)=>{const P=pose(i,BACKT),G=ghostPose(i,P);c.position.copy(G.p);c.quaternion.copy(G.q);c.scale.setScalar(G.s)})}}
  R.render(scene,cam);
  if(V3){let k=0;if(t<0)k=1-sgc(t-LIFTT,.3,2.2);else if(t>=ROLL0)k=sgc(t-ROLL0,10.7,11.3);const sky=t<0?[91,181,252]:[20,17,41],c=[0,1,2].map(j=>Math.round([7,6,13][j]+(sky[j]-[7,6,13][j])*k));document.body.style.background=`rgb(${c})`}
@@ -645,7 +649,7 @@ window.__gearShot=(k,yaw=0)=>{const sv=parts.map(([g])=>[g.visible,g.position.cl
  cam.position.copy(cp);cam.quaternion.copy(cq);cam.fov=cf;cam.updateProjectionMatrix();return url};
 window.__seek=t=>{T=t;playing=false;frame(T)};window.__pw=v=>{PW=PWT=v;frame(T)};window.__state=()=>({REA,PW,T,playing,target,hf:!!hf&&hfShown,hfPre:!!hf,ROLL0,LEN,LU,LUT,HV,HVT});window.__hv=v=>{fieldEnsure();HV=HVT=v};
 window.__paused=location.search.includes('embed');if(location.search.includes('embed')){const c=document.querySelector('.ctl');if(c)c.style.display='none'}
-function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt);if(PW!==PWT)PW=PW<PWT?Math.min(PWT,PW+dt/PWD):Math.max(PWT,PW-dt/(rollPend?PWD*.85:.8));if(rollPend&&PW<=0)startRoll()}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}if(FI<1)FI=Math.min(1,FI+dt/FID);if(XO>=0&&XO<1){XO=Math.min(1,XO+dt/XOD);if(XO>.55&&!XOcall){XOcall=true;try{parent.__exitToMap()}catch(e){}}}frame(T);requestAnimationFrame(loop)}
+function loop(now){if(window.__paused){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-last)/1000);last=now;RT+=dt;if(V3){luStep(dt);hvStep(dt);if(PW!==PWT)PW=PW<PWT?Math.min(PWT,PW+dt/PWD):Math.max(PWT,PW-dt/(rollPend?PWD*.85:.8));if(rollPend&&PW<=0)startRoll()}if(playing&&target!=null){T=Math.min(target,T+dt);if(T>=target){playing=false;target=null}}if(FI<1)FI=Math.min(1,FI+dt/FID);if(XO>=0&&XO<1){XO=Math.min(1,XO+dt/XOD);if(XO>.82&&!XOcall){XOcall=true;try{parent.__exitToMap()}catch(e){}}}frame(T);requestAnimationFrame(loop)}
 // Step 14: model health. After the last stop, the next press opens the health city (Sheet City) over the engine.
 let hf=null;
 
@@ -676,11 +680,23 @@ function closeHealth(){if(!hf)return;const f=hf;hf=null;hfShown=hfLoaded=hfWant=
 let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;return}rollPend=false;
  // the new exit (Faisal, 18 Dec): in the show, the camera backs away from the powered-down model into the purple, and the lesson map
  // takes over: back out through the vault, up the shaft, over Egypt and into the clouds
- if(window.parent!==window&&(()=>{try{return!!parent.__exitToMap}catch(e){return false}})()){XO=0;XOD=3.6;XOcall=false;return}
+ if(window.parent!==window&&(()=>{try{return!!parent.__exitToMap}catch(e){return false}})()){XO=0;XOD=5;XOcall=false;return}
  T=ROLL0;target=ROLL0+RE;playing=true}
 // fly-in from the vault (Faisal, 18 Dec): Sakalans waits far off in the purple under a soft spotlight; the camera flies to it, slow-fast-slow,
 // until it is the usual powered-down frame. XO is the same move backwards, for the exit.
-let FI=1,FID=4.5,XO=-1,XOD=3.6,XOcall=false;const FAR=95;
+let FI=1,FID=5,XO=-1,XOD=5,XOcall=false;const FAR=110;
+// the purple vacuum: drifting motes the camera flies through, and a deep purple haze behind, only while far off
+const dustG=new THREE.BufferGeometry(),DN=1400,dp=new Float32Array(DN*3);for(let i=0;i<DN;i++){const r=8+Math.random()*70,a=Math.random()*Math.PI*2;dp[i*3]=Math.cos(a)*r*1.6;dp[i*3+1]=TOP*.46+(Math.random()-.5)*70;dp[i*3+2]=Math.sin(a)*r*1.6}
+dustG.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dustT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(220,200,255,1)');r.addColorStop(.35,'rgba(170,130,255,.5)');r.addColorStop(1,'rgba(120,80,220,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const dust=new THREE.Points(dustG,new THREE.PointsMaterial({map:dustT,size:.9,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));dust.visible=false;scene.add(dust);
+const hazeT=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(90,40,170,.75)');r.addColorStop(.45,'rgba(55,22,120,.4)');r.addColorStop(1,'rgba(20,8,50,0)');g.fillStyle=r;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
+// the squares of the Sakalans floor, as a real floor the camera flies over (stays put in space, so it parallaxes)
+const gridM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:0},uC:{value:.9}},
+ vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform float uA;uniform float uC;varying vec3 vW;void main(){vec2 g=vW.xz/uC;vec2 d=fwidth(g);vec2 l=abs(fract(g-.5)-.5)/max(d,1e-4);float a=1.-min(min(l.x,l.y)/1.6,1.);float r=length(vW.xz);float f=exp(-r*r/(2.*26.*26.));gl_FragColor=vec4(.55,.43,1.,a*.55*f*uA);}'});
+const grid3=new THREE.Mesh(new THREE.PlaneGeometry(240,240),gridM);grid3.rotation.x=-Math.PI/2;grid3.position.y=-.36;grid3.visible=false;grid3.renderOrder=-1;scene.add(grid3);window.__grid3=grid3;
+const haze=new THREE.Sprite(new THREE.SpriteMaterial({map:hazeT,transparent:true,opacity:0,depthWrite:false}));haze.scale.set(520,300,1);haze.visible=false;scene.add(haze);
 const fiSpot=new THREE.SpotLight('#d8c9ff',0,0,.3,.75,1.1);fiSpot.position.set(0,TOP+22,14);fiSpot.target.position.set(0,TOP*.46,0);scene.add(fiSpot,fiSpot.target);
 window.__flyIn=(d)=>{FI=0;FID=d||4.5;XO=-1};window.__exitNow=()=>{PW=PWT=0;rollPend=false;startRoll()};window.__fiSet=(v,o)=>{FI=v;XO=o==null?-1:o;XOcall=true;frame(T)};
 let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){LU=LUT=0;HV=1;HVT=0;rollAfter=true;closeHealth()/* back out through the vortex, then shut down, then climb */}});
