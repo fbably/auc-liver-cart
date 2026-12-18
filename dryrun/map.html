@@ -100,6 +100,7 @@ function next(){if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='to
 function back(){if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);phase='top';setQ(0);$('c3').style.opacity=0;setP(1);return}
  if(phase==='top'||phase==='climb'){phase='rewind';run(CLIMB*.5,P,0,setP,()=>{phase='pre';try{if(EMB)parent.__mapBack()}catch(e){}});return}
  if(phase==='pre'){try{if(EMB)parent.__mapBack()}catch(e){}}}
+if(!EMB)addEventListener('pointerdown',e=>{e.clientX<innerWidth*.2?back():next()});
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}});
 window.__map={get phase(){return phase},set:p=>frame(p),down:q=>{frame(1);setQ(q)},POP,start:()=>{if(phase==='pre')next()},reset:()=>{cancelAnimationFrame(raf);phase='pre';setQ(0);$('c3').style.opacity=0;setP(0)},toTop:()=>{cancelAnimationFrame(raf);phase='top';setQ(0);$('c3').style.opacity=0;setP(1)}};frame(0);
 </script>
