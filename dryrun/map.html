@@ -31,7 +31,7 @@ function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);const s=documen
 <script type="module">
 // The lesson map as a game piece (Faisal, 18 Dec): from straight above it tilts into a solid board standing on its own block of earth,
 // the pins stand up as little signposts, then the camera drops down the face of the block into the shaft and stops at level 10.
-import * as THREE from 'three';import {RoomEnvironment} from './lib/RoomEnvironment.js';
+import * as THREE from 'three';import {RoomEnvironment} from './lib/RoomEnvironment.js';import {GLTFLoader} from './lib/GLTFLoader.js';const ROOFRY=Math.PI;
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c3'),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(1600,900,false);R.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,16/9,10,40000);
 scene.add(new THREE.HemisphereLight('#fff4e0','#3a2050',1.1));const sun=new THREE.DirectionalLight('#fff1d6',1.6);sun.position.set(-1500,3000,4000);scene.add(sun);
@@ -79,75 +79,14 @@ const wall=new THREE.MeshLambertMaterial({color:'#efe3cb'}),roofM=new THREE.Mesh
 const bld=new THREE.Group();bld.position.set(BX,HT,BZ);scene.add(bld);
 const body=new THREE.Mesh(new THREE.BoxGeometry(W,H,DP),[wall,wall,roofM,wall,wall,faceM]);body.position.y=H/2;bld.add(body);
 const trim=new THREE.Mesh(new THREE.BoxGeometry(W+8,6,DP+8),new THREE.MeshLambertMaterial({color:'#e2cf9f'}));trim.position.y=H+3;bld.add(trim);{const r=new THREE.Mesh(new THREE.BoxGeometry(W-6,1,DP-6),roofM);r.position.y=H+6.2;bld.add(r)}
-// a Cairo rooftop (Faisal, 18 Dec): the approved ElevenLabs rooftop, rebuilt in real 3D with the same layout so it reads as 3D through the whole move: the bare concrete floor (ElevenLabs), a low
-// parapet, ribbed blue and black water tanks on steel stands, satellite dishes on brackets, washing on a line, the stair hut, a pigeon
-// coop, an aerial and potted plants
-{const rt=await tex('tex/roof_floor.webp');const r=new THREE.Mesh(new THREE.PlaneGeometry(W,DP),new THREE.MeshLambertMaterial({map:rt}));r.rotation.x=-Math.PI/2;r.position.y=H+7.2;bld.add(r);
- const n0=bld.children.length;   // everything after the floor is laid out as in the picture, north up
- const L=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:0,...o}),RY=H+7.2,cream=L('#ead9b6'),steel=L('#8d8a86',{metalness:.6,roughness:.45}),wood=L('#9a6a3e'),
-  add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;bld.add(o);return o};
- // parapet with a coping
- [[0,-DP/2+2.5,W+8,5],[0,DP/2-2.5,W+8,5],[-W/2+2.5,0,5,DP],[W/2-2.5,0,5,DP]].forEach(([x,z,w,d])=>{add(new THREE.BoxGeometry(w,11,d),cream,x,RY+5.5,z);add(new THREE.BoxGeometry(w+1.6,1.6,d+1.6),L('#f4e8cf'),x,RY+11.6,z)});
- // ribbed water tanks (lathe) on steel stands
- const tankG=new THREE.LatheGeometry([[0,0],[10,0],[11,1],[11.4,4],[10.6,5.5],[11.4,7],[10.6,8.5],[11.4,10],[10.6,11.5],[11.4,13],[10.6,14.5],[11.4,16],[11,19],[8,21.5],[5,22],[5,24],[0,24]].map(([x,y])=>new THREE.Vector2(x,y)),40);
- [[-100.8,46.5,'#2b73c7'],[-56.0,46.5,'#2b73c7'],[-7.0,52.5,'#2a2a2e']].forEach(([x,z,c])=>{
-  [[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([dx,dz])=>add(new THREE.CylinderGeometry(.9,.9,9,6),steel,x+dx,RY+4.5,z+dz));add(new THREE.BoxGeometry(22,1.2,22),steel,x,RY+9,z);
-  add(tankG,L(c,{roughness:.5}),x,RY+9.6,z)});
- // satellite dishes: a shallow dish on an arm with its feed horn, all facing the same way
- const dishG=new THREE.SphereGeometry(16,32,12,0,Math.PI*2,0,.62);
- [[75.6, 7.5], [106.4, 7.5], [78.4, -18.0], [109.2, -19.5]].forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,RY,z);bld.add(g);
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,16,8),steel);pole.position.y=8;g.add(pole);
-  const d=new THREE.Mesh(dishG,L('#f3f1ec',{side:THREE.DoubleSide,roughness:.4}));d.scale.set(1,.42,1);d.position.set(0,19,2);d.rotation.x=-1.1;g.add(d);
-  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,15,6),steel);arm.position.set(0,22,-5);arm.rotation.x=-1.0;g.add(arm);
-  const lnb=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.2,4,10),L('#444'));lnb.position.set(0,24.5,-10);lnb.rotation.x=-1.0;g.add(lnb);g.rotation.y=.35});
- // washing on a line between two poles, each piece hanging with a little sag
- const p1=[-70.0,0.0],p2=[39.2,0.0];[p1,p2].forEach(([x,z])=>add(new THREE.CylinderGeometry(1.6,1.8,34,8),wood,x,RY+17,z));
- const line=add(new THREE.CylinderGeometry(.4,.4,p2[0]-p1[0],6),L('#c8a777'),(p1[0]+p2[0])/2,RY+33,p1[1]);line.rotation.z=Math.PI/2;
- ['#d6453a','#f6f3ea','#1f8a8f','#efa52e','#3f9a5a','#c43c3c'].forEach((c,i)=>{const w=9+(i%3)*4,h=12+(i%2)*7,cl=new THREE.PlaneGeometry(w,h,6,6);
-  const P=cl.attributes.position;for(let k=0;k<P.count;k++)P.setZ(k,Math.sin((P.getX(k)/w+.5)*Math.PI)*1.6*(.5-P.getY(k)/h));cl.computeVertexNormals();
-  const m=add(cl,L(c,{side:THREE.DoubleSide,roughness:.9}),p1[0]+12+i*17.5,RY+33-h/2,p1[1]);m.rotation.y=(i%2?.12:-.1)});
- // the stair hut with its door and a little window
- add(new THREE.BoxGeometry(50,34,38),cream,100.8,RY+17,49.5);add(new THREE.BoxGeometry(54,3,42),L('#f4e8cf'),100.8,RY+35.5,49.5);
- add(new THREE.BoxGeometry(14,25,1.4),L('#1f7f86',{roughness:.6}),108.8,RY+12.5,69.1);add(new THREE.BoxGeometry(9,9,1.4),L('#1f7f86',{roughness:.6}),88.8,RY+21,69.1);for(let k=0;k<4;k++)add(new THREE.BoxGeometry(8,.8,1.6),L('#155c61'),88.8,RY+17.6+k*2.2,69.3);
- // a pigeon coop on legs
- [[-6,-5],[6,-5],[-6,5],[6,5]].forEach(([dx,dz])=>add(new THREE.BoxGeometry(1.4,10,1.4),wood,-103.6+dx,RY+5,-28.5+dz));
- add(new THREE.BoxGeometry(32,16,20),wood,-103.6,RY+18,-28.5);add(new THREE.BoxGeometry(35,2,23),L('#6d4a2b'),-103.6,RY+27,-28.5);
- for(let k=0;k<3;k++)add(new THREE.BoxGeometry(5,5,.6),L('#2a1c14'),-103.6-10+k*10,RY+18,-38.9);
- // TV aerial
- add(new THREE.CylinderGeometry(.8,.8,44,6),steel,36.4,RY+22,60.0);[0,1,2,3].forEach(k=>{const b=add(new THREE.CylinderGeometry(.45,.45,26-k*5,6),steel,36.4,RY+30+k*5,60.0);b.rotation.z=Math.PI/2;b.rotation.y=.5});
- // potted plants
- [[75.6, 34.5], [123.2, 28.5], [98.0, -45.0], [123.2, -42.0], [-72.8, -24.0]].forEach(([x,z],i)=>{add(new THREE.CylinderGeometry(4,3,6,12),L('#b5562e'),x,RY+3,z);
-  for(let k=0;k<5;k++){const lf=add(new THREE.ConeGeometry(1.8,9+(k%2)*3,6),L(i%2?'#3f8f3a':'#5aa83c'),x+Math.cos(k*1.3)*2,RY+9,z+Math.sin(k*1.3)*2);lf.rotation.set(Math.cos(k*1.3)*.5,0,Math.sin(k*1.3)*.5)}})
- bld.children.slice(n0).forEach(o=>{o.position.z*=-1;o.rotation.x*=-1;o.rotation.y*=-1});
- // Faisal's rooftop (18 Dec): the second washing line with towels and a kilim, the pigeon cabinet with its pigeons, a palm,
- // a tea corner with stools, a kilim over the parapet above the race screen, and a pipe on the black tank
- const kilim=(()=>{const c=document.createElement('canvas');c.width=128;c.height=192;const g=c.getContext('2d');g.fillStyle='#a8322c';g.fillRect(0,0,128,192);
-  g.fillStyle='#e8b04a';for(let y=0;y<192;y+=24){g.fillRect(0,y,128,3)}g.fillStyle='#24304f';[[64,48],[64,120]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y-26);g.lineTo(x+30,y);g.lineTo(x,y+26);g.lineTo(x-30,y);g.fill()});
-  g.fillStyle='#e8b04a';[[64,48],[64,120]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y-12);g.lineTo(x+14,y);g.lineTo(x,y+12);g.lineTo(x-14,y);g.fill()});
-  g.fillStyle='#f0e2c4';for(let x=0;x<128;x+=8){g.fillRect(x,0,3,8);g.fillRect(x,184,3,8)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
- const kM=L('#fff',{map:kilim,side:THREE.DoubleSide,roughness:.95});
- {const q1=[-70,16],q2=[39,16];[q1,q2].forEach(([x,z])=>add(new THREE.CylinderGeometry(1.6,1.8,32,8),wood,x,RY+16,z));
-  const l2=add(new THREE.CylinderGeometry(.4,.4,q2[0]-q1[0],6),L('#c8a777'),(q1[0]+q2[0])/2,RY+31,q1[1]);l2.rotation.z=Math.PI/2;
-  ['#f4f0e6','#1f8a8f','K','#e9a53a','#f4f0e6','#3a6fb8'].forEach((c,i)=>{const w=c==='K'?14:10+(i%2)*3,h=c==='K'?22:15+(i%3)*3,g=new THREE.PlaneGeometry(w,h,6,6),P2=g.attributes.position;
-   for(let k=0;k<P2.count;k++)P2.setZ(k,Math.sin((P2.getX(k)/w+.5)*Math.PI)*1.4*(.5-P2.getY(k)/h));g.computeVertexNormals();
-   add(g,c==='K'?kM:L(c,{side:THREE.DoubleSide,roughness:.9}),q1[0]+10+i*17.5,RY+31-h/2,q1[1]).rotation.y=i%2?.1:-.08})}
- // the pigeon cabinet: wooden pigeonholes, pigeons on top and in front
- {const x=-103.6,z=28.5;add(new THREE.BoxGeometry(34,26,20),wood,x,RY+23,z);add(new THREE.BoxGeometry(37,2,23),L('#6d4a2b'),x,RY+37,z);
-  for(let r=0;r<2;r++)for(let c=0;c<3;c++)add(new THREE.BoxGeometry(8,8,1),L('#2a1c14'),x-10+c*10,RY+18+r*10,z-10.4);
-  const pg=(px,py,pz,ry)=>{const b=add(new THREE.SphereGeometry(2.4,12,8),L('#eeeeea'),px,py,pz);b.scale.set(1.3,1,1);b.rotation.y=ry;add(new THREE.SphereGeometry(1.4,10,8),L('#e4e4e0'),px+Math.cos(ry)*3,py+1.8,pz-Math.sin(ry)*3);
-   add(new THREE.ConeGeometry(.5,1.4,6),L('#e0a030'),px+Math.cos(ry)*4.4,py+1.7,pz-Math.sin(ry)*4.4).rotation.z=-Math.PI/2};
-  pg(x+6,RY+40.5,z,.4);pg(x-6,RY+19.5,z-14,1.2);pg(x+11,RY+29.5,z-11,-.4)}
- // a palm in a terracotta pot beside the cabinet
- {const x=-74,z=34;add(new THREE.CylinderGeometry(6,4.5,9,14),L('#b5562e'),x,RY+4.5,z);const tr=add(new THREE.CylinderGeometry(1.1,1.5,16,8),L('#7a5a3a'),x,RY+17,z);
-  for(let k=0;k<8;k++){const a=k/8*Math.PI*2,lf=add(new THREE.BoxGeometry(18,.5,3.2),L(k%2?'#3f8f3a':'#56a83e'),x+Math.cos(a)*8,RY+25-Math.abs(Math.sin(k))*2,z+Math.sin(a)*8);lf.rotation.set(0,-a,-.45)}}
- // the tea corner: a little round table with tea glasses and two kilim stools
- {const x=28,z=-46;add(new THREE.CylinderGeometry(6,6,1,20),wood,x,RY+7,z);add(new THREE.CylinderGeometry(1,1.4,7,8),wood,x,RY+3.5,z);
-  [[-2,0],[1.5,1.6],[1.5,-1.6]].forEach(([dx,dz])=>add(new THREE.CylinderGeometry(.8,.7,2.4,8),L('#9a3b22',{roughness:.2,transparent:true,opacity:.85}),x+dx,RY+8.7,z+dz));
-  [[-11,2],[10,-3]].forEach(([dx,dz])=>{add(new THREE.BoxGeometry(9,5,9),L('#6d4a2b'),x+dx,RY+2.5,z+dz);const tp=add(new THREE.PlaneGeometry(9,9),kM,x+dx,RY+5.1,z+dz);tp.rotation.x=-Math.PI/2})}
- // a kilim thrown over the parapet above the race screen
- {const x=80,w=26;const top=add(new THREE.PlaneGeometry(w,8),kM,x,RY+12.5,-72.5);top.rotation.x=-Math.PI/2;const hang=add(new THREE.PlaneGeometry(w,24),kM,x,RY+.6,-77.8);hang.rotation.y=Math.PI}
- // a pipe from the black tank
- {const pp=add(new THREE.CylinderGeometry(.9,.9,16,8),steel,-7,RY+5,-14);pp.rotation.x=Math.PI/2}}
+// Faisal's rooftop (18 Dec): his rooftop picture turned into a real textured 3D model (TRELLIS), sat on the roof slab.
+// The model's guess at the building under the roof was cut away offline, so only the roof sits on our building.
+{const gl=await new GLTFLoader().loadAsync('tex/roof3d.glb'),m=gl.scene,b=new THREE.Box3().setFromObject(m),ex=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+ const FLOOR=-.011,S=new THREE.Vector3((W+8)/ex.x,(W+8)/ex.x,(DP+8)/ex.z);
+ m.position.set(-c.x*S.x,0,-c.z*S.z);const holder=new THREE.Group();holder.add(m);m.scale.copy(S);m.position.y=-FLOOR*S.y;
+ holder.position.y=H+6.7;holder.rotation.y=ROOFRY;bld.add(holder);window.__roof=holder;
+ m.traverse(o=>{if(o.isMesh){o.geometry.computeVertexNormals();const tx=o.material.map||null;const mt=new THREE.MeshLambertMaterial({map:tx,emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.45,side:THREE.DoubleSide});
+  o.material=mt}})}
 const base=new THREE.Mesh(new THREE.BoxGeometry(W+16,3,DP+16),new THREE.MeshLambertMaterial({color:'#bfae8c'}));base.position.y=1.5;bld.add(base);
 
 mapT.repeat.set(1,1);mapT.offset.set(0,0);
