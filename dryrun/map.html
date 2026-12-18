@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nu
  display:flex;align-items:center;justify-content:center;gap:56px;font:900 50px Nunito;color:#fff2d6;letter-spacing:.01em}
 #strip b{color:#ffd21f}
 #end{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden;font-family:Nunito,system-ui,sans-serif;white-space:nowrap;text-align:center}
-#end img{position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover;transform-origin:50% 52%;will-change:transform}
+#end img{position:absolute;left:0;top:0;width:1600px;height:2100px;will-change:transform}
 #end .t1{position:absolute;left:0;right:0;top:250px;transform:translateY(-50%);font-weight:800;font-size:104px;line-height:1;color:#fff2d6;letter-spacing:-.5px;text-shadow:0 6px 30px rgba(20,5,40,.55)}
 #end .t2{position:absolute;left:0;right:0;top:340px;transform:translateY(-50%);font-weight:700;font-size:29px;line-height:1;color:#e2d6ff;letter-spacing:.5px;text-shadow:0 4px 18px rgba(20,5,40,.6)}
 #end .y{color:#ffd21f}#end .w{display:inline-block;opacity:0}
@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:#2a0b5c;overflow:hidden;font-family:Nu
 </style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head><body><div id="s">
 <canvas id="c3" width="1600" height="900"></canvas>
-<div id="end"><img src="tex/clouds.webp" alt=""><div class="t1"><span class="w">Thank</span> <span class="w y">you.</span></div><div class="t2"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome</span> <span class="w y">geeks!</span></div></div>
+<div id="end"><img src="tex/clouds_tall.webp" alt=""><div class="t1"><span class="w">Thank</span> <span class="w y">you.</span></div><div class="t2"><span class="w">You’ve</span> <span class="w">been</span> <span class="w">awesome</span> <span class="w y">geeks!</span></div></div>
 <div id="strip"><span><b>50</b> streets.</span><span><b>50</b> lessons.</span><span><b>100</b> business topics.</span></div>
 </div>
 <script>
@@ -35,6 +35,7 @@ import * as THREE from 'three';import {RoomEnvironment} from './lib/RoomEnvironm
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c3'),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(1600,900,false);R.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,16/9,10,40000);
 scene.add(new THREE.HemisphereLight('#fff4e0','#3a2050',1.1));const sun=new THREE.DirectionalLight('#fff1d6',1.6);sun.position.set(-1500,3000,4000);scene.add(sun);
+const HT=12;   // the tiles' thickness: the map's surface sits on top of them
 const D=4300,LV=n=>-(260+n*360);   // depth of the block; level n's floor
 const data=await (await fetch('tex/map3d.json')).json();
 await document.fonts.load('900 40px Nunito');
@@ -66,19 +67,88 @@ const pins=data.pins.map(([n,t,x,y,b])=>{const c=document.createElement('canvas'
  if(!b){g.fillStyle='#fff6e0';g.textAlign='left';g.font=`900 ${F*.86}px Nunito`;g.fillText(t,18+F*1.75+F*.5,H/2+2,tw)}
  g.fillStyle='#6b5a3a';g.fillRect(W/2-5,H-6,10,P);g.fillStyle='rgba(20,5,40,.45)';g.beginPath();g.ellipse(W/2,H+P-8,F*.6,F*.18,0,0,7);g.fill();
  const tt=new THREE.CanvasTexture(c);tt.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tt,transparent:true,depthWrite:false}));
- const k=(b?31:30)/.345/F*.92;sp.scale.set(W*k*.5,(H+P)*k*.5,1);sp.center.set(.5,8/(H+P));sp.position.set(x-1920,3,y-1080);sp.userData={W,H,P,k};scene.add(sp);return sp});
+ const k=(b?31:30)/.345/F*.92;sp.scale.set(W*k*.5,(H+P)*k*.5,1);sp.center.set(.5,8/(H+P));sp.position.set(x-1920,HT+3,y-1080);sp.userData={W,H,P,k};scene.add(sp);return sp});
 const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,cl=u=>Math.max(0,Math.min(1,u)),seg=(t,a,b)=>cl((t-a)/(b-a)),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const ss=u=>u*u*u*(u*(u*6-15)+10),boing=u=>{const c=1.70158*1.4;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
 // the race screen is the front of a one-storey building standing on Cairo, facing north
-const BX=2167-1920,BZ=307-1080,W=280,H=W*9/16,DP=130;
+const BX=2167-1920,BZ=307-1080,W=280,H=W*9/16,DP=150;
 const raceT=await tex('tex/race_day3.webp');
 const EMB=window.parent!==window&&(()=>{try{return!!parent.__raceQuad}catch(e){return false}})();
 // in the show the face is the live game itself (the show bends the game onto this face); on its own, a picture of the race
 const faceM=EMB?new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}):new THREE.MeshBasicMaterial({map:raceT});
 const wall=new THREE.MeshLambertMaterial({color:'#efe3cb'}),roofM=new THREE.MeshLambertMaterial({color:'#f3e9d6'});
-const bld=new THREE.Group();bld.position.set(BX,0,BZ);scene.add(bld);
+const bld=new THREE.Group();bld.position.set(BX,HT,BZ);scene.add(bld);
 const body=new THREE.Mesh(new THREE.BoxGeometry(W,H,DP),[wall,wall,roofM,wall,wall,faceM]);body.position.y=H/2;bld.add(body);
-const trim=new THREE.Mesh(new THREE.BoxGeometry(W+8,6,DP+8),new THREE.MeshLambertMaterial({color:'#3b2a6e'}));trim.position.y=H+3;bld.add(trim);{const r=new THREE.Mesh(new THREE.BoxGeometry(W-6,1,DP-6),roofM);r.position.y=H+6.2;bld.add(r)}
+const trim=new THREE.Mesh(new THREE.BoxGeometry(W+8,6,DP+8),new THREE.MeshLambertMaterial({color:'#e2cf9f'}));trim.position.y=H+3;bld.add(trim);{const r=new THREE.Mesh(new THREE.BoxGeometry(W-6,1,DP-6),roofM);r.position.y=H+6.2;bld.add(r)}
+// a Cairo rooftop (Faisal, 18 Dec): the approved ElevenLabs rooftop, rebuilt in real 3D with the same layout so it reads as 3D through the whole move: the bare concrete floor (ElevenLabs), a low
+// parapet, ribbed blue and black water tanks on steel stands, satellite dishes on brackets, washing on a line, the stair hut, a pigeon
+// coop, an aerial and potted plants
+{const rt=await tex('tex/roof_floor.webp');const r=new THREE.Mesh(new THREE.PlaneGeometry(W,DP),new THREE.MeshLambertMaterial({map:rt}));r.rotation.x=-Math.PI/2;r.position.y=H+7.2;bld.add(r);
+ const n0=bld.children.length;   // everything after the floor is laid out as in the picture, north up
+ const L=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:0,...o}),RY=H+7.2,cream=L('#ead9b6'),steel=L('#8d8a86',{metalness:.6,roughness:.45}),wood=L('#9a6a3e'),
+  add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;bld.add(o);return o};
+ // parapet with a coping
+ [[0,-DP/2+2.5,W+8,5],[0,DP/2-2.5,W+8,5],[-W/2+2.5,0,5,DP],[W/2-2.5,0,5,DP]].forEach(([x,z,w,d])=>{add(new THREE.BoxGeometry(w,11,d),cream,x,RY+5.5,z);add(new THREE.BoxGeometry(w+1.6,1.6,d+1.6),L('#f4e8cf'),x,RY+11.6,z)});
+ // ribbed water tanks (lathe) on steel stands
+ const tankG=new THREE.LatheGeometry([[0,0],[10,0],[11,1],[11.4,4],[10.6,5.5],[11.4,7],[10.6,8.5],[11.4,10],[10.6,11.5],[11.4,13],[10.6,14.5],[11.4,16],[11,19],[8,21.5],[5,22],[5,24],[0,24]].map(([x,y])=>new THREE.Vector2(x,y)),40);
+ [[-100.8,46.5,'#2b73c7'],[-56.0,46.5,'#2b73c7'],[-7.0,52.5,'#2a2a2e']].forEach(([x,z,c])=>{
+  [[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([dx,dz])=>add(new THREE.CylinderGeometry(.9,.9,9,6),steel,x+dx,RY+4.5,z+dz));add(new THREE.BoxGeometry(22,1.2,22),steel,x,RY+9,z);
+  add(tankG,L(c,{roughness:.5}),x,RY+9.6,z)});
+ // satellite dishes: a shallow dish on an arm with its feed horn, all facing the same way
+ const dishG=new THREE.SphereGeometry(16,32,12,0,Math.PI*2,0,.62);
+ [[75.6, 7.5], [106.4, 7.5], [78.4, -18.0], [109.2, -19.5]].forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,RY,z);bld.add(g);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,16,8),steel);pole.position.y=8;g.add(pole);
+  const d=new THREE.Mesh(dishG,L('#f3f1ec',{side:THREE.DoubleSide,roughness:.4}));d.scale.set(1,.42,1);d.position.set(0,19,2);d.rotation.x=-1.1;g.add(d);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,15,6),steel);arm.position.set(0,22,-5);arm.rotation.x=-1.0;g.add(arm);
+  const lnb=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.2,4,10),L('#444'));lnb.position.set(0,24.5,-10);lnb.rotation.x=-1.0;g.add(lnb);g.rotation.y=.35});
+ // washing on a line between two poles, each piece hanging with a little sag
+ const p1=[-70.0,0.0],p2=[39.2,0.0];[p1,p2].forEach(([x,z])=>add(new THREE.CylinderGeometry(1.6,1.8,34,8),wood,x,RY+17,z));
+ const line=add(new THREE.CylinderGeometry(.4,.4,p2[0]-p1[0],6),L('#c8a777'),(p1[0]+p2[0])/2,RY+33,p1[1]);line.rotation.z=Math.PI/2;
+ ['#d6453a','#f6f3ea','#1f8a8f','#efa52e','#3f9a5a','#c43c3c'].forEach((c,i)=>{const w=9+(i%3)*4,h=12+(i%2)*7,cl=new THREE.PlaneGeometry(w,h,6,6);
+  const P=cl.attributes.position;for(let k=0;k<P.count;k++)P.setZ(k,Math.sin((P.getX(k)/w+.5)*Math.PI)*1.6*(.5-P.getY(k)/h));cl.computeVertexNormals();
+  const m=add(cl,L(c,{side:THREE.DoubleSide,roughness:.9}),p1[0]+12+i*17.5,RY+33-h/2,p1[1]);m.rotation.y=(i%2?.12:-.1)});
+ // the stair hut with its door and a little window
+ add(new THREE.BoxGeometry(50,34,38),cream,100.8,RY+17,49.5);add(new THREE.BoxGeometry(54,3,42),L('#f4e8cf'),100.8,RY+35.5,49.5);
+ add(new THREE.BoxGeometry(14,25,1.4),L('#1f7f86',{roughness:.6}),108.8,RY+12.5,69.1);add(new THREE.BoxGeometry(9,9,1.4),L('#1f7f86',{roughness:.6}),88.8,RY+21,69.1);for(let k=0;k<4;k++)add(new THREE.BoxGeometry(8,.8,1.6),L('#155c61'),88.8,RY+17.6+k*2.2,69.3);
+ // a pigeon coop on legs
+ [[-6,-5],[6,-5],[-6,5],[6,5]].forEach(([dx,dz])=>add(new THREE.BoxGeometry(1.4,10,1.4),wood,-103.6+dx,RY+5,-28.5+dz));
+ add(new THREE.BoxGeometry(32,16,20),wood,-103.6,RY+18,-28.5);add(new THREE.BoxGeometry(35,2,23),L('#6d4a2b'),-103.6,RY+27,-28.5);
+ for(let k=0;k<3;k++)add(new THREE.BoxGeometry(5,5,.6),L('#2a1c14'),-103.6-10+k*10,RY+18,-38.9);
+ // TV aerial
+ add(new THREE.CylinderGeometry(.8,.8,44,6),steel,36.4,RY+22,60.0);[0,1,2,3].forEach(k=>{const b=add(new THREE.CylinderGeometry(.45,.45,26-k*5,6),steel,36.4,RY+30+k*5,60.0);b.rotation.z=Math.PI/2;b.rotation.y=.5});
+ // potted plants
+ [[75.6, 34.5], [123.2, 28.5], [98.0, -45.0], [123.2, -42.0], [-72.8, -24.0]].forEach(([x,z],i)=>{add(new THREE.CylinderGeometry(4,3,6,12),L('#b5562e'),x,RY+3,z);
+  for(let k=0;k<5;k++){const lf=add(new THREE.ConeGeometry(1.8,9+(k%2)*3,6),L(i%2?'#3f8f3a':'#5aa83c'),x+Math.cos(k*1.3)*2,RY+9,z+Math.sin(k*1.3)*2);lf.rotation.set(Math.cos(k*1.3)*.5,0,Math.sin(k*1.3)*.5)}})
+ bld.children.slice(n0).forEach(o=>{o.position.z*=-1;o.rotation.x*=-1;o.rotation.y*=-1});
+ // Faisal's rooftop (18 Dec): the second washing line with towels and a kilim, the pigeon cabinet with its pigeons, a palm,
+ // a tea corner with stools, a kilim over the parapet above the race screen, and a pipe on the black tank
+ const kilim=(()=>{const c=document.createElement('canvas');c.width=128;c.height=192;const g=c.getContext('2d');g.fillStyle='#a8322c';g.fillRect(0,0,128,192);
+  g.fillStyle='#e8b04a';for(let y=0;y<192;y+=24){g.fillRect(0,y,128,3)}g.fillStyle='#24304f';[[64,48],[64,120]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y-26);g.lineTo(x+30,y);g.lineTo(x,y+26);g.lineTo(x-30,y);g.fill()});
+  g.fillStyle='#e8b04a';[[64,48],[64,120]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y-12);g.lineTo(x+14,y);g.lineTo(x,y+12);g.lineTo(x-14,y);g.fill()});
+  g.fillStyle='#f0e2c4';for(let x=0;x<128;x+=8){g.fillRect(x,0,3,8);g.fillRect(x,184,3,8)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+ const kM=L('#fff',{map:kilim,side:THREE.DoubleSide,roughness:.95});
+ {const q1=[-70,16],q2=[39,16];[q1,q2].forEach(([x,z])=>add(new THREE.CylinderGeometry(1.6,1.8,32,8),wood,x,RY+16,z));
+  const l2=add(new THREE.CylinderGeometry(.4,.4,q2[0]-q1[0],6),L('#c8a777'),(q1[0]+q2[0])/2,RY+31,q1[1]);l2.rotation.z=Math.PI/2;
+  ['#f4f0e6','#1f8a8f','K','#e9a53a','#f4f0e6','#3a6fb8'].forEach((c,i)=>{const w=c==='K'?14:10+(i%2)*3,h=c==='K'?22:15+(i%3)*3,g=new THREE.PlaneGeometry(w,h,6,6),P2=g.attributes.position;
+   for(let k=0;k<P2.count;k++)P2.setZ(k,Math.sin((P2.getX(k)/w+.5)*Math.PI)*1.4*(.5-P2.getY(k)/h));g.computeVertexNormals();
+   add(g,c==='K'?kM:L(c,{side:THREE.DoubleSide,roughness:.9}),q1[0]+10+i*17.5,RY+31-h/2,q1[1]).rotation.y=i%2?.1:-.08})}
+ // the pigeon cabinet: wooden pigeonholes, pigeons on top and in front
+ {const x=-103.6,z=28.5;add(new THREE.BoxGeometry(34,26,20),wood,x,RY+23,z);add(new THREE.BoxGeometry(37,2,23),L('#6d4a2b'),x,RY+37,z);
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++)add(new THREE.BoxGeometry(8,8,1),L('#2a1c14'),x-10+c*10,RY+18+r*10,z-10.4);
+  const pg=(px,py,pz,ry)=>{const b=add(new THREE.SphereGeometry(2.4,12,8),L('#eeeeea'),px,py,pz);b.scale.set(1.3,1,1);b.rotation.y=ry;add(new THREE.SphereGeometry(1.4,10,8),L('#e4e4e0'),px+Math.cos(ry)*3,py+1.8,pz-Math.sin(ry)*3);
+   add(new THREE.ConeGeometry(.5,1.4,6),L('#e0a030'),px+Math.cos(ry)*4.4,py+1.7,pz-Math.sin(ry)*4.4).rotation.z=-Math.PI/2};
+  pg(x+6,RY+40.5,z,.4);pg(x-6,RY+19.5,z-14,1.2);pg(x+11,RY+29.5,z-11,-.4)}
+ // a palm in a terracotta pot beside the cabinet
+ {const x=-74,z=34;add(new THREE.CylinderGeometry(6,4.5,9,14),L('#b5562e'),x,RY+4.5,z);const tr=add(new THREE.CylinderGeometry(1.1,1.5,16,8),L('#7a5a3a'),x,RY+17,z);
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2,lf=add(new THREE.BoxGeometry(18,.5,3.2),L(k%2?'#3f8f3a':'#56a83e'),x+Math.cos(a)*8,RY+25-Math.abs(Math.sin(k))*2,z+Math.sin(a)*8);lf.rotation.set(0,-a,-.45)}}
+ // the tea corner: a little round table with tea glasses and two kilim stools
+ {const x=28,z=-46;add(new THREE.CylinderGeometry(6,6,1,20),wood,x,RY+7,z);add(new THREE.CylinderGeometry(1,1.4,7,8),wood,x,RY+3.5,z);
+  [[-2,0],[1.5,1.6],[1.5,-1.6]].forEach(([dx,dz])=>add(new THREE.CylinderGeometry(.8,.7,2.4,8),L('#9a3b22',{roughness:.2,transparent:true,opacity:.85}),x+dx,RY+8.7,z+dz));
+  [[-11,2],[10,-3]].forEach(([dx,dz])=>{add(new THREE.BoxGeometry(9,5,9),L('#6d4a2b'),x+dx,RY+2.5,z+dz);const tp=add(new THREE.PlaneGeometry(9,9),kM,x+dx,RY+5.1,z+dz);tp.rotation.x=-Math.PI/2})}
+ // a kilim thrown over the parapet above the race screen
+ {const x=80,w=26;const top=add(new THREE.PlaneGeometry(w,8),kM,x,RY+12.5,-72.5);top.rotation.x=-Math.PI/2;const hang=add(new THREE.PlaneGeometry(w,24),kM,x,RY+.6,-77.8);hang.rotation.y=Math.PI}
+ // a pipe from the black tank
+ {const pp=add(new THREE.CylinderGeometry(.9,.9,16,8),steel,-7,RY+5,-14);pp.rotation.x=Math.PI/2}}
 const base=new THREE.Mesh(new THREE.BoxGeometry(W+16,3,DP+16),new THREE.MeshLambertMaterial({color:'#bfae8c'}));base.position.y=1.5;bld.add(base);
 
 mapT.repeat.set(1,1);mapT.offset.set(0,0);
@@ -86,30 +156,43 @@ const Htop=(900/.345)/2/Math.tan(15*Math.PI/180),d0=(H/2)/Math.tan(15*Math.PI/18
 const T0=V(BX,H/2,BZ-DP/2),T1=V(0,0,-180);
 const rnd=(()=>{let a=7;return()=>(a=(a*16807)%2147483647)/2147483647})();
 const RAD=u=>u<.3?0:180+3000*Math.pow(eio(seg(u,.3,.84)),1.1);
-// option 2 (Faisal, 18 Dec): the map arrives as hex tiles that rise out of the purple floor, in a wave from the building
-const HR=46,HH=40,HG=new THREE.CylinderGeometry(HR*.992,HR*.992,HH,6,1);
+// v3 (Faisal, 18 Dec): the floor is a board of 2.5D purple hex tiles in the shape of Egypt; in a wave from the building each tile
+// flips over, map side up, gently, slow-fast-slow
+const HR=46,HG=new THREE.CylinderGeometry(HR*.997,HR*.997,HT,6,1);
 const hexes=[];{const c=document.createElement('canvas');c.width=384;c.height=216;const g=c.getContext('2d');g.drawImage(mapT.image,0,0,384,216);
  const al=g.getImageData(0,0,384,216).data,A=(x,z)=>{const i=Math.round((x+1920)/10),j=Math.round((z+1080)/10);return i<0||j<0||i>383||j>215?0:al[(j*384+i)*4+3]};
  const dx=HR*Math.sqrt(3),dz=HR*1.5;let rj=(()=>{let a=11;return()=>(a=(a*16807)%2147483647)/2147483647})();
  for(let j=-1;j*dz<2160+dz;j++)for(let i=-1;i*dx<3840+dx;i++){const x=i*dx+(j&1?dx/2:0)-1920,z=j*dz-1080;
   let ok=A(x,z)>60;for(let k=0;k<6&&!ok;k++){const t=k*Math.PI/3;ok=A(x+HR*Math.sin(t),z+HR*Math.cos(t))>60}
   if(ok)hexes.push([x,z,rj()])}}
-const tileAt=(x,z,jit)=>{const d=Math.hypot(x-BX,z-BZ);if(d<HR*1.2)return .3;for(let u=.3;u<1;u+=.001)if(RAD(u)>=d)return u+jit*.014;return .84};
+const tileAt=(x,z,jit)=>{const d=Math.hypot(x-BX,z-BZ);if(Math.abs(x-BX)<W/2+HR&&Math.abs(z-BZ)<DP/2+HR)return .52+jit*.02;   /* under the building: as it pops */
+ if(d<HR*1.2)return .3;for(let u=.3;u<1;u+=.001)if(RAD(u)>=d)return u+jit*.014;return .84};
 const HB=new THREE.InstancedBufferGeometry();HB.index=HG.index;['position','normal'].forEach(k=>HB.setAttribute(k,HG.attributes[k]));
 HB.setAttribute('ctr',new THREE.InstancedBufferAttribute(new Float32Array(hexes.flatMap(h=>[h[0],h[1]])),2));
 HB.setAttribute('t0',new THREE.InstancedBufferAttribute(new Float32Array(hexes.map(h=>tileAt(h[0],h[1],h[2]))),1));HB.instanceCount=hexes.length;
-const hU={map:{value:mapT},u:{value:0}};
+const tileTex=await tex('tex/tile.webp');tileTex.anisotropy=8;
+const hU={map:{value:mapT},tile:{value:tileTex},tC:{value:new THREE.Vector2(.5,.5)},tS:{value:new THREE.Vector2(.010248,.010248)},u:{value:0},B:{value:new THREE.Vector2(BX,BZ)}};
 const tiles=new THREE.Mesh(HB,new THREE.ShaderMaterial({uniforms:hU,
- vertexShader:`attribute vec2 ctr;attribute float t0;uniform float u;varying vec2 vUv;varying float vTop,vSh;
- void main(){float f=clamp((u-t0)/.085,0.,1.),c1=.5,c3=c1+1.,g=f*f*(3.-2.*f),e=f<=0.?0.:1.+c3*pow(g-1.,3.)+c1*pow(g-1.,2.);
-  vec3 p=position;p.y+=-${HH/2}.+.6-(1.-e)*${HH+4}.;vec3 w=vec3(p.x+ctr.x,p.y,p.z+ctr.y);
-  vUv=vec2((w.x+1920.)/3840.,1.-(w.z+1080.)/2160.);vTop=normal.y>.5?1.:0.;vSh=.55+.45*max(0.,dot(normalize(normal),normalize(vec3(-.4,.6,.7))));
+ vertexShader:`attribute vec2 ctr;attribute float t0;uniform float u;uniform vec2 B,tC,tS;varying vec2 vUv,vTu;varying float vK,vSh;
+ vec3 rot(vec3 v,vec3 k,float a){return v*cos(a)+cross(k,v)*sin(a)+k*dot(k,v)*(1.-cos(a));}
+ void main(){float f=clamp((u-t0)/.07,0.,1.),e=f*f*f*(f*(f*6.-15.)+10.),th=3.14159265*e;
+  vec2 d=ctr-B;d=length(d)>1.?normalize(d):vec2(1.,0.);vec3 k=vec3(-d.y,0.,d.x);
+  vec3 p=rot(position,k,th),n=rot(normal,k,th),pf=-position+2.*k*dot(k,position);
+  vec3 w=vec3(ctr.x+p.x,${HT/2}.+p.y+sin(th)*${HR*0.9},ctr.y+p.z);
+  vUv=vec2((ctr.x+pf.x+1920.)/3840.,1.-(ctr.y+pf.z+1080.)/2160.);
+  vK=normal.y>.5?0.:normal.y<-.5?1.:2.;vTu=vec2(tC.x+position.x*tS.x,tC.y-position.z*tS.y);vSh=.45+.55*max(0.,dot(normalize(n),normalize(vec3(-.35,.8,.5))));
   gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.);}`,
- fragmentShader:`uniform sampler2D map;varying vec2 vUv;varying float vTop,vSh;
- void main(){vec4 t=texture2D(map,vUv);if(t.a<.5)discard;vec3 col=vTop>.5?t.rgb:vec3(.72,.52,.3)*vSh;gl_FragColor=vec4(col,1.);
+ fragmentShader:`uniform sampler2D map,tile;varying vec2 vUv,vTu;varying float vK,vSh;
+ void main(){vec3 col;
+  if(vK<.5)col=texture2D(tile,vTu).rgb;   /* subtle, unlit (Faisal, 18 Dec) */
+  else if(vK<1.5){vec4 t=texture2D(map,vUv);col=t.a<.5?vec3(.03,.007,.11):t.rgb;}
+  else col=vec3(.012,.003,.045);
+  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`}));
-tiles.frustumCulled=false;scene.add(tiles);
+tiles.frustumCulled=false;scene.add(tiles);window.__tileTest=async(url,c,sc)=>{const t=await tex(url);t.anisotropy=8;hU.tile.value=t;hU.tC.value.set(...c);hU.tS.value.set(...sc)};
+// once every tile is map side up, a flat copy of the map just under their faces fills the hairline seams between them
+const under=new THREE.Mesh(new THREE.PlaneGeometry(3840,2160),new THREE.MeshBasicMaterial({map:mapT,alphaTest:.5}));under.rotation.x=-Math.PI/2;under.position.y=HT-.8;under.visible=false;scene.add(under);
 
 // each sign pops when its tile has risen (never before the building has become sign 01)
 const reach=(x,z)=>{const d=Math.hypot(x-BX,z-BZ)+60;for(let u=.3;u<1;u+=.002)if(RAD(u)>=d)return u;return .82};
@@ -124,7 +207,7 @@ function climbFrame(u){
  cam.position.set(T.x+D*cp*hx,T.y+D*sp,T.z+D*cp*hz);cam.up.set(-sp*hx,cp,-sp*hz);cam.lookAt(T);
  // the building pops: a squash, then it is gone and sign 01 springs up where it stood
  const b=seg(u,.5,.56);const sq=b<.5?1-.18*Math.sin(b*2*Math.PI/2):Math.max(0,1-eio((b-.5)*2));bld.scale.set(sq*(1+.12*(1-sq)),sq*(b<.5?(1-.25*b*2):1),sq);bld.visible=sq>.001;base.visible=u>.03;
- hU.u.value=u;
+ hU.u.value=u;under.visible=u>=.95;
  side.transparent=true;side.opacity=seg(u,.62,.8);side.depthWrite=side.opacity>.99;
  const m=Math.pow(D/Htop,.5),big=1+1.5*(1-eio(seg(u,.55,.8)));
  pins.forEach((s,i)=>{const d=s.userData,k=boing(seg(u,POP[i],POP[i]+.035));s.visible=k>0;{const g=i===HERO?big:1;s.material.opacity=1;if(i===HERO)s.material.opacity=1-seg(u,.76,.81);if(i===0)s.material.opacity=seg(u,.76,.81);s.scale.set(d.W*d.k*.5*m*k*g,(d.H+d.P)*d.k*.5*m*k*g,1)}});
@@ -164,7 +247,7 @@ const SZ=1920*VK;
  const tun=new THREE.Mesh(new THREE.CylinderGeometry(RDw+1,RDw+1,48,128,1,true),tunM);tun.rotation.x=Math.PI/2;tun.position.z=-24;vault.add(tun)}
 // the room inside: a soft purple glow at the back of the tunnel
 const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),r=g.createRadialGradient(512,512,0,512,512,512);
- r.addColorStop(0,'#3e1680');r.addColorStop(.55,'#2a0b5c');r.addColorStop(1,'#1c0740');g.fillStyle=r;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+ r.addColorStop(0,'#2e0d64');r.addColorStop(.6,'#2a0b5c');r.addColorStop(1,'#260a54');g.fillStyle=r;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 const glowM=new THREE.MeshBasicMaterial({map:glowT,color:'#000'}),glow=new THREE.Mesh(new THREE.CircleGeometry(RDw+2,96),glowM);glow.position.z=-47;vault.add(glow);
 const spill=new THREE.PointLight('#5a26b4',0,500,1.4);spill.position.set(0,0,-30);vault.add(spill);
 // the leaf: hinged on the left, swinging out towards the camera
@@ -182,7 +265,7 @@ function vaultAt(q){const w=ss(seg(q,.6,.71)),bo=ss(seg(q,.66,.75)),op=ss(seg(q,
  door.userData.wheel.rotation.z=-w*Math.PI*1.25;door.userData.dial.rotation.z=w*Math.PI*3;
  door.userData.bolts.forEach(b=>{const r=RDw+2-14*bo;b.position.x=Math.cos(b.userData.a)*r;b.position.y=Math.sin(b.userData.a)*r});
  hinge.rotation.y=-op*Math.PI*.6;
- const gl=ss(seg(q,.71,.86)),dim=1-.72*ss(seg(q,.9,1));glowM.color.setScalar((.12+.88*gl)*dim);spill.intensity=0}
+ const gl=ss(seg(q,.71,.86)),dim=1;glowM.color.setScalar((.12+.88*gl)*dim);spill.intensity=0}
 // the camera: down along a smooth path, then (overlapping, so there is never a stop) in through the door
 const s1=new THREE.CatmullRomCurve3([V(0,Htop,-180),V(XS*.5,2700,3600),V(XS,260,ZF+1900),V(XS,LV(4),ZF+1650),V(XS,YD+20,ZF+1500)],false,'centripetal');
 const t1=new THREE.CatmullRomCurve3([V(0,0,-180),V(XS*.5,-300,0),V(XS,160,ZF),V(XS,LV(4)-20,ZF),V(XS,YD,ZF)],false,'centripetal');
@@ -191,10 +274,10 @@ function camAt(q){const e1=ss(seg(q,0,.74)),e2=ss(seg(q,.6,1));
  const dz=(ZF+1500-(ZF+16))*e2;P.z-=dz;T.z-=dz;P.y+=(YD-P.y)*e2*.0;
  const U=V(0,0,-1).lerp(V(0,1,0),ss(seg(t,0,.25))).normalize();cam.position.copy(P);cam.up.copy(U);cam.lookAt(T)}
 const SR=795,EP=V(0,0,fz);   // the strip's resting centre on screen; the edge of the board it rides on
-let E0=null;function dropFrame(q){if(E0===null){camAt(0);cam.updateMatrixWorld();E0=(1-EP.clone().project(cam).y)*450}camAt(q);vaultAt(q);bld.visible=false;hU.u.value=9;side.opacity=1;side.depthWrite=true;
+let E0=null;function dropFrame(q){if(E0===null){camAt(0);cam.updateMatrixWorld();E0=(1-EP.clone().project(cam).y)*450}camAt(q);vaultAt(q);bld.visible=false;hU.u.value=9;under.visible=true;side.opacity=1;side.depthWrite=true;
  pins.forEach((s,i)=>{const d=s.userData;s.visible=i!==HERO;s.scale.set(d.W*d.k*.5,(d.H+d.P)*d.k*.5,1);s.material.opacity=1-seg(q,.12,.3)});
  cam.updateMatrixWorld();const e=EP.clone().project(cam),ey=(1-e.y)*450,e0=E0;
- const y=q<.36?Math.min(SR,ey+(SR-e0)*(1-ss(seg(q,0,.16)))):-400;strip(1);stripEl.style.setProperty('--y',(SR-y).toFixed(1));R.render(scene,cam)}
+ strip(EXITING?0:1-ss(seg(q,0,.06)));stripEl.style.setProperty('--y',0);   /* the strip fades as the descent begins and never comes back */R.render(scene,cam)}
 
 // THE EXIT (Faisal, 18 Dec): back out of the vault, up the shaft to the map, then up and up over Egypt until the clouds close in,
 // and the thanks appear over a sea of clouds under our purple sky
@@ -203,14 +286,19 @@ const cloudT=(i)=>{const t=cloudTop.clone();t.needsUpdate=true;t.repeat.set(2.2+
 const clouds=[[1.7,0],[2.4,1],[3.1,2],[3.8,3]].map(([h,sd])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(26000,26000),new THREE.MeshBasicMaterial({map:cloudT(sd),transparent:true,depthWrite:false,opacity:0,side:THREE.DoubleSide}));
  m.rotation.x=-Math.PI/2;m.position.set(0,Htop*h,-180);m.visible=false;scene.add(m);return m});
 const endEl=document.getElementById('end'),endImg=endEl.querySelector('img'),words=[...endEl.querySelectorAll('.w')];
+const seaT=await tex('tex/cloudsea.webp');seaT.wrapS=seaT.wrapT=THREE.MirroredRepeatWrapping;seaT.repeat.set(9,9);seaT.anisotropy=8;
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),new THREE.MeshBasicMaterial({map:seaT,color:'#cfc6e4',transparent:true,opacity:0,depthWrite:false}));sea.rotation.x=-Math.PI/2;sea.position.set(0,Htop*3.8,-180);sea.visible=false;scene.add(sea);
 function skyFrame(s){camAt(0);vaultAt(0);
- const D=Htop*Math.exp(Math.log(4.6)*ss(seg(s,0,.7)));cam.position.set(0,D,-180);cam.up.set(0,0,-1);cam.lookAt(0,0,-180);
- clouds.forEach((m,i)=>{m.visible=s>0;m.material.opacity=ss(seg(s,.06+i*.07,.28+i*.08));m.material.map.offset.set(s*.05*(i+1),s*.03)});
- strip(1-ss(seg(s,0,.12)));stripEl.style.setProperty('--y',0);
- const e=ss(seg(s,.5,.7));endEl.style.opacity=e.toFixed(3);endImg.style.transform=`scale(${(1.18-.18*ss(seg(s,.5,1))).toFixed(4)}) translateY(${(-30*(1-ss(seg(s,.5,1)))).toFixed(1)}px)`;
- words.forEach((w,i)=>{const u=cl((s-.74-i*.025)/.08),c1=1.6,c3=c1+1,k=u<=0?0:1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);w.style.opacity=Math.min(1,u*2.5).toFixed(3);w.style.transform=`translateY(${((1-k)*30).toFixed(1)}px) scale(${(.4+.6*k).toFixed(3)})`});
+ // up and up (the zoom out Faisal liked) until the clouds close in below us
+ const D=Htop*Math.exp(Math.log(4.6)*ss(seg(s,0,.52)));cam.position.set(0,D,-180);cam.up.set(0,0,-1);cam.lookAt(0,0,-180);
+ clouds.forEach((m,i)=>{m.visible=s>0;m.material.opacity=ss(seg(s,.04+i*.06,.22+i*.07));m.material.map.offset.set(s*.05*(i+1),s*.03)});
+ sea.visible=s>.28;sea.material.opacity=ss(seg(s,.3,.46));seaT.offset.set(s*.3,s*.2);
+ strip(0);stripEl.style.setProperty('--y',0);
+ // at the top the camera tilts up from the clouds below to the horizon: the sea of clouds under our purple sky, the end shot
+ const e=ss(seg(s,.46,.56));endEl.style.opacity=e.toFixed(3);endImg.style.transform=`translateY(${(-1200*(1-ss(seg(s,.54,.9)))).toFixed(1)}px)`;
+ words.forEach((w,i)=>{const u=cl((s-.88-i*.016)/.05),c1=1.6,c3=c1+1,k=u<=0?0:1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);w.style.opacity=Math.min(1,u*2.5).toFixed(3);w.style.transform=`translateY(${((1-k)*30).toFixed(1)}px) scale(${(.4+.6*k).toFixed(3)})`});
  R.render(scene,cam)}
-const exitReset=()=>{endEl.style.opacity=0;clouds.forEach(m=>m.visible=false);words.forEach(w=>w.style.opacity=0)};
+let EXITING=false;const exitReset=()=>{endEl.style.opacity=0;clouds.forEach(m=>m.visible=false);sea.visible=false;words.forEach(w=>w.style.opacity=0)};
 // playback (Faisal, 18 Dec): the click that leaves the last race starts the climb (the building on purple, the rising tiles, the signs, the strip);
 // the next click turns the board and drops down the shaft to level 10, then the engine takes over
 const CLIMB=14,DROP=18;let P=0,Q=0,phase='pre',raf=0;
@@ -223,10 +311,10 @@ function back(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(ph
  if(phase==='pre'){try{if(EMB)parent.__mapBack()}catch(e){}}}
 if(!EMB)addEventListener('pointerdown',e=>{e.clientX<innerWidth*.2?back():next()});
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}});
-const EXITDROP=13,SKY=12;
-function exit(){cancelAnimationFrame(raf);exitReset();phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}
-window.__map={exit,sky:skyFrame,get phase(){return phase},get POP(){return POP},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
- reset:()=>{cancelAnimationFrame(raf);phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);phase='top';setP(1)}};
+const EXITDROP=13,SKY=17;
+function exit(){cancelAnimationFrame(raf);exitReset();EXITING=true;phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}
+window.__map={exit,stop:()=>cancelAnimationFrame(raf),sky:skyFrame,get phase(){return phase},get POP(){return POP},set:climbFrame,down:setQ,start:()=>{if(phase==='pre')next()},
+ reset:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();phase='pre';setP(0)},toTop:()=>{cancelAnimationFrame(raf);EXITING=false;exitReset();phase='top';setP(1)}};
 window.__m3={frame:dropFrame};
 setP(0);document.body.dataset.ready='1';
 </script>
