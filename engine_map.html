@@ -431,7 +431,7 @@ let pwLast=-1;function pwApply(){const L=sm01(PW/.62);if(Math.abs(L-pwLast)<1e-4
    else if(d.k==='basic'){m.color.setRGB(.13,.13,.16).lerp(new THREE.Color(1,1,1),k)}
    else m.color.copy(PWOFF).lerp(d.c,k)})}
 const CAM={closed:V3?{p:new THREE.Vector3(0,TOP*.5+8.6,19),t:new THREE.Vector3(0,TOP*.46,0),f:31}:{p:new THREE.Vector3(2.2,9.5,17.5),t:new THREE.Vector3(.9,TOP*.42,0),f:30},open:{p:new THREE.Vector3(4,10.5,37),t:new THREE.Vector3(0,5.0,0),f:34},focus:{p:new THREE.Vector3(0,2.2,17.5),t:new THREE.Vector3(0,.4,0),f:30}};
-const cam=new THREE.PerspectiveCamera(30,W/H,.1,200);window.__cam=cam;
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,9000);window.__cam=cam;
 const cl=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ob=(x,s=1.5)=>1+(s+1)*Math.pow(x-1,3)+s*Math.pow(x-1,2);
 
 const ML=parts[5][0].userData.L;
@@ -601,9 +601,11 @@ root.position.y=Math.sin(RT*1.1)*.07;root.rotation.y=Math.sin(RT*.35)*.05*fl;
   if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
   if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),off=cam.position.clone().sub(LT),d0=off.length(),dir=off.normalize();
    // a real camera move through the purple (Faisal, 18 Dec): from far off and to one side, swinging round and in as it closes, so the model turns in perspective
-   dir.applyAxisAngle(new THREE.Vector3(0,1,0),.75*k);dir.y+=.22*k;dir.normalize();cam.position.copy(LT).addScaledVector(dir,d0+FAR*k)}
+   {const a0=Math.atan2(dir.x,dir.z),a1=Math.round((a0+.9)/(Math.PI/2))*(Math.PI/2),a=a0+(a1-a0)*k;dir.set(Math.sin(a),0,Math.cos(a))}   /* far off we look straight down a row of squares, so its lines run to Sakalans (Faisal's reference) */const h0=cam.position.y;cam.position.copy(LT).addScaledVector(dir,(d0+FAR*k));
+   /* far off, the camera sinks low over the squares, so the floor runs from big squares at our feet to tiny ones at the horizon */
+   cam.position.y=h0+(1.0-h0)*Math.min(1,k*1.15);cam.lookAt(LT.x,LT.y*(1-.78*k),LT.z)}
   cam.lookAt(LT);cam.updateMatrixWorld();}
- if(V3){const fk=Math.max(1-ez(FI),XO>=0?ez(XO):0);dust.visible=false;haze.visible=fk>.002;grid3.visible=fk>.002;gridM.uniforms.uA.value=Math.min(1,fk*1.25);dust.material.opacity=.9*Math.min(1,fk*1.6);haze.material.opacity=Math.min(1,fk*1.3);
+ if(V3){const fk=Math.max(1-ez(FI),XO>=0?ez(XO):0);dust.visible=false;haze.visible=fk>.002;grid3.visible=fk>.002;gridM.uniforms.uA.value=Math.min(1,fk*1.25);shadow.visible=fk>.002;shadow.material.opacity=Math.min(1,fk*1.25);fill.visible=fk>.002||(t<.3&&PW<.05);fillM.uniforms.uA.value=1;dust.material.opacity=.9*Math.min(1,fk*1.6);haze.material.opacity=.35*Math.min(1,fk*1.3);
   const hd=new THREE.Vector3();cam.getWorldDirection(hd);haze.position.copy(cam.position).addScaledVector(hd,cam.position.distanceTo(new THREE.Vector3(0,TOP*.46,0))+160)}
  if(V3)fiSpot.intensity=380*Math.max(1-ez(FI),XO>=0?ez(XO):0)*(1-sm01(PW/.4));   /* a soft spotlight while it is far off; gone once it is the usual frame */
  liftG.visible=t<0.3||(V3&&t>=ROLL0+.02);if(V3&&window.__liftL){const f=t>=ROLL0?io(seg(t-ROLL0,.6,2.6)):1-io(seg(t,-5.2,-3.4));window.__liftL.forEach(([l,i])=>l.intensity=i*f)}if(V3)document.getElementById('void').style.opacity=(t>=ROLL0?1-cl(seg(t-ROLL0,0,.8)):seg(t,-2.2,-.6))*(1-Math.min(1,Math.max(1-ez(FI),XO>=0?ez(XO):0)*1.25));   /* the fixed floor grid would give away a zoom: it only appears as the camera arrives */
@@ -682,7 +684,7 @@ let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;retur
  T=ROLL0;target=ROLL0+RE;playing=true}
 // fly-in from the vault (Faisal, 18 Dec): Sakalans waits far off in the purple under a soft spotlight; the camera flies to it, slow-fast-slow,
 // until it is the usual powered-down frame. XO is the same move backwards, for the exit.
-let FI=1,FID=5,XO=-1,XOD=5,XOcall=false;const FAR=110;
+let FI=1,FID=5,XO=-1,XOD=5,XOcall=false;const FAR=230;
 // the purple vacuum: drifting motes the camera flies through, and a deep purple haze behind, only while far off
 const dustG=new THREE.BufferGeometry(),DN=1400,dp=new Float32Array(DN*3);for(let i=0;i<DN;i++){const r=8+Math.random()*70,a=Math.random()*Math.PI*2;dp[i*3]=Math.cos(a)*r*1.6;dp[i*3+1]=TOP*.46+(Math.random()-.5)*70;dp[i*3+2]=Math.sin(a)*r*1.6}
 dustG.setAttribute('position',new THREE.BufferAttribute(dp,3));
@@ -691,9 +693,15 @@ const dust=new THREE.Points(dustG,new THREE.PointsMaterial({map:dustT,size:.9,si
 const hazeT=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(90,40,170,.75)');r.addColorStop(.45,'rgba(55,22,120,.4)');r.addColorStop(1,'rgba(20,8,50,0)');g.fillStyle=r;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
 // the squares of the Sakalans floor, as a real floor the camera flies over (stays put in space, so it parallaxes)
 const gridM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:0},uC:{value:.9}},
+ vertexShader:'varying vec3 vW;varying float vZ;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 v=viewMatrix*w;vZ=-v.z;gl_Position=projectionMatrix*v;}',
+ fragmentShader:'uniform float uA;uniform float uC;varying vec3 vW;varying float vZ;void main(){vec2 g=vW.xz/uC;vec2 d=vec2(length(vec2(dFdx(g.x),dFdy(g.x))),length(vec2(dFdx(g.y),dFdy(g.y))));vec2 l=abs(fract(g-.5)-.5)/max(d,1e-4);vec2 ln=(1.-min(l,1.))*(1.-smoothstep(.25,.8,d))+.02*smoothstep(.25,.8,d);float a=max(ln.x,ln.y);float r=length(vW.xz);float cd=length(vW-cameraPosition);float f=1.-smoothstep(120.,1400.,vZ);gl_FragColor=vec4(.30,.28,.55,a*.38*f*uA);   /* the same dim borders as the home floor (Faisal, 18 Dec) */}'});
+const grid3=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000),gridM);grid3.rotation.x=-Math.PI/2;grid3.position.y=-.22;grid3.visible=false;grid3.renderOrder=-1;scene.add(grid3);window.__grid3=grid3;const shT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.85)');r.addColorStop(.45,'rgba(0,0,0,.5)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),new THREE.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false,opacity:0}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.215;shadow.renderOrder=0;shadow.visible=false;scene.add(shadow);window.__shadow=shadow;
+// Sakalans is installed in the floor (Faisal's reference, 18 Dec): a solid patch of floor round its base hides the part below the floor
+const fillM=new THREE.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{uA:{value:0}},
  vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
- fragmentShader:'uniform float uA;uniform float uC;varying vec3 vW;void main(){vec2 g=vW.xz/uC;vec2 d=fwidth(g);vec2 l=abs(fract(g-.5)-.5)/max(d,1e-4);float a=1.-min(min(l.x,l.y)/1.6,1.);float r=length(vW.xz);float f=exp(-r*r/(2.*26.*26.));gl_FragColor=vec4(.55,.43,1.,a*.55*f*uA);}'});
-const grid3=new THREE.Mesh(new THREE.PlaneGeometry(240,240),gridM);grid3.rotation.x=-Math.PI/2;grid3.position.y=-.36;grid3.visible=false;grid3.renderOrder=-1;scene.add(grid3);window.__grid3=grid3;
+ fragmentShader:'uniform float uA;varying vec3 vW;void main(){float r=length(vW.xz);float a=1.-smoothstep(2.6,6.,r);if(a*uA<.02)discard;gl_FragColor=vec4(.043,.043,.12,a*uA);}'});
+const fill=new THREE.Mesh(new THREE.PlaneGeometry(14,14),fillM);fill.rotation.x=-Math.PI/2;fill.position.y=-.22;fill.renderOrder=-2;fill.visible=false;scene.add(fill);window.__fill=fill;
 const haze=new THREE.Sprite(new THREE.SpriteMaterial({map:hazeT,transparent:true,opacity:0,depthWrite:false}));haze.scale.set(520,300,1);haze.visible=false;scene.add(haze);
 const fiSpot=new THREE.SpotLight('#d8c9ff',0,0,.3,.75,1.1);fiSpot.position.set(0,TOP+22,14);fiSpot.target.position.set(0,TOP*.46,0);scene.add(fiSpot,fiSpot.target);
 window.__flyIn=(d)=>{FI=0;FID=d||4.5;XO=-1};window.__exitNow=()=>{PW=PWT=0;rollPend=false;startRoll()};window.__fiSet=(v,o)=>{FI=v;XO=o==null?-1:o;XOcall=true;frame(T)};
