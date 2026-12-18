@@ -216,7 +216,7 @@ const exitReset=()=>{endEl.style.opacity=0;clouds.forEach(m=>m.visible=false);wo
 const CLIMB=14,DROP=18;let P=0,Q=0,phase='pre',raf=0;
 function run(dur,from,to,set,done){cancelAnimationFrame(raf);const t0=performance.now(),d=dur*Math.abs(to-from);(function f(n){const u=d?Math.min(1,(n-t0)/1000/d):1,v=from+(to-from)*u;set(v);if(u<1)raf=requestAnimationFrame(f);else done&&done()})(t0)}
 const setP=v=>{P=v;climbFrame(v)},setQ=v=>{Q=v;dropFrame(v)};
-function next(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
+function next(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='end'&&!EMB){exit();return}   /* on its own, a third press plays the exit */if(phase==='pre'){phase='climb';run(CLIMB,P,1,setP,()=>phase='top');return}
  if(phase==='top'){phase='down';run(DROP,0,1,setQ,()=>{phase='end';try{if(EMB)parent.__mapDone()}catch(e){}});return}}
 function back(){if(phase==='exitdrop'||phase==='sky'||phase==='fin')return;if(phase==='down'||phase==='end'){cancelAnimationFrame(raf);phase='top';setP(1);return}
  if(phase==='top'||phase==='climb'){phase='rewind';run(CLIMB*.5,P,0,setP,()=>{phase='pre';try{if(EMB)parent.__mapBack()}catch(e){}});return}
