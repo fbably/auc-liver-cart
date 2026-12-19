@@ -600,7 +600,7 @@ root.position.y=Math.sin(RT*1.1)*.07*gr;root.rotation.y=Math.sin(RT*.35)*.05*fl*
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
   if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
-  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),off=cam.position.clone().sub(LT),d0=off.length(),dir=off.normalize();
+  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),off=cam.position.clone().sub(LT),d0=Math.hypot(off.x,off.z)/* level distance: the swing below is level, so the move ends exactly on the resting frame (Faisal, 19 Dec: no jump) */,dir=off.normalize();
    // a real camera move through the purple (Faisal, 18 Dec): from far off and to one side, swinging round and in as it closes, so the model turns in perspective
    {const a0=Math.atan2(dir.x,dir.z),a1=Math.round((a0+.9)/(Math.PI/2))*(Math.PI/2),a=a0+(a1-a0)*k;dir.set(Math.sin(a),0,Math.cos(a))}   /* far off we look straight down a row of squares, so its lines run to Sakalans (Faisal's reference) */const h0=cam.position.y;cam.position.copy(LT).addScaledVector(dir,(d0+FAR*k));
    /* far off, the camera sinks low over the squares, so the floor runs from big squares at our feet to tiny ones at the horizon */

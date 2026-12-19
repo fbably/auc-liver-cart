@@ -602,7 +602,7 @@ root.position.y=Math.sin(RT*1.1)*.07*gr;root.rotation.y=Math.sin(RT*.35)*.05*fl*
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
   if(V3&&PWON&&t>=0&&t<ROLL0){const k=sm01((PW-.3)/.5)*(1-io(seg(t,3,4.3)));const off=new THREE.Vector3(-3.7*k,-.2*k,-1.2*k);cam.position.add(off);LT.add(new THREE.Vector3(-3.7*k,-.2*k,0))}   // the model settles in the right of the frame
-  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),off=cam.position.clone().sub(LT),d0=off.length(),dir=off.normalize();
+  if(V3&&(FI<1||XO>=0)){const k=XO>=0?ez(XO):1-ez(FI),off=cam.position.clone().sub(LT),d0=Math.hypot(off.x,off.z)/* level distance: the swing below is level, so the move ends exactly on the resting frame (Faisal, 19 Dec: no jump) */,dir=off.normalize();
    // a real camera move through the purple (Faisal, 18 Dec): from far off and to one side, swinging round and in as it closes, so the model turns in perspective
    {const a0=Math.atan2(dir.x,dir.z),a1=Math.round((a0+.9)/(Math.PI/2))*(Math.PI/2),a=a0+(a1-a0)*k;dir.set(Math.sin(a),0,Math.cos(a))}   /* far off we look straight down a row of squares, so its lines run to Sakalans (Faisal's reference) */const h0=cam.position.y;cam.position.copy(LT).addScaledVector(dir,(d0+FAR*k));
    /* far off, the camera sinks low over the squares, so the floor runs from big squares at our feet to tiny ones at the horizon */
@@ -677,7 +677,7 @@ let hvR=-1;   /* the way back out (Faisal, 19 Dec): one eased move, slow-fast-sl
 function hvStep(dt){if(HV===HVT){hvR=-1;return}if(HV<HVT){hvR=-1;HV=Math.min(HVT,HV+dt/4.2)}else{if(hvR<0)hvR=0;hvR=Math.min(1,hvR+dt/6.5);HV=Math.max(HVT,1-eio(hvR))}if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;startRoll()}}
 // Health City is loaded hidden while the spirit flies, so the light only flashes: it shows the moment the spirit lands
 let hfShown=false,hfLoaded=false,hfWant=false;
-function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait&v=1797676336';hf.id='health';hf.title='Model health city';
+function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait&v=1797677419';hf.id='health';hf.title='Model health city';
   hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;visibility:hidden;transition:opacity .25s ease;background:#3c4a4c;pointer-events:none';
   document.body.appendChild(hf);const f=hf;hf.onload=()=>{if(f!==hf)return;hfLoaded=true;if(hfWant)showHealth()}}
 function showHealth(){if(!hf||hfShown)return;hfShown=true;hf.style.visibility='visible';hf.style.pointerEvents='auto';hf.style.opacity='1';hf.focus();try{hf.contentWindow.postMessage('health:go','*')}catch(e){}}
