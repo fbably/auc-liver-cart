@@ -259,7 +259,7 @@ function skyFrame(s){camAt(0);vaultAt(0);
  cam.lookAt(cam.position.clone().add(dir));
  clouds.forEach(m=>m.visible=false);hU.u.value=9;under.visible=true;under.material.opacity=.7;bld.visible=false;pins.forEach(p=>{p.visible=true;p.material.opacity=1});
  sea.material.opacity=ss(seg(D,Htop*3.45,Htop*3.95));sea.visible=sea.material.opacity>0;   /* only once we are above it */seaT.offset.set(s*.3,s*.2);
- const gA=[ss(seg(s,.05,.24)),ss(seg(s,.26,.42))];cam.updateMatrixWorld();
+ const gA=[1,1];   /* every cloud is there from the start: only the camera moves (Faisal, 19 Dec) */cam.updateMatrixWorld();
  puffs.forEach(p=>{const g=gA[p.userData.L];const d=_pv.copy(p.position).sub(cam.position).length();const o=g*ss(seg(d,400,1900));p.visible=o>.003;p.material.opacity=o});
  sky.visible=tilt>0;sky.position.copy(cam.position);skyM.uniforms.uA.value=ss(seg(tilt,0,.35));
  scene.fog=s>.3?seaFog:null;if(cam.far!==200000){cam.far=200000;cam.updateProjectionMatrix()}
