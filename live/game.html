@@ -503,8 +503,8 @@ function host(){
  const W=1600,H=900,fit=()=>{const k=Math.min(innerWidth/W,innerHeight/H);page.style.transform=`translate(${(innerWidth-W*k)/2}px,${(innerHeight-H*k)/2}px) scale(${k})`};addEventListener('resize',fit);fit();
  page.innerHTML=`<div class="pjh"><span id="tt"></span><span id="ck"></span></div><div class="pjb" id="bd"></div><div class="pjf"><span id="ft"></span><span id="fr"></span></div>`;
  const $=id=>document.getElementById(id);
- (async()=>{   /* every new run starts a fresh game, which clears all old players (Faisal, 19 Dec); a reload in the middle of a running game picks it back up */
-  if(g){try{const s0=await rpc('auc_state',{p_code:g.code});if(!s0||!['decide','report','board'].includes(s0.phase)||Date.now()-(g.at||0)>3*3600e3)g=null}catch(e){g=null}}
+ (async()=>{   
+  g=null;   /* (Faisal, 19 Dec) every opening of the presentation is a new run: always a fresh game, so old players never show */
   while(!g){try{g=await rpc('auc_create_game');g.at=Date.now();localStorage.setItem('auc_host',JSON.stringify(g))}catch(e){   /* never a blank screen: say so and keep trying */
     document.body.insertAdjacentHTML('beforeend','<div id="cgErr" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#1d1147;color:#fff2d6;font:800 28px Nunito,sans-serif;padding:26px 36px;border-radius:18px;z-index:99">Can’t reach the game server. Trying again…</div>');
     await new Promise(r=>setTimeout(r,3000));document.getElementById('cgErr')?.remove()}}loop()})();
