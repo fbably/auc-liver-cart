@@ -677,7 +677,7 @@ let hvR=-1;   /* the way back out (Faisal, 19 Dec): one eased move, slow-fast-sl
 function hvStep(dt){if(HV===HVT){hvR=-1;return}if(HV<HVT){hvR=-1;HV=Math.min(HVT,HV+dt/4.2)}else{if(hvR<0)hvR=0;hvR=Math.min(1,hvR+dt/6.5);HV=Math.max(HVT,1-eio(hvR))}if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;startRoll()}}
 // Health City is loaded hidden while the spirit flies, so the light only flashes: it shows the moment the spirit lands
 let hfShown=false,hfLoaded=false,hfWant=false;
-function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait&v=1797668302';hf.id='health';hf.title='Model health city';
+function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait&v=1797670998';hf.id='health';hf.title='Model health city';
   hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;visibility:hidden;transition:opacity .25s ease;background:#3c4a4c;pointer-events:none';
   document.body.appendChild(hf);const f=hf;hf.onload=()=>{if(f!==hf)return;hfLoaded=true;if(hfWant)showHealth()}}
 function showHealth(){if(!hf||hfShown)return;hfShown=true;hf.style.visibility='visible';hf.style.pointerEvents='auto';hf.style.opacity='1';hf.focus();try{hf.contentWindow.postMessage('health:go','*')}catch(e){}}

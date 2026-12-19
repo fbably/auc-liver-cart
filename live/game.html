@@ -270,9 +270,10 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .s-day.locked .s-sl input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#957bc4 var(--pc),#dbcef0 var(--pc))}
 .s-day.locked .s-sl input[type=range]::-webkit-slider-thumb{background:#b7a3e7}
 .s-day.locked .s-sl input[type=range]::-moz-range-thumb{background:#b7a3e7}
-.s-bud{height:105px;margin-top:19px!important;padding:24px 17px 0}
+.s-bud{margin-top:19px!important;padding:22px 17px 16px}
 .s-budh{display:flex;justify-content:space-between;align-items:baseline}.s-budh span{font-weight:900;font-size:13px;letter-spacing:1.1px}.s-budh b{font-weight:900;font-size:24px}
-.s-meter{height:19px;border-radius:9.5px;background:#dce6d7;margin-top:14px;overflow:hidden}.s-meter i{display:block;height:100%;width:100%;border-radius:9.5px;background:#338728;transition:width .35s cubic-bezier(.45,0,.2,1)}
+.s-meter{height:19px;border-radius:9.5px;background:#338728;margin-top:14px;overflow:hidden;display:flex}.s-meter i{display:block;height:100%;width:0;transition:width .3s cubic-bezier(.45,0,.2,1)}.s-meter .lv{background:#e0782f}.s-meter .mk{background:#6a3fc8}
+.s-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-weight:800;font-size:12.5px;color:#3b2a6e}.s-leg span{display:flex;align-items:center;gap:6px}.s-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .s-be{min-height:89px;margin-top:17px!important;padding:17px 17px 12px}
 .s-lbl{font-weight:900;font-size:12px;letter-spacing:1.2px}
 .s-bemsg{font-weight:800;font-size:17px;margin-top:10px}
@@ -430,7 +431,7 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
    const slider=(k,label,mn,mx,stp,v)=>`<div class="s-card s-sl" id="c${k}">${ico(k)}<span class="s-sll">${label}</span><button class="s-step mn" data-k="${k}" data-d="-1" aria-label="Less">−</button><span class="s-slv"><b id="o${k}">${f(v)}</b><small>EGP</small></span><button class="s-step pl" data-k="${k}" data-d="1" aria-label="More">+</button><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" aria-label="${label}" tabindex="-1"><div class="s-hit" data-k="${k}"></div></div>`;
    app.innerHTML=`<div class="s-pg s-day">${dayHead(r,d)}<h3 class="s-h" id="sh"></h3>
    ${slider('p','Price per sandwich',25,60,1,cur.p)}${slider('l','Liver per sandwich',12,30,1,cur.l)}${slider('m','Marketing',0,1500,50,cur.m)}
-   <div class="s-card s-bud"><div class="s-budh"><span>DAILY BUDGET</span><b>${f(SIM.BUDGET)} EGP</b></div><div class="s-meter" id="bm" role="meter" aria-label="Budget left" aria-valuemin="0" aria-valuemax="${SIM.BUDGET}"><i id="bmf"></i></div></div>
+   <div class="s-card s-bud"><div class="s-budh"><span>DAILY BUDGET</span><b>${f(SIM.BUDGET)} EGP</b></div><div class="s-meter" id="bm" role="meter" aria-label="Budget left" aria-valuemin="0" aria-valuemax="${SIM.BUDGET}"><i class="lv" id="bml"></i><i class="mk" id="bmm"></i></div><div class="s-leg" id="bleg"></div></div>
    <div class="s-card s-be" id="be"></div>
    <button class="s-lk" id="lk">Lock in</button><div class="s-lknote" id="sv"></div></div>`;
    const MINS={p:25,l:12},$=id=>document.getElementById(id);
@@ -440,7 +441,11 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
     $('sh').textContent=locked?'Cart setup locked':'Set up your cart';document.querySelector('.s-day').classList.toggle('locked',locked);
     $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price and liver cost to open your cart.<br>Your choices save as you go.';
     // the meter: what is left of today's budget, full at the start, drains right to left
-    const left=Math.max(0,SIM.BUDGET-spent()),pc=Math.max(0,Math.min(100,left/SIM.BUDGET*100));$('bmf').style.width=pc+'%';$('bm').setAttribute('aria-valuenow',Math.round(left));$('bm').setAttribute('aria-valuetext',f(left)+' EGP of '+f(SIM.BUDGET)+' EGP left');
+    // (Faisal, 19 Dec) the budget bar shows where today's 4,000 goes, live: liver (orange), marketing (violet), what's left (green)
+    const mk=Math.min(SIM.BUDGET,cur.m||0),n0=cur.l>0?Math.floor((SIM.BUDGET-mk)/cur.l):0,lv=n0*(cur.l||0),left=Math.max(0,SIM.BUDGET-mk-lv);
+    $('bml').style.width=(lv/SIM.BUDGET*100)+'%';$('bmm').style.width=(mk/SIM.BUDGET*100)+'%';
+    $('bleg').innerHTML=`<span><i style="background:#e0782f"></i>Liver ${f(lv)}${cur.l>0?' · '+f(n0)+' sandwiches':''}</span><span><i style="background:#6a3fc8"></i>Marketing ${f(mk)}</span><span><i style="background:#338728"></i>Left ${f(left)}</span>`;
+    $('bm').setAttribute('aria-valuenow',Math.round(left));$('bm').setAttribute('aria-valuetext',f(left)+' EGP of '+f(SIM.BUDGET)+' EGP left');
     const be=$('be'),n=cur.l?Math.floor((SIM.BUDGET-cur.m)/cur.l):0,cpu=cur.p-cur.l-SIM.RENT*cur.p,fix=SIM.FIXED+cur.m;
     if(!ok)be.innerHTML='<div class="s-lbl">BREAK-EVEN</div><div class="s-bemsg">Set a price and liver cost to see it.</div>';
     else if(cpu<=0)be.innerHTML=`<div class="s-lbl">BREAK-EVEN</div><div class="s-ber"><b class="red">Never</b><span class="red">${f(-cpu)} EGP lost each</span></div><div class="s-bebar"><i style="width:100%;background:#c33e2b"></i></div><div class="s-bet">Each sandwich costs more than it sells for.</div>`;
@@ -495,7 +500,9 @@ function host(){
  const W=1600,H=900,fit=()=>{const k=Math.min(innerWidth/W,innerHeight/H);page.style.transform=`translate(${(innerWidth-W*k)/2}px,${(innerHeight-H*k)/2}px) scale(${k})`};addEventListener('resize',fit);fit();
  page.innerHTML=`<div class="pjh"><span id="tt"></span><span id="ck"></span></div><div class="pjb" id="bd"></div><div class="pjf"><span id="ft"></span><span id="fr"></span></div>`;
  const $=id=>document.getElementById(id);
- (async()=>{if(!g){g=await rpc('auc_create_game');localStorage.setItem('auc_host',JSON.stringify(g))}loop()})();
+ (async()=>{   /* every new run starts a fresh game, which clears all old players (Faisal, 19 Dec); a reload in the middle of a running game picks it back up */
+  if(g){try{const s0=await rpc('auc_state',{p_code:g.code});if(!s0||!['decide','report','board'].includes(s0.phase)||Date.now()-(g.at||0)>3*3600e3)g=null}catch(e){g=null}}
+  if(!g){g=await rpc('auc_create_game');g.at=Date.now();localStorage.setItem('auc_host',JSON.stringify(g))}loop()})();
  window.newGame=()=>{localStorage.removeItem('auc_host');location.reload()};
  async function loop(){try{st=await rpc('auc_state',{p_code:g.code});off=new Date(st.now)-Date.now();await drive();draw()}catch(e){$('fr').textContent='Reconnecting…'}setTimeout(loop,1000)}
  let ready=null;setInterval(async()=>{if(st&&st.phase==='decide'){try{const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:st.round});ready=[rows.filter(x=>x.price>0&&x.liver>0).length,rows.length]}catch(e){}}},2000);

@@ -255,17 +255,25 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .s-ico{position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center}
 .s-sll{position:absolute;left:53px;top:20px;font-weight:900;font-size:16px}
 .s-slv{position:absolute;right:15px;top:12px;font-weight:900;display:flex;align-items:baseline;gap:8px}.s-slv b{font-size:25px}.s-slv small{font-size:11px}
-.s-sl input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;left:11px;right:13px;top:45px;width:auto;height:34px;background:transparent;margin:0;--pc:0%;touch-action:pan-y}
-.s-sl input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:3.5px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc))}
+.s-sl input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;left:11px;right:13px;top:45px;width:auto;height:34px;background:transparent;margin:0;--pc:0%;pointer-events:none}
+.s-sl{height:92px}.s-sl input[type=range]{top:46px;left:52px;right:52px}
+.s-hit{position:absolute;left:50px;right:50px;top:38px;bottom:0;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s-step{position:absolute;top:44px;width:38px;height:38px;border-radius:50%;border:0;background:#efe7ff;color:#4c239d;font:900 22px/36px Nunito,sans-serif;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.s-step:active{background:#ddd0fb;transform:scale(.94)}.s-step.mn{left:9px}.s-step.pl{right:9px}
+.s-sl .s-slv{min-width:56px;justify-content:flex-end}
+.s-sl.unset .s-slv b{color:#a99bd0}.s-sl.unset input[type=range]::-webkit-slider-thumb{background:#fff3c2;border-color:#b9a7e6}.s-sl.drag input[type=range]::-webkit-slider-thumb{transform:scale(1.25)}
+.s-day.locked .s-step{opacity:.35}
+.s-sl input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc))}
 .s-sl input[type=range]::-moz-range-track{height:7px;border-radius:3.5px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc))}
-.s-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7.5px;border-radius:50%;background:#ffda24;border:2.5px solid #4c239d;box-sizing:border-box}
-.s-sl input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffda24;border:2.5px solid #4c239d;box-sizing:border-box}
+.s-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11.5px;transition:transform .12s;border-radius:50%;background:#ffda24;border:2.5px solid #4c239d;box-sizing:border-box}
+.s-sl input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#ffda24;border:2.5px solid #4c239d;box-sizing:border-box}
 .s-day.locked .s-sl input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#957bc4 var(--pc),#dbcef0 var(--pc))}
 .s-day.locked .s-sl input[type=range]::-webkit-slider-thumb{background:#b7a3e7}
 .s-day.locked .s-sl input[type=range]::-moz-range-thumb{background:#b7a3e7}
-.s-bud{height:105px;margin-top:19px!important;padding:24px 17px 0}
+.s-bud{margin-top:19px!important;padding:22px 17px 16px}
 .s-budh{display:flex;justify-content:space-between;align-items:baseline}.s-budh span{font-weight:900;font-size:13px;letter-spacing:1.1px}.s-budh b{font-weight:900;font-size:24px}
-.s-meter{height:19px;border-radius:9.5px;background:#dce6d7;margin-top:14px;overflow:hidden}.s-meter i{display:block;height:100%;width:100%;border-radius:9.5px;background:#338728;transition:width .35s cubic-bezier(.45,0,.2,1)}
+.s-meter{height:19px;border-radius:9.5px;background:#338728;margin-top:14px;overflow:hidden;display:flex}.s-meter i{display:block;height:100%;width:0;transition:width .3s cubic-bezier(.45,0,.2,1)}.s-meter .lv{background:#e0782f}.s-meter .mk{background:#6a3fc8}
+.s-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-weight:800;font-size:12.5px;color:#3b2a6e}.s-leg span{display:flex;align-items:center;gap:6px}.s-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .s-be{min-height:89px;margin-top:17px!important;padding:17px 17px 12px}
 .s-lbl{font-weight:900;font-size:12px;letter-spacing:1.2px}
 .s-bemsg{font-weight:800;font-size:17px;margin-top:10px}
@@ -388,7 +396,7 @@ const mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
 if(q.has('host'))host();else student();
 
 // ===================== STUDENT =====================
-function student(){
+function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0);
  // ---------- locked student screens (phone, 390 wide reference) ----------
  document.body.classList.add('stu');
  const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
@@ -426,7 +434,7 @@ function student(){
   const tick=async()=>{try{const s=await rpc('auc_state',{p_code:me.code});if(!s){LS.removeItem('auc_me');location.reload();return}off=new Date(s.now)-Date.now();st=s;
    if(s.phase!=='decide'||!my||view!=='decide')my=await rpc('auc_my',{p_player:me.id,p_token:me.token});render()}catch(e){}};
   tick();setInterval(tick,1500);
-  function render(){const s=st,ph=s.phase;const key=ph+s.round;
+  function render(){const s=st,ph=s.phase;const key=ph+s.round;if(key!==window.__topKey){window.__topKey=key;requestAnimationFrame(()=>scrollTo(0,0))}   /* every new screen opens at its top row (Faisal, 19 Dec) */
    if(ph==='lobby'){if(view!==key){view=key;app.innerHTML=`<div class="s-pg s-wait"><div class="s-spot"></div><img class="s-logo" src="logo.png" alt="Egyptian Tycoon · عربية كبدة">
     <div class="s-cart">${cart(232,169,me.brand)}<svg class="s-stars" viewBox="0 0 390 300" aria-hidden="true">${STAR(58,150,9,'#fff1aa')}${STAR(330,132,12,'#ffda24')}${STAR(320,212,6,'#fdf0c0')}</svg></div>
     <h2 class="s-in-h">You’re in, ${esc(me.name)}!</h2><div class="s-sub">Your cart: ${esc(me.brand)}</div>
@@ -441,26 +449,43 @@ function student(){
   function decide(r){const d=DAYS[r-1];const prev=(my&&my.choices||[]).find(c=>c.round===r&&c.price!=null);
    cur=prev?{p:prev.price,l:prev.liver,m:prev.marketing}:{p:0,l:0,m:0};
    let locked=!!(prev&&LS.getItem(lockKey(r)));
-   const slider=(k,label,mn,mx,stp,v)=>`<div class="s-card s-sl">${ico(k)}<span class="s-sll">${label}</span><span class="s-slv"><b id="o${k}">${f(v)}</b><small>EGP</small></span><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" aria-label="${label}"></div>`;
+   const slider=(k,label,mn,mx,stp,v)=>`<div class="s-card s-sl" id="c${k}">${ico(k)}<span class="s-sll">${label}</span><button class="s-step mn" data-k="${k}" data-d="-1" aria-label="Less">−</button><span class="s-slv"><b id="o${k}">${f(v)}</b><small>EGP</small></span><button class="s-step pl" data-k="${k}" data-d="1" aria-label="More">+</button><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" aria-label="${label}" tabindex="-1"><div class="s-hit" data-k="${k}"></div></div>`;
    app.innerHTML=`<div class="s-pg s-day">${dayHead(r,d)}<h3 class="s-h" id="sh"></h3>
-   ${slider('p','Price per sandwich',0,60,1,cur.p)}${slider('l','Liver per sandwich',0,30,1,cur.l)}${slider('m','Marketing',0,1500,50,cur.m)}
-   <div class="s-card s-bud"><div class="s-budh"><span>DAILY BUDGET</span><b>${f(SIM.BUDGET)} EGP</b></div><div class="s-meter" id="bm" role="meter" aria-label="Budget left" aria-valuemin="0" aria-valuemax="${SIM.BUDGET}"><i id="bmf"></i></div></div>
+   ${slider('p','Price per sandwich',25,60,1,cur.p)}${slider('l','Liver per sandwich',12,30,1,cur.l)}${slider('m','Marketing',0,1500,50,cur.m)}
+   <div class="s-card s-bud"><div class="s-budh"><span>DAILY BUDGET</span><b>${f(SIM.BUDGET)} EGP</b></div><div class="s-meter" id="bm" role="meter" aria-label="Budget left" aria-valuemin="0" aria-valuemax="${SIM.BUDGET}"><i class="lv" id="bml"></i><i class="mk" id="bmm"></i></div><div class="s-leg" id="bleg"></div></div>
    <div class="s-card s-be" id="be"></div>
    <button class="s-lk" id="lk">Lock in</button><div class="s-lknote" id="sv"></div></div>`;
    const MINS={p:25,l:12},$=id=>document.getElementById(id);
-   const upd=()=>{['p','l','m'].forEach(k=>{const el=$('i'+k);let v=+el.value;if(!locked&&MINS[k]&&v>0&&v<MINS[k]){v=MINS[k];el.value=v}cur[k]=v;$('o'+k).textContent=f(v);
-     const pc=(v-el.min)/(el.max-el.min)*100;el.style.setProperty('--pc',pc+'%');el.disabled=locked});
+   const upd=()=>{['p','l','m'].forEach(k=>{const el=$('i'+k),v=cur[k],un=MINS[k]&&!v;el.value=un?el.min:v;$('o'+k).textContent=un?'–':f(v);$('c'+k).classList.toggle('unset',!!un);
+     const pc=un?0:(v-el.min)/(el.max-el.min)*100;el.style.setProperty('--pc',pc+'%');el.disabled=locked});
     const ok=cur.p>0&&cur.l>0,lk=$('lk');lk.className='s-lk'+(locked?' done':ok?' on':'');lk.textContent=locked?'Locked ✓':'Lock in';lk.disabled=locked||!ok;
     $('sh').textContent=locked?'Cart setup locked':'Set up your cart';document.querySelector('.s-day').classList.toggle('locked',locked);
     $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price and liver cost to open your cart.<br>Your choices save as you go.';
     // the meter: what is left of today's budget, full at the start, drains right to left
-    const left=Math.max(0,SIM.BUDGET-spent()),pc=Math.max(0,Math.min(100,left/SIM.BUDGET*100));$('bmf').style.width=pc+'%';$('bm').setAttribute('aria-valuenow',Math.round(left));$('bm').setAttribute('aria-valuetext',f(left)+' EGP of '+f(SIM.BUDGET)+' EGP left');
+    // (Faisal, 19 Dec) the budget bar shows where today's 4,000 goes, live: liver (orange), marketing (violet), what's left (green)
+    const mk=Math.min(SIM.BUDGET,cur.m||0),n0=cur.l>0?Math.floor((SIM.BUDGET-mk)/cur.l):0,lv=n0*(cur.l||0),left=Math.max(0,SIM.BUDGET-mk-lv);
+    $('bml').style.width=(lv/SIM.BUDGET*100)+'%';$('bmm').style.width=(mk/SIM.BUDGET*100)+'%';
+    $('bleg').innerHTML=`<span><i style="background:#e0782f"></i>Liver ${f(lv)}${cur.l>0?' · '+f(n0)+' sandwiches':''}</span><span><i style="background:#6a3fc8"></i>Marketing ${f(mk)}</span><span><i style="background:#338728"></i>Left ${f(left)}</span>`;
+    $('bm').setAttribute('aria-valuenow',Math.round(left));$('bm').setAttribute('aria-valuetext',f(left)+' EGP of '+f(SIM.BUDGET)+' EGP left');
     const be=$('be'),n=cur.l?Math.floor((SIM.BUDGET-cur.m)/cur.l):0,cpu=cur.p-cur.l-SIM.RENT*cur.p,fix=SIM.FIXED+cur.m;
     if(!ok)be.innerHTML='<div class="s-lbl">BREAK-EVEN</div><div class="s-bemsg">Set a price and liver cost to see it.</div>';
     else if(cpu<=0)be.innerHTML=`<div class="s-lbl">BREAK-EVEN</div><div class="s-ber"><b class="red">Never</b><span class="red">${f(-cpu)} EGP lost each</span></div><div class="s-bebar"><i style="width:100%;background:#c33e2b"></i></div><div class="s-bet">Each sandwich costs more than it sells for.</div>`;
     else{const k=Math.ceil(fix/cpu),can=k<=n;be.innerHTML=`<div class="s-lbl">BREAK-EVEN</div><div class="s-ber"><b class="${can?'':'red'}">${f(k)} of ${f(n)} sandwiches</b><span>${cpu.toFixed(1)} EGP earned each</span></div><div class="s-bebar"><i style="width:${Math.min(100,k/Math.max(n,1)*100)}%;background:${can?'#17826e':'#c33e2b'}"></i></div><div class="s-bet">${can?'Sell '+f(k)+' to cover your costs.':'You can only make '+f(n)+'. You can’t cover your costs.'}</div>`}};
    const save=async()=>{if(!(cur.p>0&&cur.l>0))return true;try{await rpc('auc_submit',{p_player:me.id,p_token:me.token,p_round:r,p_price:cur.p,p_liver:cur.l,p_marketing:cur.m});return true}catch(e){if(!locked)$('sv').textContent=e.message==='closed'?'Day '+r+' has closed.':'Not saved yet, retrying…';return false}};
-   document.querySelectorAll('.s-day input[type=range]').forEach(x=>x.oninput=()=>{if(locked)return;upd();clearTimeout(saveT);saveT=setTimeout(save,500)});
+   // (Faisal, 19 Dec) touch: the whole lower half of each card is the slider. A sideways drag moves it at once (the page still scrolls
+   // up and down), the value follows the finger with no jumps, a tap sets it, and − / + nudge one step for fine tuning
+   const changed=()=>{upd();clearTimeout(saveT);saveT=setTimeout(save,500)};
+   const setV=(k,v)=>{const el=$('i'+k),mn=+el.min,mx=+el.max,st=+el.step;v=Math.round(Math.max(mn,Math.min(mx,v))/st)*st;v=Math.max(mn,Math.min(mx,v));if(v!==cur[k]){cur[k]=v;try{navigator.vibrate&&navigator.vibrate(3)}catch(e){}changed()}};
+   document.querySelectorAll('.s-day .s-hit').forEach(h=>{const k=h.dataset.k,el=$('i'+k),card=$('c'+k);let on=false;
+    const at=e=>{const r=el.getBoundingClientRect(),pad=15,u=(e.clientX-r.left-pad)/(r.width-2*pad);return +el.min+Math.max(0,Math.min(1,u))*(el.max-el.min)};
+    h.addEventListener('pointerdown',e=>{if(locked)return;on=true;h.setPointerCapture(e.pointerId);card.classList.add('drag');setV(k,at(e))});
+    h.addEventListener('pointermove',e=>{if(on)setV(k,at(e))});
+    const end=()=>{on=false;card.classList.remove('drag')};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)});
+   document.querySelectorAll('.s-day .s-step').forEach(b=>{const k=b.dataset.k,d=+b.dataset.d;let rep=null;
+    const go=()=>{const el=$('i'+k),un=MINS[k]&&!cur[k];setV(k,(un?(d>0?+el.min-+el.step:+el.min):cur[k])+d*+el.step)};
+    b.onclick=e=>{e.preventDefault()};
+    b.addEventListener('pointerdown',e=>{if(locked)return;e.preventDefault();go();rep=setTimeout(function r(){go();rep=setTimeout(r,90)},420)});
+    ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>clearTimeout(rep)))});
    $('lk').onclick=async()=>{if(locked||!(cur.p>0&&cur.l>0))return;clearTimeout(saveT);if(await save()){locked=true;LS.setItem(lockKey(r),'1');upd()}};upd();if(!locked)save()}
   function report(r){const res=(my.results||[]).find(x=>x.round===r);const d=DAYS[r-1];
    const head=`<header class="s-hd s-hd2"><div class="s-kick">DAY ${r} · REPORT</div><h1${d.title.length>17?' class="long"':''}>${esc(d.title)}</h1><div class="s-brand">${esc(me.brand)}</div></header>`;
@@ -496,7 +521,9 @@ function host(){
  const W=1600,H=900,fit=()=>{const k=Math.min(innerWidth/W,innerHeight/H);page.style.transform=`translate(${(innerWidth-W*k)/2}px,${(innerHeight-H*k)/2}px) scale(${k})`};addEventListener('resize',fit);fit();
  page.innerHTML=`<div class="pjh"><span id="tt"></span><span id="ck"></span></div><div class="pjb" id="bd"></div><div class="pjf"><span id="ft"></span><span id="fr"></span></div>`;
  const $=id=>document.getElementById(id);
- (async()=>{if(!g){g=await rpc('auc_create_game');LS.setItem('auc_host',JSON.stringify(g))}loop()})();
+ (async()=>{   /* every new run starts a fresh game, which clears all old players (Faisal, 19 Dec); a reload in the middle of a running game picks it back up */
+  if(g){try{const s0=await rpc('auc_state',{p_code:g.code});if(!s0||!['decide','report','board'].includes(s0.phase)||Date.now()-(g.at||0)>3*3600e3)g=null}catch(e){g=null}}
+  if(!g){g=await rpc('auc_create_game');g.at=Date.now();LS.setItem('auc_host',JSON.stringify(g))}loop()})();
  window.newGame=()=>{LS.removeItem('auc_host');location.reload()};
  async function loop(){try{st=await rpc('auc_state',{p_code:g.code});off=new Date(st.now)-Date.now();await drive();draw()}catch(e){$('fr').textContent='Reconnecting…'}setTimeout(loop,1000)}
  let ready=null;setInterval(async()=>{if(st&&st.phase==='decide'){try{const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:st.round});ready=[rows.filter(x=>x.price>0&&x.liver>0).length,rows.length]}catch(e){}}},2000);
