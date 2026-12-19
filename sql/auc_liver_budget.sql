@@ -1,0 +1,1 @@
+-- Applied 19 Dec 2026: liver budget column; auc_submit takes p_liver_budget; auc_host_choices returns it; auc_create_game clears old games.

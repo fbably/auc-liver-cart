@@ -263,8 +263,8 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .s-sl .s-slv{min-width:56px;justify-content:flex-end}
 .s-sl.unset .s-slv b{color:#a99bd0}.s-sl.unset input[type=range]::-webkit-slider-thumb{background:#fff3c2;border-color:#b9a7e6}.s-sl.drag input[type=range]::-webkit-slider-thumb{transform:scale(1.25)}
 .s-day.locked .s-step{opacity:.35}
-.s-sl input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc))}
-.s-sl input[type=range]::-moz-range-track{height:7px;border-radius:3.5px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc))}
+.s-sl input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc),#dbcef0 var(--cap,100%),#b2a9c4 var(--cap,100%))}
+.s-sl input[type=range]::-moz-range-track{height:7px;border-radius:3.5px;background:linear-gradient(90deg,#532caa var(--pc),#dbcef0 var(--pc),#dbcef0 var(--cap,100%),#b2a9c4 var(--cap,100%))}
 .s-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11.5px;transition:transform .12s;border-radius:50%;background:#ffda24;border:2.5px solid #4c239d;box-sizing:border-box}
 .s-sl input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#ffda24;border:2.5px solid #4c239d;box-sizing:border-box}
 .s-day.locked .s-sl input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#957bc4 var(--pc),#dbcef0 var(--pc))}
@@ -273,10 +273,10 @@ html:has(body.stu){background:#8fd3ff}body.stu{background:linear-gradient(180deg
 .s-bud{margin-top:19px!important;padding:22px 17px 16px}
 .s-budh{display:flex;justify-content:space-between;align-items:baseline}.s-budh span{font-weight:900;font-size:13px;letter-spacing:1.1px}.s-budh b{font-weight:900;font-size:24px}
 .s-meter{height:19px;border-radius:9.5px;background:#dce6d7;margin-top:14px;overflow:hidden}.s-meter i{display:block;height:100%;width:100%;border-radius:9.5px;background:#338728;transition:width .3s cubic-bezier(.45,0,.2,1)}
-.s-leg{margin-top:10px;font-weight:800;font-size:14px;color:#3b2a6e}.s-leg b{font-weight:900}
+.s-leg{margin-top:10px;font-weight:800;font-size:14px;line-height:1.45;color:#3b2a6e}.s-leg b{font-weight:900}.s-bex{margin-top:10px;font-weight:700;font-size:13px;line-height:1.45;color:#5a4a86}.s-bex b{font-weight:900;color:#3b2a6e}
 .s-be{min-height:89px;margin-top:17px!important;padding:17px 17px 12px}
 .s-lbl{font-weight:900;font-size:12px;letter-spacing:1.2px}
-.s-bemsg{font-weight:800;font-size:17px;margin-top:10px}
+.s-bemsg{font-weight:800;font-size:17px;margin-top:10px;line-height:1.35}.s-bemsg b{font-weight:900}.s-bemsg.red{color:#c33e2b}.s-be .s-bebar{margin-top:12px}
 .s-ber{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:4px;letter-spacing:-.1px}.s-ber b{font-weight:900;font-size:19px;white-space:nowrap}.s-ber span{font-weight:900;font-size:11px;color:#185c53;white-space:nowrap}.s-ber .red{color:#c33e2b}
 .s-bebar{height:8px;border-radius:4px;background:#dbebe4;margin-top:4px;overflow:hidden}.s-bebar i{display:block;height:100%;border-radius:4px}
 .s-bet{font-weight:800;font-size:12px;margin-top:6px}
@@ -369,8 +369,8 @@ const DAYS=[
  {title:'Shubra · Tuesday',chips:['☀️ 28°C mild','🏙️ Ordinary day'],rivals:[40],crowd:2500,mix:{student:.32,worker:.32,family:.36,tourist:0},foot:'Round 1 · Tuesday · 28°C · 1 rival'},
  {title:'Shubra · Friday',chips:['🔥 40°C hot','⚽ Big match tonight'],rivals:[40,35],crowd:2500*1.6*.85*1.25,mix:{student:.45,worker:.35,family:.2,tourist:0},foot:'Round 2 · Friday · 40°C · 2 rivals · big match'},
  {title:'Shubra · Ramadan night',chips:['🌙 22°C cool','🍽️ Iftar rush'],rivals:[45],crowd:2500*.9,mix:{student:.15,worker:.2,family:.65,tourist:0},foot:'Round 3 · Ramadan night · 22°C · 1 rival'}];
-function play(day,price,liver,mk){
- mk=Math.max(0,Math.min(SIM.BUDGET,mk));const portions=Math.floor((SIM.BUDGET-mk)/liver);
+function play(day,price,liver,mk,lb){
+ mk=Math.max(0,Math.min(SIM.BUDGET,mk));const lbud=lb==null?SIM.BUDGET-mk:Math.max(0,Math.min(SIM.BUDGET-mk,lb));const portions=Math.floor(lbud/liver);   /* (Faisal, 19 Dec) liver money and marketing share the 4,000; money not set aside for liver is simply not spent */
  const std=day.rivals.reduce((a,b)=>a+b,0)/day.rivals.length,share=Math.pow(.85,day.rivals.length-1),step=price/std;
  const q=Math.max(.4,Math.min(1.35,Math.pow(liver/SIM.STD,1.3)));const lift=.5*(1-Math.exp(-mk/900));
  const stopped=day.crowd*SIM.STOP*SIM.PULL*(1+lift)*share;let cust=0,want=0,hv=0;
@@ -447,38 +447,39 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
   // budget the cart has actually committed, as the game counts it: marketing, plus the liver it buys
   const spent=()=>{const mk=cur.m||0,portions=cur.l>0?Math.floor((SIM.BUDGET-mk)/cur.l):0;return mk+portions*cur.l};
   function decide(r){const d=DAYS[r-1];const prev=(my&&my.choices||[]).find(c=>c.round===r&&c.price!=null);
-   cur=prev?{p:prev.price,l:prev.liver,m:prev.marketing}:{p:0,l:0,m:0};
+   cur=prev?{p:prev.price,l:prev.liver,m:prev.marketing||0,b:prev.liver_budget!=null?prev.liver_budget:(prev.liver?SIM.BUDGET-(prev.marketing||0):0)}:{p:0,l:0,m:0,b:0};
    let locked=!!(prev&&LS.getItem(lockKey(r)));
-   const slider=(k,label,mn,mx,stp,v)=>`<div class="s-card s-sl" id="c${k}">${ico(k)}<span class="s-sll">${label}</span><button class="s-step mn" data-k="${k}" data-d="-1" aria-label="Less">−</button><span class="s-slv"><b id="o${k}">${f(v)}</b><small>EGP</small></span><button class="s-step pl" data-k="${k}" data-d="1" aria-label="More">+</button><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" aria-label="${label}" tabindex="-1"><div class="s-hit" data-k="${k}"></div></div>`;
+   const slider=(k,label,mn,mx,stp,v,ik=k)=>`<div class="s-card s-sl" id="c${k}">${ico(ik)}<span class="s-sll">${label}</span><button class="s-step mn" data-k="${k}" data-d="-1" aria-label="Less">−</button><span class="s-slv"><b id="o${k}">${f(v)}</b><small>EGP</small></span><button class="s-step pl" data-k="${k}" data-d="1" aria-label="More">+</button><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" aria-label="${label}" tabindex="-1"><div class="s-hit" data-k="${k}"></div></div>`;
    app.innerHTML=`<div class="s-pg s-day">${dayHead(r,d)}<h3 class="s-h" id="sh"></h3>
-   ${slider('p','Price per sandwich',25,60,1,cur.p)}${slider('l','Liver per sandwich',12,30,1,cur.l)}${slider('m','Marketing',0,1500,50,cur.m)}
+   ${slider('p','Price per sandwich',25,60,1,cur.p)}${slider('l','Liver per sandwich',12,30,1,cur.l)}${slider('b','Liver budget',0,SIM.BUDGET,50,cur.b,'l')}${slider('m','Marketing',0,1500,50,cur.m)}
    <div class="s-card s-bud"><div class="s-budh"><span>DAILY BUDGET</span><b>${f(SIM.BUDGET)} EGP</b></div><div class="s-meter" id="bm" role="meter" aria-label="Budget left" aria-valuemin="0" aria-valuemax="${SIM.BUDGET}"><i id="bmf"></i></div><div class="s-leg" id="bleg"></div></div>
    <div class="s-card s-be" id="be"></div>
    <button class="s-lk" id="lk">Lock in</button><div class="s-lknote" id="sv"></div></div>`;
    const MINS={p:25,l:12},$=id=>document.getElementById(id);
-   const upd=()=>{['p','l','m'].forEach(k=>{const el=$('i'+k),v=cur[k],un=MINS[k]&&!v;el.value=un?el.min:v;$('o'+k).textContent=un?'–':f(v);$('c'+k).classList.toggle('unset',!!un);
-     const pc=un?0:(v-el.min)/(el.max-el.min)*100;el.style.setProperty('--pc',pc+'%');el.disabled=locked});
-    const ok=cur.p>0&&cur.l>0,lk=$('lk');lk.className='s-lk'+(locked?' done':ok?' on':'');lk.textContent=locked?'Locked ✓':'Lock in';lk.disabled=locked||!ok;
+   const capOf=k=>k==='b'?SIM.BUDGET-cur.m:k==='m'?Math.min(1500,SIM.BUDGET-cur.b):Infinity;   /* liver budget + marketing never pass 4,000 */
+   const okNow=()=>cur.p>0&&cur.l>0&&cur.b>=cur.l;
+   const upd=()=>{['p','l','b','m'].forEach(k=>{const el=$('i'+k),v=cur[k],un=MINS[k]&&!v;el.value=un?el.min:v;$('o'+k).textContent=un?'–':f(v);$('c'+k).classList.toggle('unset',!!un);
+     const pc=un?0:(v-el.min)/(el.max-el.min)*100,cp=Math.min(1,(Math.min(+el.max,capOf(k))-el.min)/(el.max-el.min))*100;el.style.setProperty('--pc',pc+'%');el.style.setProperty('--cap',cp+'%');el.disabled=locked});
+    const ok=okNow(),lk=$('lk');lk.className='s-lk'+(locked?' done':ok?' on':'');lk.textContent=locked?'Locked ✓':'Lock in';lk.disabled=locked||!ok;
     $('sh').textContent=locked?'Cart setup locked':'Set up your cart';document.querySelector('.s-day').classList.toggle('locked',locked);
-    $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price and liver cost to open your cart.<br>Your choices save as you go.';
-    // the meter: what is left of today's budget, full at the start, drains right to left
-        const mk=Math.min(SIM.BUDGET,cur.m||0),n0=cur.l>0?Math.floor((SIM.BUDGET-mk)/cur.l):0,lv=n0*(cur.l||0),left=Math.max(0,SIM.BUDGET-mk-lv);
-    // (Faisal, 19 Dec) the trade-off: liver and marketing eat the same 4,000. The bar is how far the budget stretches: the
-    // sandwiches it can still pay for, out of the most it ever could (all of it on the cheapest liver, no marketing).
-    // Richer liver drains it, more marketing drains it; maxing both leaves a quarter.
-    const nMax=Math.floor(SIM.BUDGET/MINS.l),lq=cur.l>0?cur.l:MINS.l,nNow=Math.floor((SIM.BUDGET-mk)/lq);
-    $('bmf').style.width=(nNow/nMax*100)+'%';
-    $('bleg').innerHTML=`Marketing <b>${f(mk)}</b> + liver <b>${f(nNow*lq)}</b> → <b>${f(nNow)} sandwiches</b>${cur.l>0?'':' at the cheapest liver'}`;
-    $('bm').setAttribute('aria-valuenow',Math.round(left));$('bm').setAttribute('aria-valuetext',f(left)+' EGP of '+f(SIM.BUDGET)+' EGP left');
-    const be=$('be'),n=cur.l?Math.floor((SIM.BUDGET-cur.m)/cur.l):0,cpu=cur.p-cur.l-SIM.RENT*cur.p,fix=SIM.FIXED+cur.m;
-    if(!ok)be.innerHTML='<div class="s-lbl">BREAK-EVEN</div><div class="s-bemsg">Set a price and liver cost to see it.</div>';
-    else if(cpu<=0)be.innerHTML=`<div class="s-lbl">BREAK-EVEN</div><div class="s-ber"><b class="red">Never</b><span class="red">${f(-cpu)} EGP lost each</span></div><div class="s-bebar"><i style="width:100%;background:#c33e2b"></i></div><div class="s-bet">Each sandwich costs more than it sells for.</div>`;
-    else{const k=Math.ceil(fix/cpu),can=k<=n;be.innerHTML=`<div class="s-lbl">BREAK-EVEN</div><div class="s-ber"><b class="${can?'':'red'}">${f(k)} of ${f(n)} sandwiches</b><span>${cpu.toFixed(1)} EGP earned each</span></div><div class="s-bebar"><i style="width:${Math.min(100,k/Math.max(n,1)*100)}%;background:${can?'#17826e':'#c33e2b'}"></i></div><div class="s-bet">${can?'Sell '+f(k)+' to cover your costs.':'You can only make '+f(n)+'. You can’t cover your costs.'}</div>`}};
-   const save=async()=>{if(!(cur.p>0&&cur.l>0))return true;try{await rpc('auc_submit',{p_player:me.id,p_token:me.token,p_round:r,p_price:cur.p,p_liver:cur.l,p_marketing:cur.m});return true}catch(e){if(!locked)$('sv').textContent=e.message==='closed'?'Day '+r+' has closed.':'Not saved yet, retrying…';return false}};
+    $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price, a liver cost and a liver budget to open your cart.<br>Your choices save as you go.';
+    // (Faisal, 19 Dec) the budget card: liver money and marketing share the same 4,000
+    const used=cur.b+cur.m,n=cur.l>0?Math.floor(cur.b/cur.l):0,unsp=SIM.BUDGET-used;
+    $('bmf').style.width=(used/SIM.BUDGET*100)+'%';$('bm').setAttribute('aria-valuenow',Math.round(unsp));$('bm').setAttribute('aria-valuetext',f(used)+' EGP of '+f(SIM.BUDGET)+' EGP used');
+    $('bleg').innerHTML=`Liver <b>${f(cur.b)}</b> + marketing <b>${f(cur.m)}</b> = <b>${f(used)}</b> of ${f(SIM.BUDGET)}${unsp>0?' · '+f(unsp)+' unspent':''}${cur.l>0?`<br>Your liver budget makes <b>${f(n)} sandwiches</b> at ${f(cur.l)} EGP each.`:''}`;
+    // break-even, counting everything spent before the first sale (unsold liver is thrown away)
+    const be=$('be'),spentLiver=n*cur.l,sunk=spentLiver+cur.m+SIM.FIXED,per=cur.p*(1-SIM.RENT),hd='<div class="s-lbl">BREAK-EVEN</div>';
+    const ex=`<div class="s-bex">Today you spend <b>${f(sunk)} EGP</b> before you sell anything: liver ${f(spentLiver)}, marketing ${f(cur.m)}, staff and running ${f(SIM.FIXED)}. Each sandwich you sell brings back <b>${per.toFixed(1)} EGP</b> after rent.</div>`;
+    if(!(cur.p>0&&cur.l>0))be.innerHTML=hd+'<div class="s-bemsg">Set a price and liver cost to see it.</div>';
+    else if(n<1)be.innerHTML=hd+'<div class="s-bemsg">Give liver a budget to make sandwiches.</div>';
+    else{const k=Math.ceil(sunk/per),can=k<=n,best=Math.round(n*per-sunk);
+     be.innerHTML=can?hd+`<div class="s-bemsg">Sell <b>${f(k)} of your ${f(n)}</b> sandwiches to cover your costs. Every one after that is profit${best>0?`, up to <b>${f(best)} EGP</b> if you sell them all`:''}.</div><div class="s-bebar"><i style="width:${Math.min(100,k/n*100)}%;background:#17826e"></i></div>${ex}`
+      :hd+`<div class="s-bemsg red"><b>This plan can’t break even.</b> Even selling all <b>${f(n)}</b>, you lose <b>${f(-best)} EGP</b>.</div><div class="s-bebar"><i style="width:100%;background:#c33e2b"></i></div>${ex}`}};
+   const save=async()=>{if(!okNow())return true;try{await rpc('auc_submit',{p_player:me.id,p_token:me.token,p_round:r,p_price:cur.p,p_liver:cur.l,p_marketing:cur.m,p_liver_budget:cur.b});return true}catch(e){if(!locked)$('sv').textContent=e.message==='closed'?'Day '+r+' has closed.':'Not saved yet, retrying…';return false}};
    // (Faisal, 19 Dec) touch: the whole lower half of each card is the slider. A sideways drag moves it at once (the page still scrolls
    // up and down), the value follows the finger with no jumps, a tap sets it, and − / + nudge one step for fine tuning
    const changed=()=>{upd();clearTimeout(saveT);saveT=setTimeout(save,500)};
-   const setV=(k,v)=>{const el=$('i'+k),mn=+el.min,mx=+el.max,st=+el.step;v=Math.round(Math.max(mn,Math.min(mx,v))/st)*st;v=Math.max(mn,Math.min(mx,v));if(v!==cur[k]){cur[k]=v;try{navigator.vibrate&&navigator.vibrate(3)}catch(e){}changed()}};
+   const setV=(k,v)=>{const el=$('i'+k),mn=+el.min,mx=Math.min(+el.max,capOf(k)),st=+el.step;v=Math.round(Math.max(mn,Math.min(mx,v))/st)*st;v=Math.max(mn,Math.min(mx,v));if(v!==cur[k]){cur[k]=v;try{navigator.vibrate&&navigator.vibrate(3)}catch(e){}changed()}};
    document.querySelectorAll('.s-day .s-hit').forEach(h=>{const k=h.dataset.k,el=$('i'+k),card=$('c'+k);let on=false;
     const at=e=>{const r=el.getBoundingClientRect(),pad=15,u=(e.clientX-r.left-pad)/(r.width-2*pad);return +el.min+Math.max(0,Math.min(1,u))*(el.max-el.min)};
     h.addEventListener('pointerdown',e=>{if(locked)return;on=true;h.setPointerCapture(e.pointerId);card.classList.add('drag');setV(k,at(e))});
@@ -489,7 +490,7 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
     b.onclick=e=>{e.preventDefault()};
     b.addEventListener('pointerdown',e=>{if(locked)return;e.preventDefault();go();rep=setTimeout(function r(){go();rep=setTimeout(r,90)},420)});
     ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>clearTimeout(rep)))});
-   $('lk').onclick=async()=>{if(locked||!(cur.p>0&&cur.l>0))return;clearTimeout(saveT);if(await save()){locked=true;LS.setItem(lockKey(r),'1');upd()}};upd();if(!locked)save()}
+   $('lk').onclick=async()=>{if(locked||!okNow())return;clearTimeout(saveT);if(await save()){locked=true;LS.setItem(lockKey(r),'1');upd()}};upd();if(!locked)save()}
   function report(r){const res=(my.results||[]).find(x=>x.round===r);const d=DAYS[r-1];
    const head=`<header class="s-hd s-hd2"><div class="s-kick">DAY ${r} · REPORT</div><h1${d.title.length>17?' class="long"':''}>${esc(d.title)}</h1><div class="s-brand">${esc(me.brand)}</div></header>`;
    if(!res){app.innerHTML=`<div class="s-pg">${head}<div class="s-closing">The day is closing…</div></div>`;view='';return}
@@ -550,7 +551,7 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
   st=await rpc('auc_state',{p_code:g.code})}finally{busy=false}}
  async function settle(r){const rows=await rpc('auc_host_choices',{p_code:g.code,p_secret:g.secret,p_round:r});let prev={};
 
-  const out=rows.map(x=>{if(x.price==null||!(x.price>0&&x.liver>0))return{player:x.player,profit:0,report:{closed:true,choice:[0,0,0],sales:0,made:0,sold:0,missed:0,waste:0,costs:0,profit:0,passers:0,stopped:0,customers:0,wanted:0,happy:0}};const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v)));const ch=[cl(x.price,25,60),cl(x.liver,12,30),cl(x.marketing||0,0,1500)];const rep=play(DAYS[r-1],...ch);rep.choice=ch;return{player:x.player,profit:rep.profit,report:rep}});
+  const out=rows.map(x=>{if(x.price==null||!(x.price>0&&x.liver>0))return{player:x.player,profit:0,report:{closed:true,choice:[0,0,0],sales:0,made:0,sold:0,missed:0,waste:0,costs:0,profit:0,passers:0,stopped:0,customers:0,wanted:0,happy:0}};const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v)));const ch=[cl(x.price,25,60),cl(x.liver,12,30),cl(x.marketing||0,0,1500)];const lb=x.liver_budget==null?null:cl(x.liver_budget,0,SIM.BUDGET-ch[2]);const rep=play(DAYS[r-1],...ch,lb);rep.choice=lb==null?ch:[...ch,lb];return{player:x.player,profit:rep.profit,report:rep}});
   try{const k='auc_sales_'+g.code,S=JSON.parse(LS.getItem(k)||'{}');rows.forEach((x,i)=>{(S[x.name]=S[x.name]||{})[r]=out[i].report.sales||0});LS.setItem(k,JSON.stringify(S))}catch(e){}
   await rpc('auc_host_results',{p_code:g.code,p_secret:g.secret,p_round:r,p_rows:out})}
 
