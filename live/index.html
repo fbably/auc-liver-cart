@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Egyptian Tycoon · AUC talk</title>
+<style>html,body{margin:0;height:100%;background:#07060D;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+#game{z-index:2}#intro{z-index:4;opacity:1}#les{z-index:1;opacity:1;visibility:hidden;pointer-events:none}</style></head><body>
+<iframe id="eng" title="The engine"></iframe><iframe id="game" title="The game"></iframe><iframe id="les" title="The lesson map" src="map.html?v=1797670091"></iframe><iframe id="intro" title="Opening" src="intro.html?v=1797670091"></iframe>
+<script>
+// The whole talk in one page, three layers: the game, the lessons slide over it, and the engine underneath.
+// The engine loads while the class plays and waits, paused. Nothing reloads between parts, so every hand-off is seamless:
+// final board → lessons (soft cross-fade), lessons → the lift (the engine's first frame is the same slide, then the camera pulls back).
+const $=id=>document.getElementById(id),eng=$('eng'),game=$('game'),les=$('les'),intro=$('intro');let active=intro,busy=false;
+game.src=new URLSearchParams(location.search).get('game')||'game.html?host&v=1797670091';
+// On a laptop the engine loads straight away; on a phone or tablet it loads once the lessons slide is up, to save memory.
+const LITE=matchMedia('(pointer:coarse)').matches,loadEng=()=>{if(!eng.src)eng.src='engine.html?embed&v=1797670091'};if(!LITE)loadEng();
+const ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function fade(el,a,b,ms,done){const t0=performance.now();const st=n=>{const u=Math.min(1,(n-t0)/ms);el.style.opacity=a+(b-a)*ez(u);if(u<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
+const show=el=>{el.style.visibility='visible';el.style.pointerEvents='auto'},hide=el=>{el.style.visibility='hidden';el.style.pointerEvents='none'};
+const focus=el=>{active=el;try{el.contentWindow.focus()}catch(e){}};
+const engReady=()=>{try{const w=eng.contentWindow;return w&&w.__activate&&w.document.body.dataset.ready==='1'}catch(e){return false}};
+// the 9-lessons screen is gone (Faisal, 17 Dec): the last race hands straight over to the engine; the lessons map will sit here
+// the lesson map (Faisal, 18 Dec): the click that leaves the last race starts the climb. The map sits under the game; the map tells
+// us each frame where the race screen should be, and we move the game itself there, so it is the real race that shrinks and flips.
+const map=les;
+const stageFit=()=>{const k=Math.min(innerWidth/1600,innerHeight/900);return{k,ox:(innerWidth-1600*k)/2,oy:(innerHeight-900*k)/2}};
+window.__raceXform=({x,y,k:sk,f})=>{const{k,ox,oy}=stageFit();game.style.transformOrigin=`${ox}px ${oy}px`;
+  game.style.transform=`translate(${(x*k).toFixed(1)}px,${(y*k).toFixed(1)}px) scale(${sk.toFixed(4)}) translateY(${(450*k).toFixed(1)}px) perspective(${(2400*k).toFixed(0)}px) rotateX(${(90*f).toFixed(1)}deg) translateY(${(-450*k).toFixed(1)}px)`;
+  game.style.visibility=f>=1?'hidden':'visible';game.style.boxShadow=sk<.999?'0 0 0 3px #f6cd58,0 18px 40px rgba(20,5,40,.6)':''};
+// v4 (Faisal, 18 Dec): the race screen is the face of a building in the map's 3D scene. Each frame the map tells us the face's
+// four corners on screen (top-left, top-right, bottom-right, bottom-left) and we bend the live game onto them, so the real race is the building.
+window.__raceQuad=q=>{if(!q){game.style.visibility='hidden';return}const{k,ox,oy}=stageFit(),P=q.map(([x,y])=>[ox+x*k,oy+y*k]),W=1600*k,H=900*k;
+  const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=P,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;let g=0,h=0;
+  if(Math.abs(dx3)>1e-6||Math.abs(dy3)>1e-6){const den=dx1*dy2-dx2*dy1;g=(dx3*dy2-dx2*dy3)/den;h=(dx1*dy3-dx3*dy1)/den}
+  const a=(x1-x0+g*x1)/W,b=(x3-x0+h*x3)/H,d=(y1-y0+g*y1)/W,e=(y3-y0+h*y3)/H;g/=W;h/=H;
+  game.style.transformOrigin='0 0';game.style.clipPath=`inset(${oy}px ${ox}px)`;game.style.boxShadow='';game.style.visibility='visible';
+  game.style.transform=`matrix3d(${[a,d,0,g,b,e,0,h,0,0,1,0,x0,y0,0,1].map(v=>+v.toFixed(9)).join(',')}) translate(${-ox}px,${-oy}px)`};
+const gameBack=()=>{game.style.transform='';game.style.boxShadow='';game.style.clipPath='';game.style.visibility='visible';game.style.pointerEvents='auto'};
+window.__toLessons=()=>{if(busy)return;loadEng();show(map);map.style.opacity=1;game.style.pointerEvents='none';focus(map);try{map.contentWindow.__map.reset();map.contentWindow.__map.start()}catch(e){}};
+window.__mapBack=()=>{gameBack();focus(game);hide(map);try{map.contentWindow.__map.reset()}catch(e){}};
+// level 10: the engine takes over, Sakalans waiting switched off
+window.__mapDone=()=>{if(busy)return;busy=true;const go=()=>{if(!engReady()){setTimeout(go,100);return}
+  eng.contentWindow.__activateClosed();try{eng.contentWindow.__flyIn(4.5)}catch(e){}focus(eng);fade(map,1,0,900,()=>{hide(map);map.style.opacity=1;hide(game);gameBack();game.style.visibility='hidden';busy=false})};go()};
+// the exit (Faisal, 18 Dec): the engine backs away from the powered-down model; the map fades in inside the vault and carries on:
+// back out of the vault, up the shaft, over Egypt, into the clouds and the thanks
+window.__exitToMap=()=>{show(map);map.style.opacity=0;try{map.contentWindow.__map.exit()}catch(e){}focus(map);fade(map,0,1,1100)};
+window.__engBack=()=>{if(busy)return;busy=true;show(map);map.style.opacity=0;try{map.contentWindow.__map.toTop()}catch(e){}focus(map);fade(map,0,1,500,()=>{busy=false})};
+window.__lessonsBack=()=>{if(busy)return;busy=true;show(game);focus(game);fade(les,1,0,400,()=>{hide(les);busy=false})};
+window.__toEngine=()=>{if(busy)return;busy=true;loadEng();const go=()=>{if(!engReady()){setTimeout(go,100);return}
+  hide(game);eng.contentWindow.__activate();les.style.pointerEvents='none';focus(eng);
+  fade(les,1,0,650,()=>{hide(les);hide(game);busy=false})};go()};
+window.__toGame=()=>{if(busy)return;busy=true;show(game);game.style.opacity=0;
+  fade(game,0,1,450,()=>{try{eng.contentWindow.__reset()}catch(e){}focus(game);busy=false})};
+addEventListener('keydown',e=>{try{active.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true}))}catch(x){}});
+game.addEventListener('load',()=>{if(active!==intro)focus(game)});intro.addEventListener('load',()=>{if(active===intro)focus(intro)});
+// opening → the game lobby: the title cards fade away over the lobby (the same dark stage and spotlight)
+window.__introDone=()=>{if(busy)return;busy=true;focus(game);try{game.contentWindow.postMessage('lobby:enter','*')}catch(e){}fade(intro,1,0,350,()=>{hide(intro);busy=false})};
+// back at any point (Faisal, 17 Dec): one press of ◀ (or ←) steps whatever is on screen back one beat
+window.__toIntro=()=>{if(busy)return;busy=true;show(intro);intro.style.opacity=0;try{intro.contentWindow.__intro.set(intro.contentWindow.__intro.END)}catch(e){}focus(intro);fade(intro,0,1,400,()=>{busy=false})};
+const back=document.createElement('button');back.id='bk';back.title='Back one step';back.textContent='◀';
+back.style.cssText='position:fixed;left:14px;bottom:14px;z-index:50;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,16,40,.55);color:#cbb8f5;font:700 15px system-ui;cursor:pointer;opacity:.35;transition:opacity .2s';
+back.onmouseenter=()=>back.style.opacity=1;back.onmouseleave=()=>back.style.opacity=.35;
+back.onclick=e=>{e.stopPropagation();try{const d=active.contentDocument;(d||active.contentWindow).dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',code:'ArrowLeft',bubbles:true}))}catch(x){}setTimeout(()=>{try{active.contentWindow.focus()}catch(x){}},0)};
+document.body.appendChild(back);
+</script></body></html>

@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lessons from the street · Egyptian Tycoon</title>
+<style>@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}</style>
+<style>
+/* The waitstaff ledger (Faisal, 17 Dec): one click tears the cover away, the next tears the first sheet off to the left,
+   the next tears the second sheet off to the right; the third sheet stays on the pad in the middle. */
+@font-face{font-family:Hand;src:url(fonts/PatrickHand.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#150f2e;overflow:hidden;font-family:Nunito,sans-serif}
+#s{width:1600px;height:900px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(ellipse 70% 70% at 50% 45%,#2a1d52,#150f2e)}
+#s:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fbce8d 1px,transparent 1.6px);background-size:24px 24px;opacity:.07}
+.slot{position:absolute;left:565px;top:124px;width:470px;height:690px}
+#board{background:linear-gradient(160deg,#5a2a1f,#3b1912);border-radius:10px;box-shadow:0 26px 50px rgba(5,2,15,.55),inset 0 0 0 2px rgba(255,220,180,.08);transform:translate(8px,9px)}
+.sheet,.cover{position:absolute;left:0;top:0;width:470px;height:690px;transform-origin:50% 0;will-change:transform}
+.paper{position:absolute;inset:0;border-radius:4px 4px 6px 6px;overflow:hidden;
+ background:linear-gradient(175deg,#fbefd6 0%,#f4e2bf 55%,#ecd5a9 100%);
+ box-shadow:var(--sh,0 2px 3px rgba(40,15,5,.25)),inset 0 0 40px rgba(150,95,30,.10)}
+.paper:before{content:"";position:absolute;left:0;right:0;top:118px;bottom:0;background:repeating-linear-gradient(180deg,transparent 0 33px,rgba(120,150,190,.16) 33px 34px)}
+.paper:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 45%),radial-gradient(ellipse at 90% 100%,rgba(120,70,20,.12),transparent 55%)}
+.holes{position:absolute;left:30px;right:30px;top:12px;display:flex;justify-content:space-between}
+.holes i{width:11px;height:11px;border-radius:50%;background:#2b1530;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.sheet.torn .holes{display:none}
+.in{position:absolute;left:34px;right:30px;top:44px;color:#24306b;z-index:1}
+.hdr{font:800 11px/1 Nunito;letter-spacing:.22em;color:#6a5a4a}
+.ttl{position:relative;z-index:0;font:400 52px/1.05 Hand;color:#1f2d6e;margin-top:14px;display:inline-block}
+.ttl:after{content:"";position:absolute;left:-4px;right:-14px;bottom:5px;height:12px;border-radius:6px;background:var(--hl);opacity:.55;z-index:-1;transform:rotate(-1deg)}
+.sub{font:400 24px/1 Hand;color:#5a5466;margin:6px 0 20px}
+.it{position:relative;padding:15px 0 15px;border-top:2px solid rgba(160,130,90,.28)}
+.it .tag{display:inline-block;font:400 25px/1 Hand;color:#1f2d6e;padding:3px 9px 1px;border-radius:4px;background:var(--hl);opacity:.95}
+.it .no{position:absolute;right:0;top:20px;font:800 12px/1 Nunito;letter-spacing:.12em;color:#8b7a66}
+.it .h{font:400 33px/1.1 Hand;color:#1f2d6e;margin-top:6px}
+.it .d{font:400 22px/1.2 Hand;color:#4c4658;margin-top:3px}
+.p1{--hl:#ffd77a}.p2{--hl:#9fe3e0}.p3{--hl:#b9eaa0}
+/* the cover */
+.cover .leather{position:absolute;inset:0;border-radius:6px;background:radial-gradient(ellipse at 30% 20%,#8a3d2b,#5b2419 60%,#46190f);
+ box-shadow:var(--sh,0 3px 5px rgba(20,5,0,.4)),inset 0 0 0 9px rgba(0,0,0,.08),inset 0 0 0 10px rgba(255,210,170,.10)}
+.cover .leather:after{content:"";position:absolute;inset:0;border-radius:6px;opacity:.18;background-image:radial-gradient(rgba(255,255,255,.5) .6px,transparent 1px);background-size:5px 5px}
+.cover img{position:absolute;left:50%;top:76px;width:190px;transform:translateX(-50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.cover .lab{position:absolute;left:44px;top:282px;font:800 12px/1 Nunito;letter-spacing:.26em;color:#f1d9b8;opacity:.75}
+.cover .big{position:absolute;left:42px;top:312px;font:400 82px/1 Hand;color:#fbecd2}
+.cover .big2{position:absolute;left:44px;top:396px;font:400 58px/1 Hand;color:#e9b77b}
+.cover .rule{position:absolute;left:44px;right:44px;top:494px;height:2px;background:rgba(241,217,184,.28)}
+.cover .lab2{position:absolute;left:44px;top:516px;font:800 11px/1 Nunito;letter-spacing:.26em;color:#f1d9b8;opacity:.6}
+#rings{position:absolute;left:565px;top:100px;width:470px;height:48px;z-index:20;pointer-events:none}
+</style></head><body><div id="s">
+<div class="slot" id="board"></div>
+<div class="slot" id="pad">
+ <div class="sheet p3" id="p3"><div class="paper"><div class="holes"></div><div class="in">
+  <div class="hdr">SHUBRA / ORDER 03</div><div class="ttl">Learn and adapt</div><div class="sub">After the day</div>
+  <div class="it"><span class="tag">Stock</span><span class="no">07</span><div class="h">Stock is a bet</div><div class="d">Leftovers cost money. Selling out costs sales.</div></div>
+  <div class="it"><span class="tag">Switch</span><span class="no">08</span><div class="h">No plan wins everywhere</div><div class="d">Ramadan’s best plan lost money on Tuesday and Friday.</div></div>
+  <div class="it"><span class="tag">~30%</span><span class="no">09</span><div class="h">Act, read, adapt</div><div class="d">A new plan each day earned about 30% more than sticking to one.</div></div>
+ </div></div></div>
+ <div class="sheet p2" id="p2"><div class="paper"><div class="holes"></div><div class="in">
+  <div class="hdr">SHUBRA / ORDER 02</div><div class="ttl">Do the maths</div><div class="sub">While you decide</div>
+  <div class="it"><span class="tag">78</span><span class="no">04</span><div class="h">Know your break-even</div><div class="d">At EGP 40, the first 78 sandwiches just covered your costs.</div></div>
+  <div class="it"><span class="tag">Trade-off</span><span class="no">05</span><div class="h">Every pound has a cost</div><div class="d">Money spent on marketing is money you can’t spend on liver.</div></div>
+  <div class="it"><span class="tag">+14%</span><span class="no">06</span><div class="h">Marketing has limits</div><div class="d">EGP 300 drew 14% more people. EGP 1,500 drew just 41% more.</div></div>
+ </div></div></div>
+ <div class="sheet p1" id="p1"><div class="paper"><div class="holes"></div><div class="in">
+  <div class="hdr">SHUBRA / ORDER 01</div><div class="ttl">Read the market</div><div class="sub">Before you decide</div>
+  <div class="it"><span class="tag">~4</span><span class="no">01</span><div class="h">Know your customer</div><div class="d">Ramadan families bought about four sandwiches each and were less price-sensitive.</div></div>
+  <div class="it"><span class="tag">2×</span><span class="no">02</span><div class="h">Price against the market</div><div class="d">Above the rival’s price, customers walked away twice as fast.</div></div>
+  <div class="it"><span class="tag">1.7×</span><span class="no">03</span><div class="h">Crowds aren’t profit</div><div class="d">Friday drew 1.7× Tuesday’s crowd. Two rivals, same best profit.</div></div>
+ </div></div></div>
+ <div class="cover" id="cv"><div class="leather"></div><img src="logo.png" alt="Egyptian Tycoon"><div class="lab">SHUBRA / WAITSTAFF LEDGER</div>
+  <div class="big">9 lessons</div><div class="big2">from 3 days</div><div class="rule"></div><div class="lab2">THE COUNTER COPY</div></div>
+</div>
+<svg id="rings" viewBox="0 0 470 48"></svg>
+</div>
+<script>
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);const s=document.getElementById('s');s.style.transform=`scale(${k})`;s.style.left=(innerWidth-1600*k)/2+'px';s.style.top=(innerHeight-900*k)/2+'px'}addEventListener('resize',fit);fit();
+const $=id=>document.getElementById(id),N=11;
+// spiral binding and punched holes
+{let r='';for(let i=0;i<N;i++){const x=35.5+i*(399/(N-1));r+=`<g transform="translate(${x} 0)"><rect x="-4" y="30" width="8" height="10" rx="3" fill="#1a0c1c" opacity=".55"/><path d="M-3.5 34V12a3.5 3.5 0 0 1 7 0v22" fill="none" stroke="#c9c3cf" stroke-width="3.2" stroke-linecap="round"/><path d="M-1.6 32V12" stroke="#fff" stroke-width="1" opacity=".55"/></g>`}$('rings').innerHTML=r}
+document.querySelectorAll('.holes').forEach(h=>{h.innerHTML='<i></i>'.repeat(N)});
+// a torn top edge: the sheet keeps a ragged line where it left the spiral
+const tearPath=seed=>{let s=seed,rnd=()=>(s=(s*9301+49297)%233280)/233280,p=['0% 100%','0% 7px'],x=0;while(x<100){x=Math.min(100,x+1.2+rnd()*2.4);p.push(`${x.toFixed(1)}% ${(1+rnd()*8).toFixed(1)}px`)}p.push('100% 100%');return`polygon(${p.join(',')})`};
+// slow-quick-slow, and a soft settle
+const eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const settle=u=>{const c1=1.2,c3=c1+1;return u<=0?0:1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)};
+const shadow=(el,k)=>el.style.setProperty('--sh',`0 ${(2+22*k).toFixed(1)}px ${(3+44*k).toFixed(1)}px rgba(20,6,10,${(.25+.25*k).toFixed(2)})`);
+// the cover: lifts off the spiral, tears free and flies up and away
+function poseCover(t){const el=$('cv'),a=eio(seg(t,0,.22)),b=eio(seg(t,.18,1));
+ el.style.transform=`translate(${(420*b).toFixed(1)}px,${(-14*a-860*b).toFixed(1)}px) rotate(${(-2*a+16*b).toFixed(2)}deg) scale(${(1+.03*a-.06*b).toFixed(3)})`;
+ shadow(el.querySelector('.leather'),Math.min(1,a+b));el.style.zIndex=t>0?30:'';el.style.visibility=t>=1?'hidden':'visible'}
+// a sheet: lifts, tears along the top, then travels to its place beside the pad and settles
+function poseSheet(id,t,dx,rot){const el=$(id),a=eio(seg(t,0,.24)),b=seg(t,.2,1),m=eio(b),s=settle(b);
+ el.classList.toggle('torn',t>.14);el.querySelector('.paper').style.clipPath=t>.14?tearPath(id==='p1'?7:13):'none';
+ const lift=a*(1-m),x=dx*s,y=-16*lift-46*Math.sin(Math.PI*m)*(1-m*.3)+18*m;
+ el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(rot*s-1.5*Math.sign(dx)*lift).toFixed(2)}deg) scale(${(1+.035*lift).toFixed(3)})`;
+ el.style.zIndex=t>0?30:'';shadow(el.querySelector('.paper'),Math.max(lift,.25*m*(t<1?1:0)+ (t>=1?.18:0)))}
+const STEPS=[[t=>poseCover(t),1.25],[t=>poseSheet('p1',t,-490,-3.5),1.35],[t=>poseSheet('p2',t,490,3.5),1.35]];
+let step=0,anim=null;
+function run(i,dir){const [f,d]=STEPS[i],t0=performance.now();anim=true;(function k(n){const u=cl((n-t0)/1000/d),t=dir>0?u:1-u;f(t);if(u<1)requestAnimationFrame(k);else anim=null})(t0)}
+function next(){if(anim)return;if(step<3){run(step,1);step++;return}try{if(parent!==window&&parent.__toEngine){parent.__toEngine();return}}catch(x){}location.href='engine.html'}
+function prev(){if(anim)return;if(step>0){step--;run(step,-1);return}try{if(parent!==window&&parent.__lessonsBack){parent.__lessonsBack();return}}catch(x){}history.back()}
+STEPS.forEach(([f])=>f(0));
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
+window.__ledger={set:(s,t=1)=>{step=s;STEPS.forEach(([f],i)=>f(i<s?1:i===s?t:0))}};
+</script>
+<script>
+// Dry run on a phone or tablet: tap the right side of the screen to go forward, the left side to go back.
+(()=>{const send=(k,c)=>dispatchEvent(new KeyboardEvent('keydown',{key:k,code:c,bubbles:true}));
+ addEventListener('pointerup',e=>{if(e.target.closest('a,button,input,textarea,select,.ctl,#hb'))return;
+  if(e.clientX>innerWidth*.35){const lob=document.querySelector('.lob3');if(lob){const g=document.getElementById('go');if(g)g.click();return}send('ArrowRight','ArrowRight')}else send('ArrowLeft','ArrowLeft')});})();
+</script></body></html>
