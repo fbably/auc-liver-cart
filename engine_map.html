@@ -594,8 +594,8 @@ root.position.y=Math.sin(RT*1.1)*.07*gr;root.rotation.y=Math.sin(RT*.35)*.05*fl*
   const topP=gc.clone().add(new THREE.Vector3(0,hH+2.3,0)),downT=gc.clone().add(new THREE.Vector3(0,-40,-.01)),deepP=gc.clone().add(new THREE.Vector3(0,-hH*.6,0));
   cam.position.copy(CAM.closed.p).lerp(pair.p,e1).lerp(overP,e2).lerp(topP,e3).lerp(deepP,e4e);
   cam.fov=CAM.closed.f+(62-CAM.closed.f)*eio(sgc(HV,.72,1));cam.updateProjectionMatrix();
-  {let L=document.getElementById('inLight');if(!L){L=document.createElement('div');L.id='inLight';L.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,#e9fdff 0%,#8ff1ff 30%,#26c6e6 70%,#0f86b4 100%)';document.body.appendChild(L)}L.style.opacity=(eio(sgc(HV,.9,1))).toFixed(3)}
-  const a=Math.PI*.6*e4e,fw=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));cam.up.set(0,1,0).lerp(fw,e3).normalize();
+  {let L=document.getElementById('inLight');if(!L){L=document.createElement('div');L.id='inLight';L.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,#e9fdff 0%,#8ff1ff 30%,#26c6e6 70%,#0f86b4 100%)';document.body.appendChild(L)}L.style.opacity=(eio(sgc(HV,.95,1))).toFixed(3)}
+  const a=Math.PI*1.5*e4e/* a fuller turn of the spiral: the way back up reads as a vortex (Faisal, 19 Dec) */,fw=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));cam.up.set(0,1,0).lerp(fw,e3).normalize();
   cam.lookAt(CAM.closed.t.clone().lerp(pair.t,e1).lerp(overT,e2).lerp(downT,e3));cam.updateMatrixWorld();}
  else if(V3&&LU>0){const e=LU<=1?ez(sgc(LU,0,.85)):1;cam.position.copy(CAM.open.p).lerp(CAM.closed.p,e);cam.fov=CAM.open.f+(CAM.closed.f-CAM.open.f)*e;cam.updateProjectionMatrix();cam.lookAt(CAM.open.t.clone().lerp(CAM.closed.t,e));cam.updateMatrixWorld();}
  else{cam.position.copy(A.p).lerp(B.p,u);cam.fov=A.f+(B.f-A.f)*u;cam.updateProjectionMatrix();const LT=A.t.clone().lerp(B.t,u);
@@ -710,7 +710,7 @@ const fill=new THREE.Mesh(new THREE.PlaneGeometry(14,14),fillM);fill.rotation.x=
 const haze=new THREE.Sprite(new THREE.SpriteMaterial({map:hazeT,transparent:true,opacity:0,depthWrite:false}));haze.scale.set(520,300,1);haze.visible=false;scene.add(haze);
 const fiSpot=new THREE.SpotLight('#d8c9ff',0,0,.3,.75,1.1);fiSpot.position.set(0,TOP+22,14);fiSpot.target.position.set(0,TOP*.46,0);scene.add(fiSpot,fiSpot.target);
 window.__flyIn=(d)=>{FI=0;FID=d||4.5;XO=-1};window.__exitNow=()=>{PW=PWT=0;rollPend=false;startRoll()};window.__fiSet=(v,o)=>{FI=v;XO=o==null?-1:o;XOcall=true;frame(T)};window.__hvSet=v=>{HV=HVT=v;frame(T)};
-let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'){LU=LUT=0;HV=1;HVT=0;hvR=0;rollAfter=true;closeHealth()/* the city has already lifted away into the same light: the engine picks up inside the vortex and plays the fly-in backwards *//* back out through the vortex, then shut down, then climb */}});
+let rollAfter=false;addEventListener('message',e=>{if(e.data==='health:back')closeHealth();if(e.data==='health:next'&&hf){LU=LUT=0;HV=1;HVT=0;hvR=0;rollAfter=true;closeHealth()/* the city has already lifted away into the same light: the engine picks up inside the vortex and plays the fly-in backwards *//* back out through the vortex, then shut down, then climb */}});
 let healthSeen=false;
 // Step 15: the rollback. After Sheet City has been shown and closed, the next press climbs back up to the closing frame.
 const next=()=>{if(hf||rollPend)return;
