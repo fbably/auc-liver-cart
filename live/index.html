@@ -2,15 +2,15 @@
 <title>Egyptian Tycoon · AUC talk</title>
 <style>html,body{margin:0;height:100%;background:#07060D;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
 #game{z-index:2}#intro{z-index:4;opacity:1}#les{z-index:1;opacity:1;visibility:hidden;pointer-events:none}</style></head><body>
-<iframe id="eng" title="The engine"></iframe><iframe id="game" title="The game"></iframe><iframe id="les" title="The lesson map" src="map.html?v=1797676293"></iframe><iframe id="intro" title="Opening" src="intro.html?v=1797676293"></iframe>
+<iframe id="eng" title="The engine"></iframe><iframe id="game" title="The game"></iframe><iframe id="les" title="The lesson map" src="map.html?v=1797678003"></iframe><iframe id="intro" title="Opening" src="intro.html?v=1797678003"></iframe>
 <script>
 // The whole talk in one page, three layers: the game, the lessons slide over it, and the engine underneath.
 // The engine loads while the class plays and waits, paused. Nothing reloads between parts, so every hand-off is seamless:
 // final board → lessons (soft cross-fade), lessons → the lift (the engine's first frame is the same slide, then the camera pulls back).
 const $=id=>document.getElementById(id),eng=$('eng'),game=$('game'),les=$('les'),intro=$('intro');let active=intro,busy=false;
-game.src=new URLSearchParams(location.search).get('game')||'game.html?host&v=1797676293';
+game.src=new URLSearchParams(location.search).get('game')||'game.html?host&v=1797678003';
 // On a laptop the engine loads straight away; on a phone or tablet it loads once the lessons slide is up, to save memory.
-const LITE=matchMedia('(pointer:coarse)').matches,loadEng=()=>{if(!eng.src)eng.src='engine.html?embed&v=1797676293'};if(!LITE)loadEng();
+const LITE=matchMedia('(pointer:coarse)').matches,loadEng=()=>{if(!eng.src)eng.src='engine.html?embed&v=1797678003'};if(!LITE)loadEng();
 const ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function fade(el,a,b,ms,done){const t0=performance.now();const st=n=>{const u=Math.min(1,(n-t0)/ms);el.style.opacity=a+(b-a)*ez(u);if(u<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
 const show=el=>{el.style.visibility='visible';el.style.pointerEvents='auto'},hide=el=>{el.style.visibility='hidden';el.style.pointerEvents='none'};
