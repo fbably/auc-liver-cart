@@ -447,30 +447,31 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
   // budget the cart has actually committed, as the game counts it: marketing, plus the liver it buys
   const spent=()=>{const mk=cur.m||0,portions=cur.l>0?Math.floor((SIM.BUDGET-mk)/cur.l):0;return mk+portions*cur.l};
   function decide(r){const d=DAYS[r-1];const prev=(my&&my.choices||[]).find(c=>c.round===r&&c.price!=null);
-   cur=prev?{p:prev.price,l:prev.liver,m:prev.marketing||0,b:prev.liver_budget!=null?prev.liver_budget:(prev.liver?SIM.BUDGET-(prev.marketing||0):0)}:{p:0,l:0,m:0,b:0};
+   const LIV=18;   /* (Faisal, 19 Dec) one liver lever: the budget. Every sandwich uses the standard 18 EGP of liver */
+   cur=prev?{p:prev.price,l:LIV,m:prev.marketing||0,b:prev.liver_budget!=null?prev.liver_budget:SIM.BUDGET-(prev.marketing||0)}:{p:0,l:LIV,m:0,b:0};
    let locked=!!(prev&&LS.getItem(lockKey(r)));
    const slider=(k,label,mn,mx,stp,v,ik=k)=>`<div class="s-card s-sl" id="c${k}">${ico(ik)}<span class="s-sll">${label}</span><button class="s-step mn" data-k="${k}" data-d="-1" aria-label="Less">−</button><span class="s-slv"><b id="o${k}">${f(v)}</b><small>EGP</small></span><button class="s-step pl" data-k="${k}" data-d="1" aria-label="More">+</button><input type="range" id="i${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" aria-label="${label}" tabindex="-1"><div class="s-hit" data-k="${k}"></div></div>`;
    app.innerHTML=`<div class="s-pg s-day">${dayHead(r,d)}<h3 class="s-h" id="sh"></h3>
-   ${slider('p','Price per sandwich',25,60,1,cur.p)}${slider('l','Liver per sandwich',12,30,1,cur.l)}${slider('b','Liver budget',0,SIM.BUDGET,50,cur.b,'l')}${slider('m','Marketing',0,1500,50,cur.m)}
+   ${slider('p','Price per sandwich',25,60,1,cur.p)}${slider('b','Liver budget',0,SIM.BUDGET,50,cur.b,'l')}${slider('m','Marketing',0,1500,50,cur.m)}
    <div class="s-card s-bud"><div class="s-budh"><span>DAILY BUDGET</span><b>${f(SIM.BUDGET)} EGP</b></div><div class="s-meter" id="bm" role="meter" aria-label="Budget left" aria-valuemin="0" aria-valuemax="${SIM.BUDGET}"><i id="bmf"></i></div><div class="s-leg" id="bleg"></div></div>
    <div class="s-card s-be" id="be"></div>
    <button class="s-lk" id="lk">Lock in</button><div class="s-lknote" id="sv"></div></div>`;
    const MINS={p:25,l:12},$=id=>document.getElementById(id);
    const capOf=k=>k==='b'?SIM.BUDGET-cur.m:k==='m'?Math.min(1500,SIM.BUDGET-cur.b):Infinity;   /* liver budget + marketing never pass 4,000 */
    const okNow=()=>cur.p>0&&cur.l>0&&cur.b>=cur.l;
-   const upd=()=>{['p','l','b','m'].forEach(k=>{const el=$('i'+k),v=cur[k],un=MINS[k]&&!v;el.value=un?el.min:v;$('o'+k).textContent=un?'–':f(v);$('c'+k).classList.toggle('unset',!!un);
+   const upd=()=>{['p','b','m'].forEach(k=>{const el=$('i'+k),v=cur[k],un=MINS[k]&&!v;el.value=un?el.min:v;$('o'+k).textContent=un?'–':f(v);$('c'+k).classList.toggle('unset',!!un);
      const pc=un?0:(v-el.min)/(el.max-el.min)*100,cp=Math.min(1,(Math.min(+el.max,capOf(k))-el.min)/(el.max-el.min))*100;el.style.setProperty('--pc',pc+'%');el.style.setProperty('--cap',cp+'%');el.disabled=locked});
     const ok=okNow(),lk=$('lk');lk.className='s-lk'+(locked?' done':ok?' on':'');lk.textContent=locked?'Locked ✓':'Lock in';lk.disabled=locked||!ok;
     $('sh').textContent=locked?'Cart setup locked':'Set up your cart';document.querySelector('.s-day').classList.toggle('locked',locked);
-    $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price, a liver cost and a liver budget to open your cart.<br>Your choices save as you go.';
+    $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price and a liver budget to open your cart.<br>Your choices save as you go.';
     // (Faisal, 19 Dec) the budget card: liver money and marketing share the same 4,000
     const used=cur.b+cur.m,n=cur.l>0?Math.floor(cur.b/cur.l):0,unsp=SIM.BUDGET-used;
     $('bmf').style.width=(used/SIM.BUDGET*100)+'%';$('bm').setAttribute('aria-valuenow',Math.round(unsp));$('bm').setAttribute('aria-valuetext',f(used)+' EGP of '+f(SIM.BUDGET)+' EGP used');
-    $('bleg').innerHTML=`Liver <b>${f(cur.b)}</b> + marketing <b>${f(cur.m)}</b> = <b>${f(used)}</b> of ${f(SIM.BUDGET)}${unsp>0?' · '+f(unsp)+' unspent':''}${cur.l>0?`<br>Your liver budget makes <b>${f(n)} sandwiches</b> at ${f(cur.l)} EGP each.`:''}`;
+    $('bleg').innerHTML=`Liver <b>${f(cur.b)}</b> + marketing <b>${f(cur.m)}</b> = <b>${f(used)}</b> of ${f(SIM.BUDGET)}${unsp>0?' · '+f(unsp)+' unspent':''}<br>Your liver budget makes <b>${f(n)} sandwiches</b> (${f(cur.l)} EGP of liver each).`;
     // break-even, counting everything spent before the first sale (unsold liver is thrown away)
     const be=$('be'),spentLiver=n*cur.l,sunk=spentLiver+cur.m+SIM.FIXED,per=cur.p*(1-SIM.RENT),hd='<div class="s-lbl">BREAK-EVEN</div>';
     const ex=`<div class="s-bex">Today you spend <b>${f(sunk)} EGP</b> before you sell anything: liver ${f(spentLiver)}, marketing ${f(cur.m)}, staff and running ${f(SIM.FIXED)}. Each sandwich you sell brings back <b>${per.toFixed(1)} EGP</b> after rent.</div>`;
-    if(!(cur.p>0&&cur.l>0))be.innerHTML=hd+'<div class="s-bemsg">Set a price and liver cost to see it.</div>';
+    if(!(cur.p>0))be.innerHTML=hd+'<div class="s-bemsg">Set a price to see it.</div>';
     else if(n<1)be.innerHTML=hd+'<div class="s-bemsg">Give liver a budget to make sandwiches.</div>';
     else{const k=Math.ceil(sunk/per),can=k<=n,best=Math.round(n*per-sunk);
      be.innerHTML=can?hd+`<div class="s-bemsg">Sell <b>${f(k)} of your ${f(n)}</b> sandwiches to cover your costs. Every one after that is profit${best>0?`, up to <b>${f(best)} EGP</b> if you sell them all`:''}.</div><div class="s-bebar"><i style="width:${Math.min(100,k/n*100)}%;background:#17826e"></i></div>${ex}`
@@ -499,7 +500,7 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
    if(R.closed){app.innerHTML=`<div class="s-pg">${head}${hero}<div class="s-card s-closed"><b>Your cart stayed closed</b><span>No price and liver cost were set before the day closed.</span></div><p class="s-foot">All amounts in EGP.</p></div>`;return}
    const c=R.choice,food=R.made*c[1],rent=R.sales-R.profit-food-c[2]-SIM.FIXED,rows=[['Sales',R.sales,1],['Liver bought',food],['Marketing',c[2]],['Rent · 8%',rent],['Staff',350],['Running',SIM.FIXED-350]],mx=Math.max(1,R.sales,...rows.map(x=>x[1]));
    app.innerHTML=`<div class="s-pg">${head}${hero}
-   <h3 class="s-h2">You decided</h3><div class="s-dec"><div class="s-card"><span>Price</span><b>${c[0]}</b><small>EGP / sandwich</small></div><div class="s-card"><span>Liver</span><b>${c[1]}</b><small>EGP / sandwich</small></div><div class="s-card"><span>Marketing</span><b>${f(c[2])}</b><small>EGP</small></div></div>
+   <h3 class="s-h2">You decided</h3><div class="s-dec"><div class="s-card"><span>Price</span><b>${c[0]}</b><small>EGP / sandwich</small></div><div class="s-card"><span>Liver budget</span><b>${f(c[3]!=null?c[3]:R.made*c[1])}</b><small>EGP · ${f(R.made)} sandwiches</small></div><div class="s-card"><span>Marketing</span><b>${f(c[2])}</b><small>EGP</small></div></div>
    <h3 class="s-h2">What it earned and cost</h3><div class="s-card s-ec">${rows.map(([n,v,g])=>`<div class="s-ecr"><span>${n}</span><i><em style="width:${Math.max(v>0?2:0,v/mx*100)}%;background:${g?'#28783a':'#ab3c26'}"></em></i><b class="${g?'g':'r'}">${g?'+':'−'}${f(v)}</b></div>`).join('')}</div>
    <p class="s-foot">All amounts in EGP.</p></div>`}
   function board(fin){const r=st.round,[rk,of,tot]=rankOf(r);const today=((my.results||[]).find(x=>x.round===r)||{}).profit||0;
@@ -594,7 +595,7 @@ if(st.round<3)await setp('decide',st.round+1,T.decide);else{await setp('final',3
 
  function lobby(join){let q='';try{const qr=qrcode(0,'M');qr.addData(join);qr.make();const m=qr.getModuleCount();let d='';for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(qr.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;q=`<rect x="27" y="57" width="221" height="221" rx="16" fill="#fff"/><svg x="37" y="67" width="201" height="201" viewBox="0 0 ${m} ${m}" shape-rendering="crispEdges"><path d="${d}" fill="#1d1238"/></svg>`}catch(e){q=`<text x="137.5" y="170" text-anchor="middle" fill="#391f63" ${N9} font-size="22">Type the link</text>`}
   const code=String(g.code).split('').join(' ');
-  const rows=[['budget','#ffd954','BUDGET',['4,000 EGP, fresh each day']],['price','#9ccaff','PRICE',['Your rival sets the benchmark']],['liver','#ffaf80','LIVER',['Tastier, but fewer sandwiches']],['mkt','#e8b9ff','MARKETING',['Optional. It brings more people.']],['stock','#9ce2b2','STOCK',['Unsold is binned.','Run out, they walk.']],['win','#ffd954','WIN',['Highest 3-day profit wins']]];
+  const rows=[['budget','#ffd954','BUDGET',['4,000 EGP, fresh each day']],['price','#9ccaff','PRICE',['Your rival sets the benchmark']],['liver','#ffaf80','LIVER',['Its budget sets your sandwiches']],['mkt','#e8b9ff','MARKETING',['Optional. It brings more people.']],['stock','#9ce2b2','STOCK',['Unsold is binned.','Run out, they walk.']],['win','#ffd954','WIN',['Highest 3-day profit wins']]];
   const ys=[208,277,346,415,484,579];   // locked lobby v2 (Faisal, 17 Dec): everything above the player band
   const dash=`<rect x="56" y="174" width="410" height="2" rx="1" fill="#6c55a8"/><rect x="56" y="173" width="87" height="4" rx="2" fill="#ffda52"/>`;
   return svgEl('lob',`<defs><radialGradient id="halo"><stop stop-color="#593bb0"/><stop offset="1" stop-color="#593bb0" stop-opacity="0"/></radialGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#fbce8d" opacity=".12"/></pattern></defs>
