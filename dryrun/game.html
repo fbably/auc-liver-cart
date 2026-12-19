@@ -463,9 +463,12 @@ function student(){try{history.scrollRestoration='manual'}catch(e){}scrollTo(0,0
     $('sv').innerHTML=locked?'Saved for Day '+r:ok?'Your choices save as you go.':'Set a price and liver cost to open your cart.<br>Your choices save as you go.';
     // the meter: what is left of today's budget, full at the start, drains right to left
         const mk=Math.min(SIM.BUDGET,cur.m||0),n0=cur.l>0?Math.floor((SIM.BUDGET-mk)/cur.l):0,lv=n0*(cur.l||0),left=Math.max(0,SIM.BUDGET-mk-lv);
-    // (Faisal, 19 Dec) one green bar: what's left after marketing, all of which buys liver
-    const forLiver=SIM.BUDGET-mk;$('bmf').style.width=(forLiver/SIM.BUDGET*100)+'%';
-    $('bleg').innerHTML=cur.l>0?`<b>${f(forLiver)} EGP</b> for liver → <b>${f(n0)} sandwiches</b>`:`<b>${f(forLiver)} EGP</b> for liver after marketing`;
+    // (Faisal, 19 Dec) the trade-off: liver and marketing eat the same 4,000. The bar is how far the budget stretches: the
+    // sandwiches it can still pay for, out of the most it ever could (all of it on the cheapest liver, no marketing).
+    // Richer liver drains it, more marketing drains it; maxing both leaves a quarter.
+    const nMax=Math.floor(SIM.BUDGET/MINS.l),lq=cur.l>0?cur.l:MINS.l,nNow=Math.floor((SIM.BUDGET-mk)/lq);
+    $('bmf').style.width=(nNow/nMax*100)+'%';
+    $('bleg').innerHTML=`Marketing <b>${f(mk)}</b> + liver <b>${f(nNow*lq)}</b> → <b>${f(nNow)} sandwiches</b>${cur.l>0?'':' at the cheapest liver'}`;
     $('bm').setAttribute('aria-valuenow',Math.round(left));$('bm').setAttribute('aria-valuetext',f(left)+' EGP of '+f(SIM.BUDGET)+' EGP left');
     const be=$('be'),n=cur.l?Math.floor((SIM.BUDGET-cur.m)/cur.l):0,cpu=cur.p-cur.l-SIM.RENT*cur.p,fix=SIM.FIXED+cur.m;
     if(!ok)be.innerHTML='<div class="s-lbl">BREAK-EVEN</div><div class="s-bemsg">Set a price and liver cost to see it.</div>';
