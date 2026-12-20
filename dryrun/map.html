@@ -288,9 +288,9 @@ const EXITDROP=13,SKY=17;
 // standalone (Faisal, 18 Dec): the map page ends where the show does: the real engine, the camera flying through the purple to
 // Sakalans powered down; the next press flies back out and the exit plays
 let eng=null;
-if(!EMB){eng=document.createElement('iframe');eng.src='engine.html?embed';eng.title='Sakalans';Object.assign(eng.style,{position:'fixed',inset:0,width:'100%',height:'100%',border:0,opacity:0,visibility:'hidden',zIndex:5,transition:'opacity .9s',pointerEvents:'none'});document.body.appendChild(eng)}
-function sakIn(){if(!eng)return;try{const w=eng.contentWindow;w.__activateClosed();w.__flyIn(5)}catch(e){}eng.style.visibility='visible';eng.style.opacity=1}
-window.__exitToMap=()=>{if(!eng)return;eng.style.opacity=0;setTimeout(()=>eng.style.visibility='hidden',950);exit()};
+if(!EMB){eng=document.createElement('iframe');eng.src='engine.html?embed';eng.title='Sakalans';Object.assign(eng.style,{position:'fixed',inset:0,width:'100%',height:'100%',border:0,opacity:0,visibility:'hidden',zIndex:5,transition:'opacity .45s',pointerEvents:'none'});document.body.appendChild(eng)}
+function sakIn(){if(!eng)return;try{const w=eng.contentWindow;w.__activateClosed();w.__flyIn(2)}catch(e){}eng.style.visibility='visible';eng.style.opacity=1}
+window.__exitToMap=()=>{if(!eng)return;eng.style.opacity=0;setTimeout(()=>eng.style.visibility='hidden',500);exit()};
 const sakEl={style:{}},sakAt=()=>{};
 
 function exit(){cancelAnimationFrame(raf);exitReset();EXITING=true;phase='exitdrop';setQ(1);run(EXITDROP,1,0,setQ,()=>{phase='sky';run(SKY,0,1,skyFrame,()=>phase='fin')})}

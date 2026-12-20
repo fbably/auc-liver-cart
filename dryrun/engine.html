@@ -677,7 +677,7 @@ let hvR=-1;   /* the way back out (Faisal, 19 Dec): one eased move, slow-fast-sl
 function hvStep(dt){if(HV===HVT){hvR=-1;return}if(HV<HVT){hvR=-1;HV=Math.min(HVT,HV+dt/4.2)}else{if(hvR<0)hvR=0;hvR=Math.min(1,hvR+dt/6.5);HV=Math.max(HVT,1-eio(hvR))}if(HV>=1&&HVT===1)openHealth();if(HV<=0&&HVT===0&&rollAfter){rollAfter=false;startRoll()}}
 // Health City is loaded hidden while the spirit flies, so the light only flashes: it shows the moment the spirit lands
 let hfShown=false,hfLoaded=false,hfWant=false;
-function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait&v=1797677419';hf.id='health';hf.title='Model health city';
+function preloadHealth(){if(hf)return;hfShown=hfLoaded=hfWant=false;hf=document.createElement('iframe');hf.src='health.html?wait&v=1797785777';hf.id='health';hf.title='Model health city';
   hf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;opacity:0;visibility:hidden;transition:opacity .25s ease;background:#3c4a4c;pointer-events:none';
   document.body.appendChild(hf);const f=hf;hf.onload=()=>{if(f!==hf)return;hfLoaded=true;if(hfWant)showHealth()}}
 function showHealth(){if(!hf||hfShown)return;hfShown=true;hf.style.visibility='visible';hf.style.pointerEvents='auto';hf.style.opacity='1';hf.focus();try{hf.contentWindow.postMessage('health:go','*')}catch(e){}}
@@ -687,11 +687,11 @@ function closeHealth(){if(!hf)return;const f=hf;hf=null;hfShown=hfLoaded=hfWant=
 let rollPend=false;function startRoll(){if(PWON&&PW>0){rollPend=true;PWT=0;return}rollPend=false;
  // the new exit (Faisal, 18 Dec): in the show, the camera backs away from the powered-down model into the purple, and the lesson map
  // takes over: back out through the vault, up the shaft, over Egypt and into the clouds
- if(window.parent!==window&&(()=>{try{return!!parent.__exitToMap}catch(e){return false}})()){XO=0;XOD=5;XOcall=false;return}
+ if(window.parent!==window&&(()=>{try{return!!parent.__exitToMap}catch(e){return false}})()){XO=0;XOD=2;XOcall=false;return}
  T=ROLL0;target=ROLL0+RE;playing=true}
 // fly-in from the vault (Faisal, 18 Dec): Sakalans waits far off in the purple under a soft spotlight; the camera flies to it, slow-fast-slow,
 // until it is the usual powered-down frame. XO is the same move backwards, for the exit.
-let FI=1,FID=5,XO=-1,XOD=5,XOcall=false;const FAR=230;
+let FI=1,FID=2,XO=-1,XOD=2,XOcall=false;const FAR=230;
 // the purple vacuum: drifting motes the camera flies through, and a deep purple haze behind, only while far off
 const dustG=new THREE.BufferGeometry(),DN=1400,dp=new Float32Array(DN*3);for(let i=0;i<DN;i++){const r=8+Math.random()*70,a=Math.random()*Math.PI*2;dp[i*3]=Math.cos(a)*r*1.6;dp[i*3+1]=TOP*.46+(Math.random()-.5)*70;dp[i*3+2]=Math.sin(a)*r*1.6}
 dustG.setAttribute('position',new THREE.BufferAttribute(dp,3));
