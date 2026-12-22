@@ -69,9 +69,9 @@
   // ---- words of the opening
   const UP = '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.500l7-7 7 7M5 19l7-7 7 7"/></svg></span>';
   const HAND = c => `<span class="fg ${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14V4a2 2 0 0 1 4 0v5.5M10 10V9a2 2 0 0 1 4 0v1M14 10a2 2 0 0 1 4 0v1"/></svg></span>`; $('up').innerHTML = UP;
-  // the light: runs along the pillars, clears the glass, then redraws itself as the room and brings the room with it
+  // the light: runs along the pillars, redraws itself as the outline of the room, then brings the room with it
   let drawn = -1; const go = (a, b) => { const t = clamp((st - a) / (b - a)); return t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; };
-  function trace() { drawn = st; const f = { uDraw1: go(.3, 3), uClear: go(4, 6.6), uOff1: go(8.5, 10.6), uDraw2: go(7.7, 10.3), uBuild: go(8.1, 11.4), uGlow: 1 - go(12, 14.2) }; for (const k in f) U('room', k).value = f[k]; }
+  function trace() { drawn = st; const f = { uClear: go(0, 1.5), uDraw1: go(1, 3.4), uOff1: go(4.7, 6.7), uDraw2: go(4.2, 6.7), uBuild: go(7.5, 10.5), uGlow: 1 - go(10.8, 12.9) }; for (const k in f) U('room', k).value = f[k]; }
   const line = $('line'), show = (id, on) => $(id).classList.toggle('gone', !on); let beat = -1, bars = ($('bars').innerHTML = STORY.map(() => '<i></i>').join(''), [...$('bars').children]);
   const END = STORY[STORY.length - 1][1];
   let at0 = 0;
