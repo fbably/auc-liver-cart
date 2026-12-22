@@ -20,7 +20,7 @@
   for (const k in ELEMENTS) ELEMENTS[k].projects.forEach((p, i) => p.shots.forEach((s, j) => { home[`i/${s.id}.jpg`] = (p.p0 ? s.id === p.p0 : !j) ? k : k + i; home[`d/${s.id}.jpg`] = k + i; if (s.b) home[`i/${s.b}.jpg`] = k + i; }));
 
   const M = {
-    room: mat(GLSL.room, { uSteel: blank, uRoom: blank, uM1: blank, uM2: blank, uG1: v3(), uG2: v3(), uFill: 0, uMenu: 0 }),
+    room: mat(GLSL.room, { uSteel: blank, uRoom: blank, uSoft: blank, uL1: blank, uL2: blank, uO1: blank, uO2: blank, uDraw1: 0, uOff1: 0, uDraw2: 0, uClear: 0, uBuild: 0, uGlow: 1, uMenu: 0 }),
     water: mat(GLSL.water, { t0: blank, t1: blank, t2: blank, t3: blank, t4: blank, uD: ELEMENTS.water.projects.map(p => v3(...p.at)), uAs: [1, 1, 1, 1, 1], uR: Array.from({ length: 6 }, () => v3(0, 0, 99)) }),
     earth: mat(GLSL.earth, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uStill: blank, uB: ELEMENTS.earth.projects.map(p => v4(...p.box)), uAs: [1, 1, 1, 1], uW: [0, 0, 0, 0], uPan: v2() }),
     fire: mat(GLSL.fire, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uB: ELEMENTS.fire.projects.map(p => v4(...p.box)), uAs: [1, 1, 1, 1], uW: [0, 0, 0, 0], uLean: 0 }),
@@ -30,7 +30,7 @@
   };
   for (const k in ELEMENTS) { M[k].uniforms.uVid = { value: blank }; M[k].uniforms.uIn = { value: 0 }; M[k].uniforms.uTwo = { value: blank }; }
   const U = (m, k) => M[m].uniforms[k];
-  const FIRST = Promise.all(['steel.jpg', 'room.jpg', 'm1.png', 'm2.png'].map((n, i) => tex(n).then(t => { U('room', ['uSteel', 'uRoom', 'uM1', 'uM2'][i]).value = t; })));
+  const FIRST = Promise.all(Object.entries({ uSteel: 'steel', uRoom: 'room', uSoft: 'soft', uL1: 'led1', uL2: 'led2', uO1: 'led1o', uO2: 'led2o' }).map(([u, n]) => tex(n + '.jpg').then(t => { U('room', u).value = t; })));
   const covers = {};
   // the moving element pictures (v/*.mp4, with a still of each to stand in until the film runs or if a phone refuses it)
   const films = {}, still = {};
@@ -50,7 +50,7 @@
   function size() {
     // the visible area between the browser's own bars; phones always fill it, larger windows get a phone-shaped stage
     const vv = window.visualViewport, vw = Math.round(vv && vv.scale === 1 ? vv.width : innerWidth), vh = Math.round(vv && vv.scale === 1 ? vv.height : innerHeight), framed = vw > 560 || vw / vh > .85; SH = framed ? Math.min(vh - 24, 980) : vh; SW = framed ? Math.round(SH * .4618) : vw;
-    stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.classList.toggle('framed', framed); stage.style.top = framed ? Math.max(0, (vh - SH) / 2) + 'px' : 0; stage.style.setProperty('--u', Math.min(SW / 100, SH / 190) + 'px'); R.setPixelRatio(ratio); R.setSize(SW, SH, false); G.uA.value = SW / SH; { const a = .4618, wide = SW / SH > a, w0 = wide ? SW : SH * a, h0 = wide ? SW / a : SH; Object.assign($('sten').style, { width: w0 + 'px', height: h0 + 'px', left: (SW - w0) * .4 + 'px', top: (SH - h0) * .9 + 'px' }); }
+    stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.classList.toggle('framed', framed); stage.style.top = framed ? Math.max(0, (vh - SH) / 2) + 'px' : 0; stage.style.setProperty('--u', Math.min(SW / 100, SH / 190) + 'px'); R.setPixelRatio(ratio); R.setSize(SW, SH, false); G.uA.value = SW / SH;
     const w = Math.round(SW * ratio), h = Math.round(SH * ratio), o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }; rtA && rtA.dispose(); rtB && rtB.dispose(); rtA = new T.WebGLRenderTarget(w, h, o); rtB = new T.WebGLRenderTarget(w, h, o);
   }
   let again = 0; const resized = () => { cancelAnimationFrame(again); again = requestAnimationFrame(() => { size(); if (tx.length) texts(); if (ready) draw(); }); }; addEventListener('resize', resized); if (window.visualViewport) visualViewport.addEventListener('resize', resized);
@@ -69,23 +69,21 @@
   // ---- words of the opening
   const UP = '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.500l7-7 7 7M5 19l7-7 7 7"/></svg></span>';
   const HAND = c => `<span class="fg ${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14V4a2 2 0 0 1 4 0v5.5M10 10V9a2 2 0 0 1 4 0v1M14 10a2 2 0 0 1 4 0v1"/></svg></span>`; $('up').innerHTML = UP;
-  // the outlines: drawn on the steel while she listens, then each one becomes the real thing while she creates
-  const SV = $('sten'); SV.innerHTML = STENCIL.map(s => `<path pathLength="1" d="${s[1]}"/>`).join(''); const strokes = [...SV.children]; let drawn = -1;
-  function trace() {
-    drawn = st; const g = [0, 1, 2, 3, 4, 5].map(i => ss(0, .4, st - 6.3 - i * .32)), rest = ss(8.3, 8.9, st);
-    U('room', 'uG1').value.set(g[0], g[1], g[2]); U('room', 'uG2').value.set(g[3], g[4], g[5]); U('room', 'uFill').value = rest; SV.style.display = st > 3 && rest < 1 ? '' : 'none';
-    strokes.forEach((p, i) => { p.style.strokeDashoffset = 1 - ss(0, 1.7, st - 3.2 - STENCIL[i][0] * .16); p.style.opacity = 1 - ss(.25, .75, st - 6.3 - STENCIL[i][0] * .32); });
-  }
+  // the light: runs along the pillars, clears the glass, then redraws itself as the room and brings the room with it
+  let drawn = -1; const go = (a, b) => { const t = clamp((st - a) / (b - a)); return t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; };
+  function trace() { drawn = st; const f = { uDraw1: go(.3, 3), uClear: go(4, 6.6), uOff1: go(8.5, 10.6), uDraw2: go(7.7, 10.3), uBuild: go(8.1, 11.4), uGlow: 1 - go(12, 14.2) }; for (const k in f) U('room', k).value = f[k]; }
   const line = $('line'), show = (id, on) => $(id).classList.toggle('gone', !on); let beat = -1, bars = ($('bars').innerHTML = STORY.map(() => '<i></i>').join(''), [...$('bars').children]);
   const END = STORY[STORY.length - 1][1];
+  let at0 = 0;
   function story(dt) {
-    if (rush) { st = Math.min(rush, st + dt * 5.5); if (st >= rush) rush = 0; } else st += dt;
+    // each swipe starts one beat: its line and its change. The beat then waits for the next swipe.
+    const hold = STORY[at0][1] - .5; if (rush) { st = Math.min(rush, st + dt * 6); if (st >= rush) { rush = 0; at0 = Math.min(at0 + 1, STORY.length - 1); } } else st = Math.min(hold, st + dt);
     const b = STORY.findIndex(s => st >= s[0] + .25 && st < s[1] - .45);
     if (b !== beat) { beat = b; if (b >= 0) { line.textContent = STORY[b][2]; line.className = ''; } else line.classList.add('off'); }
-    bars.forEach((e, i) => e.style.setProperty('--p', clamp((st - STORY[i][0]) / (STORY[i][1] - STORY[i][0]))));
+    bars.forEach((e, i) => e.style.setProperty('--p', clamp((st - STORY[i][0]) / (STORY[i][1] - .5 - STORY[i][0]))));
     if (st >= END) enterRoom();
   }
-  const next = () => { if (view !== 'story' || rush) return; const s = STORY.find(q => st < q[1] - .1); rush = s ? s[1] : END; };
+  const next = () => { if (view === 'story' && !rush) rush = STORY[at0][1]; };
   $('up').onclick = next;
   // the first screen waits; the story starts only when the viewer accepts
   $('go').innerHTML = UP + 'Swipe up to begin the journey';
@@ -246,5 +244,5 @@
   FIRST.then(() => { ready = true; (async () => { for (const k in ELEMENTS) await loadEl(k); for (const k in ELEMENTS) await way(k); for (const k in ELEMENTS) { await film(k); await way(k + 'r'); } })(); });
   requestAnimationFrame(t => { was = t; tick(t); });
   addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && view === 'reel') under(.5).fv = d * 1.4; });
-  window.APP = { advance, get proj() { return proj; }, openEl, openProj, back, get view() { return view; }, get reel() { return reel; }, begin, set st(v) { st = v; }, holdAt };
+  window.APP = { advance, get proj() { return proj; }, openEl, openProj, back, get view() { return view; }, get reel() { return reel; }, begin, set st(v) { st = v; const i = STORY.findIndex(q => v < q[1]); at0 = i < 0 ? STORY.length - 1 : i; }, get st() { return st; }, holdAt };
 }

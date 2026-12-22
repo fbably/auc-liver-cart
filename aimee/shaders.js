@@ -17,9 +17,17 @@ const GLSL = (() => {
     // an arched patch of light, positive inside. f = centre x, top y, width, height; sk = how far the sun leans it
     float arch(vec2 p,vec4 f,float sk){ float x=p.x-f.x+((p.y-f.y)/f.w-.5)*sk,r=f.z*.5,ty=(p.y-f.y)/uA; float d=ty<r?r-length(vec2(x,ty-r)):r-abs(x); return min(d,(f.y+f.w-p.y)/uA); }`;
   const wrap = b => HEAD + b;
-  // the room: raw steel; each outlined thing becomes real inside its own outline (uM1, uM2 mark the six groups), then whatever is left
-  const room = wrap(`uniform sampler2D uSteel,uRoom,uM1,uM2; uniform vec3 uG1,uG2; uniform float uFill,uMenu;
-    void main(){ vec2 p=P(),q=cov(p,.4618,uA,vec2(.4,.9)); vec3 a=T2(uM1,q).rgb*uG1,b=T2(uM2,q).rgb*uG2; float k=max(uFill,max(max(max(a.x,a.y),a.z),max(max(b.x,b.y),b.z))); gl_FragColor=vec4(mix(T2(uSteel,q).rgb,T2(uRoom,q).rgb,min(k,1.))*(1.-.34*uMenu),1.); }`);
+  // the opening. The site behind reeded glass (uSoft); a line of light runs along the pillars (uL1) and the glass clears where it passes (uClear);
+  // then the light redraws itself as the room (uL2) and the room appears where it passes (uBuild); last, only the light fades (uGlow).
+  // uL*: red = the line, green = its glow. uO*: red = how far along its line a point is, green = when the light has reached that place, blue = red, softened for the glow.
+  const room = wrap(`uniform sampler2D uSteel,uRoom,uSoft,uL1,uL2,uO1,uO2; uniform float uDraw1,uOff1,uDraw2,uClear,uBuild,uGlow,uMenu;
+    float met(sampler2D o,vec2 q,float k){ return smoothstep(0.,.22,k*1.23-T2(o,q).g); }
+    vec3 led(vec2 l,vec4 o,float dr,float off){ float on=smoothstep(0.,.05,dr*1.06-o.r)*(1.-smoothstep(0.,.05,off*1.06-o.r)),h=smoothstep(-.05,.16,dr*1.2-o.b)*(1.-smoothstep(-.05,.16,off*1.2-o.b)); return vec3(l.r*on,l.g*h,l.g*h*exp(-sq((dr*1.06-o.b)*9.))*step(dr,.999)); }
+    void main(){ vec2 p=P(),q=cov(p,.4618,uA,vec2(.4,.9)); vec3 c;
+      if(uBuild<1.){ c=T2(uSteel,q).rgb; if(uClear<1.){ float r=fract(q.x*15.)-.5; vec2 g=vec2(q.x-r*.105,q.y+r*r*.02); vec3 s=T2(uSoft,g).rgb; s=mix(vec3(dot(s,vec3(.3,.59,.11))),s,1.22)*(.80+.34*(r+.5))+.10*smoothstep(.40,.5,r); c=mix(s,c,met(uO1,q,uClear)); } }
+      if(uBuild>0.) c=mix(c,T2(uRoom,q).rgb,met(uO2,q,uBuild));
+      if(uGlow>0.){ vec3 l=vec3(0.); if(uOff1<1.) l=led(T2(uL1,q).rg,T2(uO1,q),uDraw1,uOff1); if(uDraw2>0.) l=max(l,led(T2(uL2,q).rg,T2(uO2,q),uDraw2,0.)); l*=uGlow; c=c*(1.-.42*l.g)+l.r*vec3(1.1,.95,.78)+l.g*vec3(1.,.50,.17)*.62+l.b*vec3(1.,.7,.4)*.45; }
+      gl_FragColor=vec4(c*(1.-.34*uMenu),1.); }`);
   const list = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
   // Water: the river film, then the whirls (uTwo, from ElevenLabs) rise in it and keep turning. Each photo is held in the calm middle of one.
   const water = wrap(`uniform sampler2D t0,t1,t2,t3,t4,uTwo; uniform vec3 uD[5]; uniform float uAs[5]; uniform vec3 uR[6];
