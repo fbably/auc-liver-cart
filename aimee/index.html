@@ -21,6 +21,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .serif,#line,.nm,.tx{font-family:Marcellus,Georgia,serif;font-weight:400}
 #line{position:absolute;left:8%;right:8%;bottom:calc(env(safe-area-inset-bottom) + 3% + 76px);margin:0;font-size:calc(var(--u)*13);line-height:1.12;text-wrap:balance;text-shadow:0 0 3px #000c,0 1px 8px #000b,0 0 22px #000a;transition:opacity .45s;pointer-events:none}
 #line.off{opacity:0}
+#sten{position:absolute;pointer-events:none;overflow:visible}#sten path{fill:none;stroke:#fff;stroke-width:1.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px #0008)}
 #bars{position:absolute;inset:calc(env(safe-area-inset-top) + 14px) 5% auto;display:flex;gap:6px;transition:opacity .6s;pointer-events:none}#bars i{flex:1;height:3px;border-radius:3px;background:#ffffff59;overflow:hidden}#bars i::after{content:"";display:block;height:100%;background:#fff;width:calc(var(--p,0)*100%)}
 #up{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 3.2%);width:60px;height:56px;margin-left:-30px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .6s;}#up.gone{transition:opacity .15s}#up .fg{width:42px;height:42px;margin:auto}
 .nm{position:absolute;left:0;top:0;padding:10px 12px;margin:0;background:none;border:0;color:var(--ink);cursor:pointer;font-size:calc(var(--u)*8);line-height:1.05;text-align:center;text-shadow:0 0 12px #000,0 0 5px #000,0 0 2px #000;max-width:46cqw;min-height:44px;min-width:60px;transition:opacity .5s;touch-action:none}
@@ -55,6 +56,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <body>
 <div id="stage">
   <canvas id="gl" role="img" aria-label="An interior that transforms and opens into projects"></canvas>
+  <svg id="sten" viewBox="0 0 900 1949" preserveAspectRatio="none" aria-hidden="true" style="display:none"></svg>
   <div id="bars" class="gone"><i></i><i></i><i></i><i></i></div>
   <p id="line" class="off" aria-live="polite"></p>
   <div id="labels"></div><div id="texts"></div>
@@ -64,9 +66,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div id="inv"><img src="sig.png" alt="Aimée Aziz, design consultant"><h1>There is a room waiting for you</h1><button id="go" type="button"></button></div>
   <button id="back" class="gone" type="button" aria-label="Go back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
 </div>
-<script src="lib/three.min.js"></script>
-<script src="projects.js"></script>
-<script src="shaders.js"></script>
-<script src="app.js"></script>
+<script src="lib/three.min.js?v=1797947182"></script>
+<script src="projects.js?v=1797947182"></script>
+<script src="stencil.js?v=1797947182"></script>
+<script src="shaders.js?v=1797947182"></script>
+<script src="app.js?v=1797947182"></script>
 </body>
 </html>

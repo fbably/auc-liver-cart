@@ -24,4 +24,4 @@ const ELEMENTS = {
     { n: 'Boho Loft', box: [0.0681, 0.6656, 0.6042, 0.8313], c: 'v/ca3.jpg', r: '091 088 089 092 087', f: 'Timber, rope and sea light.', l: [[1, 'Handmade, all the way up'], [3, 'Lunch, with the horizon']] }] }
 };
 // opening lines: [from second, to second, text]
-const STORY = [[0, 3, 'Every room begins as space.'], [3, 6, 'Aimée listens first.'], [6, 10, 'She creates second.']];
+const STORY = [[0, 3, 'Every room begins as space.'], [3, 6, 'Aimée listens first.'], [6, 10.4, 'She creates second.']];

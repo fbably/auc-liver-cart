@@ -17,9 +17,9 @@ const GLSL = (() => {
     // an arched patch of light, positive inside. f = centre x, top y, width, height; sk = how far the sun leans it
     float arch(vec2 p,vec4 f,float sk){ float x=p.x-f.x+((p.y-f.y)/f.w-.5)*sk,r=f.z*.5,ty=(p.y-f.y)/uA; float d=ty<r?r-length(vec2(x,ty-r)):r-abs(x); return min(d,(f.y+f.w-p.y)/uA); }`;
   const wrap = b => HEAD + b;
-  // the room: raw space, then one clean wipe upward to the finished room. In the menu it is simply a little darker.
-  const room = wrap(`uniform sampler2D uSteel,uRoom; uniform float uFill,uMenu;
-    void main(){ vec2 p=P(),q=cov(p,.4618,uA,vec2(.4,.9)); float w=.0012,e=1.-uFill*(1.+2.*w)+w; vec3 c=mix(T2(uSteel,q).rgb,T2(uRoom,q).rgb,smoothstep(e-w,e+w,p.y)); gl_FragColor=vec4(c*(1.-.34*uMenu),1.); }`);
+  // the room: raw steel; each outlined thing becomes real inside its own outline (uM1, uM2 mark the six groups), then whatever is left
+  const room = wrap(`uniform sampler2D uSteel,uRoom,uM1,uM2; uniform vec3 uG1,uG2; uniform float uFill,uMenu;
+    void main(){ vec2 p=P(),q=cov(p,.4618,uA,vec2(.4,.9)); vec3 a=T2(uM1,q).rgb*uG1,b=T2(uM2,q).rgb*uG2; float k=max(uFill,max(max(max(a.x,a.y),a.z),max(max(b.x,b.y),b.z))); gl_FragColor=vec4(mix(T2(uSteel,q).rgb,T2(uRoom,q).rgb,min(k,1.))*(1.-.34*uMenu),1.); }`);
   const list = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
   // Water: the river film, then the whirls (uTwo, from ElevenLabs) rise in it and keep turning. Each photo is held in the calm middle of one.
   const water = wrap(`uniform sampler2D t0,t1,t2,t3,t4,uTwo; uniform vec3 uD[5]; uniform float uAs[5]; uniform vec3 uR[6];

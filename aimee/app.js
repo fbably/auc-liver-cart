@@ -20,7 +20,7 @@
   for (const k in ELEMENTS) ELEMENTS[k].projects.forEach((p, i) => p.shots.forEach((s, j) => { home[`i/${s.id}.jpg`] = (p.p0 ? s.id === p.p0 : !j) ? k : k + i; home[`d/${s.id}.jpg`] = k + i; if (s.b) home[`i/${s.b}.jpg`] = k + i; }));
 
   const M = {
-    room: mat(GLSL.room, { uSteel: blank, uRoom: blank, uFill: 0, uMenu: 0 }),
+    room: mat(GLSL.room, { uSteel: blank, uRoom: blank, uM1: blank, uM2: blank, uG1: v3(), uG2: v3(), uFill: 0, uMenu: 0 }),
     water: mat(GLSL.water, { t0: blank, t1: blank, t2: blank, t3: blank, t4: blank, uD: ELEMENTS.water.projects.map(p => v3(...p.at)), uAs: [1, 1, 1, 1, 1], uR: Array.from({ length: 6 }, () => v3(0, 0, 99)) }),
     earth: mat(GLSL.earth, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uStill: blank, uB: ELEMENTS.earth.projects.map(p => v4(...p.box)), uAs: [1, 1, 1, 1], uW: [0, 0, 0, 0], uPan: v2() }),
     fire: mat(GLSL.fire, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uB: ELEMENTS.fire.projects.map(p => v4(...p.box)), uAs: [1, 1, 1, 1], uW: [0, 0, 0, 0], uLean: 0 }),
@@ -30,7 +30,7 @@
   };
   for (const k in ELEMENTS) { M[k].uniforms.uVid = { value: blank }; M[k].uniforms.uIn = { value: 0 }; M[k].uniforms.uTwo = { value: blank }; }
   const U = (m, k) => M[m].uniforms[k];
-  const FIRST = Promise.all(['steel', 'room'].map((n, i) => tex(`${n}.jpg`).then(t => { U('room', ['uSteel', 'uRoom'][i]).value = t; })));
+  const FIRST = Promise.all(['steel.jpg', 'room.jpg', 'm1.png', 'm2.png'].map((n, i) => tex(n).then(t => { U('room', ['uSteel', 'uRoom', 'uM1', 'uM2'][i]).value = t; })));
   const covers = {};
   // the moving element pictures (v/*.mp4, with a still of each to stand in until the film runs or if a phone refuses it)
   const films = {}, still = {};
@@ -50,7 +50,7 @@
   function size() {
     // the visible area between the browser's own bars; phones always fill it, larger windows get a phone-shaped stage
     const vv = window.visualViewport, vw = Math.round(vv && vv.scale === 1 ? vv.width : innerWidth), vh = Math.round(vv && vv.scale === 1 ? vv.height : innerHeight), framed = vw > 560 || vw / vh > .85; SH = framed ? Math.min(vh - 24, 980) : vh; SW = framed ? Math.round(SH * .4618) : vw;
-    stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.classList.toggle('framed', framed); stage.style.top = framed ? Math.max(0, (vh - SH) / 2) + 'px' : 0; stage.style.setProperty('--u', Math.min(SW / 100, SH / 190) + 'px'); R.setPixelRatio(ratio); R.setSize(SW, SH, false); G.uA.value = SW / SH;
+    stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.classList.toggle('framed', framed); stage.style.top = framed ? Math.max(0, (vh - SH) / 2) + 'px' : 0; stage.style.setProperty('--u', Math.min(SW / 100, SH / 190) + 'px'); R.setPixelRatio(ratio); R.setSize(SW, SH, false); G.uA.value = SW / SH; { const a = .4618, wide = SW / SH > a, w0 = wide ? SW : SH * a, h0 = wide ? SW / a : SH; Object.assign($('sten').style, { width: w0 + 'px', height: h0 + 'px', left: (SW - w0) * .4 + 'px', top: (SH - h0) * .9 + 'px' }); }
     const w = Math.round(SW * ratio), h = Math.round(SH * ratio), o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }; rtA && rtA.dispose(); rtB && rtB.dispose(); rtA = new T.WebGLRenderTarget(w, h, o); rtB = new T.WebGLRenderTarget(w, h, o);
   }
   let again = 0; const resized = () => { cancelAnimationFrame(again); again = requestAnimationFrame(() => { size(); if (tx.length) texts(); if (ready) draw(); }); }; addEventListener('resize', resized); if (window.visualViewport) visualViewport.addEventListener('resize', resized);
@@ -69,6 +69,13 @@
   // ---- words of the opening
   const UP = '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.500l7-7 7 7M5 19l7-7 7 7"/></svg></span>';
   const HAND = c => `<span class="fg ${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14V4a2 2 0 0 1 4 0v5.5M10 10V9a2 2 0 0 1 4 0v1M14 10a2 2 0 0 1 4 0v1"/></svg></span>`; $('up').innerHTML = UP;
+  // the outlines: drawn on the steel while she listens, then each one becomes the real thing while she creates
+  const SV = $('sten'); SV.innerHTML = STENCIL.map(s => `<path pathLength="1" d="${s[1]}"/>`).join(''); const strokes = [...SV.children]; let drawn = -1;
+  function trace() {
+    drawn = st; const g = [0, 1, 2, 3, 4, 5].map(i => ss(0, .4, st - 6.3 - i * .32)), rest = ss(8.3, 8.9, st);
+    U('room', 'uG1').value.set(g[0], g[1], g[2]); U('room', 'uG2').value.set(g[3], g[4], g[5]); U('room', 'uFill').value = rest; SV.style.display = st > 3 && rest < 1 ? '' : 'none';
+    strokes.forEach((p, i) => { p.style.strokeDashoffset = 1 - ss(0, 1.7, st - 3.2 - STENCIL[i][0] * .16); p.style.opacity = 1 - ss(.25, .75, st - 6.3 - STENCIL[i][0] * .32); });
+  }
   const line = $('line'), show = (id, on) => $(id).classList.toggle('gone', !on); let beat = -1, bars = ($('bars').innerHTML = STORY.map(() => '<i></i>').join(''), [...$('bars').children]);
   const END = STORY[STORY.length - 1][1];
   function story(dt) {
@@ -207,7 +214,7 @@
   function step(dt) {
     G.uT.value = now * (calm ? .3 : 1);
     if (view === 'story') story(dt); menu += ((view === 'room' || pass && pass.a === 'room' ? 1 : 0) - menu) * (1 - Math.exp(-dt * 2.4));
-    U('room', 'uFill').value = ss(6.3, 7.7, st); U('room', 'uMenu').value = view === 'story' || view === 'invite' ? 0 : menu;
+    if (view === 'story' || drawn !== st) trace(); U('room', 'uMenu').value = view === 'story' || view === 'invite' ? 0 : menu;
     // the element is seen on its own first, then it opens into its projects
     if (el && view === 'el' && inn < 2) { inn = Math.min(2, inn + dt * 1.25); if (inn > 1.3 && opened) { opened(); opened = null; } } if (el) U(el, 'uIn').value = inn;
     U('water', 'uR').value.forEach(r => { r.z += dt; });
