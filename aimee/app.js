@@ -28,7 +28,7 @@
     reel: mat(GLSL.reel, { i0: blank, i1: blank, i2: blank, z0: mid, z1: mid, z2: mid, uBef: blank, uOn: v3(), uTa: v3(1, 1, 1), uK: 0, uS: 0, uV: 0, uHold: 0, uHs: 0, uBa: 1, uBf: .5, uFx: v3(.5, .5, .5), uHp: v2(.5, .5), uBg: v3() }),
     pass: mat(GLSL.pass, { a: blank, b: blank, uTr: blank, k: 0, uMode: 0, uG: v4(), uG2: v2() })
   };
-  for (const k in ELEMENTS) { M[k].uniforms.uVid = { value: blank }; M[k].uniforms.uIn = { value: 0 }; M[k].uniforms.uTwo = { value: blank }; }
+  for (const k in ELEMENTS) { M[k].uniforms.uVid = { value: blank }; M[k].uniforms.uIn = { value: 2 }; M[k].uniforms.uTwo = { value: blank }; }
   const U = (m, k) => M[m].uniforms[k];
   const FIRST = Promise.all(Object.entries({ uSteel: 'steel', uRoom: 'room', uSoft: 'soft', uL1: 'led1', uL2: 'led2', uO1: 'led1o', uO2: 'led2o' }).map(([u, n]) => tex(n + '.jpg').then(t => { U('room', u).value = t; })));
   const covers = {};
@@ -53,13 +53,13 @@
     stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.classList.toggle('framed', framed); stage.style.top = framed ? Math.max(0, (vh - SH) / 2) + 'px' : 0; stage.style.setProperty('--u', Math.min(SW / 100, SH / 190) + 'px'); R.setPixelRatio(ratio); R.setSize(SW, SH, false); G.uA.value = SW / SH;
     const w = Math.round(SW * ratio), h = Math.round(SH * ratio), o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }; rtA && rtA.dispose(); rtB && rtB.dispose(); rtA = new T.WebGLRenderTarget(w, h, o); rtB = new T.WebGLRenderTarget(w, h, o);
   }
-  let again = 0; const resized = () => { cancelAnimationFrame(again); again = requestAnimationFrame(() => { size(); if (tx.length) texts(); if (ready) draw(); }); }; addEventListener('resize', resized); if (window.visualViewport) visualViewport.addEventListener('resize', resized);
+  let again = 0; const resized = () => { cancelAnimationFrame(again); again = requestAnimationFrame(() => { size(); fit(); if (tx.length) texts(); if (ready) draw(); }); }; addEventListener('resize', resized); if (window.visualViewport) visualViewport.addEventListener('resize', resized);
 
   size();
   // ---- state
   let view = 'invite', el = null, proj = null, st = 0, rush = 0, menu = 0, pass = null, busy = false, now = 0;
   const reel = { s: 0, v: 0, max: 0, hold: 0, holding: false, drag: false, page: 0 };
-  const water = { off: ELEMENTS.water.projects.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), ring: 0, last: 0 }; let pan = 0, panV = 0, wind = 0, windV = 0, inn = 0, opened = null, hot = -1, leanX = 0;
+  const water = { off: ELEMENTS.water.projects.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), ring: 0, last: 0 }; let pan = 0, panV = 0, wind = 0, windV = 0, hot = -1, leanX = 0;
   const PP = 1.18, bands = (k = 'earth') => { const [z, cx, cy] = ELEMENTS[k].zoom || [1, 0, 0]; return ELEMENTS[k].projects.map(p => { const f = (x, y) => onPlate((x - cx) / z + cx, (y - cy) / z + cy), [x0, y0] = f(p.box[0], p.box[1]), [x1, y1] = f(p.box[2], p.box[3]); return [x0, y0, x1, y1]; }); };
   const toScreen = (x, y) => { const A = G.uA.value, a = .4618; return a > A ? [(x - .4) * a / A + .4, y] : [x, (y - .9) * A / a + .9]; };
 
@@ -92,16 +92,22 @@
   function enterRoom() { view = 'room'; st = END; line.classList.add('off'); show('bars', false); show('up', false); labels('room'); }
 
   // ---- the ending: reached from the room at any time, and back again
-  $('meet').innerHTML = UP + 'Meet Aimée';
-  function outro() { if (busy || view !== 'room') return; view = 'out'; labels(null); show('out', true); setTimeout(() => { $('out').inert = view !== 'out'; }, 500); show('back', true); $('back').setAttribute('aria-label', 'Back to the room'); }
-  $('meet').onclick = e => { if (!e.detail) outro(); };
+  // Aimée's card: its top edge rests above the footer; it rolls up over the room, following the finger, and the footer never moves
+  $('meet').innerHTML = `<span class="dn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500l8 7.500 8-7.500"/></svg></span>${UP.replace('class="chev"', 'class="w"><span class="chev"')}</span><span class="w">Meet Aimée</span>`; let roll01 = 0, travel = 1;
+  const lift = q => { roll01 = clamp(q); stage.style.setProperty('--q', roll01); };
+  const fit = () => { const f = $('foot').offsetHeight; travel = $('out').offsetHeight - f - 54; stage.style.setProperty('--ft', f + 'px'); stage.style.setProperty('--go', travel + 'px'); };
+  const sheet = on => { $('out').classList.toggle('hid', !on); $('foot').classList.toggle('hid', !on); };
+  const settle = up => { stage.classList.remove('drag'); void $('out').offsetWidth; lift(up ? 1 : 0); document.querySelector('#out .bd').inert = !up; $('meet').setAttribute('aria-label', up ? 'Back to the room' : 'Meet Aimée'); };
+  function outro() { if (busy || view !== 'room') return; view = 'out'; L.inert = true; settle(1); }
+  const closeOut = () => { view = 'room'; L.inert = false; settle(0); };
+  $('meet').onclick = e => { if (!e.detail) view === 'out' ? closeOut() : outro(); };
   // ---- labels that can be touched
   const L = $('labels'); let tags = [];
   function labels(kind) {
-    show('meet', kind === 'room');
+    sheet(kind === 'room');
     const old = [...L.children]; old.forEach(o => { o.classList.add('gone'); setTimeout(() => o.remove(), 500); }); tags = [];
     const items = kind === 'room' ? Object.keys(ELEMENTS).map(k => ({ t: ELEMENTS[k].name, go: () => openEl(k) })) : kind ? ELEMENTS[kind].projects.map((p, i) => ({ t: kind === 'fire' ? p.n.replace(' ', '\n') : p.n, go: () => openProj(i) })) : [];
-    items.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nm gone' + (kind === 'room' ? ' big' : ' one'); b.textContent = it.t; b.act = it.go; b.onclick = e => { if (!e.detail) it.go(); }; L.append(b); tags.push(b); setTimeout(() => b.classList.remove('gone'), 60 + i * 110); });
+    items.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nm gone' + (kind === 'room' ? ' big' : ' one'); b.textContent = it.t; b.act = it.go; b.onclick = e => { if (!e.detail) it.go(); }; L.append(b); tags.push(b); setTimeout(() => b.classList.remove('gone'), kind === 'room' ? 60 + i * 110 : 30); });
     tags.kind = kind; place();
   }
   function spots(kind) {
@@ -112,19 +118,20 @@
     if (kind === 'air') return bands('air').map(b => [(b[0] + b[2]) / 2 + wind * -.05, b[1] + (b[3] - b[1]) * .82]);
     return kind ? ELEMENTS[kind].projects.map(p => p.at) : [];
   }
-  function place() { const p = spots(tags.kind); tags.forEach((b, i) => { b.style.transform = `translate(${clamp(p[i][0] * SW, b.offsetWidth / 2 + 2, SW - b.offsetWidth / 2 - 2)}px,${clamp(p[i][1] * SH, 70, SH - b.offsetHeight / 2 - (tags.kind === 'room' ? 84 : 6))}px) translate(-50%,-50%)`; }); }
+  fit(); document.fonts && document.fonts.ready.then(fit);
+  function place() { const p = spots(tags.kind); tags.forEach((b, i) => { b.style.transform = `translate(${clamp(p[i][0] * SW, b.offsetWidth / 2 + 2, SW - b.offsetWidth / 2 - 2)}px,${clamp(p[i][1] * SH, 70, SH - b.offsetHeight / 2 - (tags.kind === 'room' ? $('foot').offsetHeight + 62 : 6))}px) translate(-50%,-50%)`; }); }
 
   // ---- moving between places
   const MODE = { water: 0, earth: 1, fire: 2, air: 3 };
   async function run(o) {
     // o.way names a filmed passage; if it has not arrived yet, or the phone will not play it, the drawn one is used
     let w = null; if (o.way && !calm) { way(o.way); w = ways[o.way] && (ways[o.way].w || await Promise.race([ways[o.way], new Promise(r => setTimeout(r, 900, null))])); if (w) { try { w.v.currentTime = 0; await w.v.play(); } catch (e) { w = null; } } }
-    return new Promise(ok => { if (w) { M.pass.uniforms.uTr.value = w.t; pass = { ...o, mode: 8, g2: [o.rev ? 1 : 0, 0], rev: 0, d: w.v.duration, film: w.v, t: 0, ok }; } else pass = { ...o, t: 0, ok }; });
+    return new Promise(ok => { if (w) { M.pass.uniforms.uTr.value = w.t; pass = { ...o, mode: 8, g2: [o.rev ? 1 : 0, /^fire/.test(o.way) ? 1 : 0], rev: 0, d: w.v.duration, film: w.v, t: 0, ok }; } else pass = { ...o, t: 0, ok }; });
   }
   async function openEl(k) {
-    if (busy || view !== 'room') return; busy = true; labels(null); await loadEl(k); el = k; inn = 0; play(k); const sp = toScreen(...ELEMENTS[k].spot);
-    await run({ a: 'room', b: k, mode: MODE[k], g: [sp[0], sp[1] / G.uA.value, 0, 0], g2: [0, 0], d: k === 'air' ? 2.3 : 1.8, way: k });
-    view = 'el'; await new Promise(r => { opened = r; }); busy = false; labels(k); show('back', true); $('back').setAttribute('aria-label', 'Back to the room');
+    if (busy || view !== 'room') return; busy = true; labels(null); await loadEl(k); el = k; play(k); const sp = toScreen(...ELEMENTS[k].spot);
+    await run({ a: 'room', b: k, mode: MODE[k], g: [sp[0], sp[1] / G.uA.value, 0, 0], g2: [0, 0], d: k === 'air' ? 2.3 : 1.8, way: k, lab: k });
+    view = 'el'; busy = false; if (tags.kind !== k) labels(k); show('back', true); $('back').setAttribute('aria-label', 'Back to the room');
   }
   function origin(i) {
     if (el === 'water') { const d = U('water', 'uD').value[i]; return [4, [d.x, d.y, d.z, 0], [0, 0]]; }
@@ -146,7 +153,7 @@
   }
   async function back() {
     if (busy) return;
-    if (view === 'out') { view = 'room'; show('out', false); $('out').inert = true; show('back', false); labels('room'); return; }
+    if (view === 'out') return closeOut();
     if (view === 'reel') { busy = true; clearTexts(); reel.hold = 0; reel.holding = false; show('back', false); await run({ a: el, b: 'reel', ...proj.o, d: 1.05, rev: 1 }); leave(); view = 'el'; busy = false; labels(el); show('back', true); $('back').setAttribute('aria-label', 'Back to the room'); }
     else if (view === 'el') { busy = true; labels(null); show('back', false); const sp = toScreen(...ELEMENTS[el].spot); await run({ a: 'room', b: el, mode: MODE[el], g: [sp[0], sp[1] / G.uA.value, 0, 0], g2: [0, 0], d: 1.3, rev: 1, way: el + 'r' }); view = 'room'; el = null; play(null); busy = false; labels('room'); }
   }
@@ -173,25 +180,26 @@
   const loc = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   const ring = (x, y) => { const r = U('water', 'uR').value[water.ring++ % 6]; r.set(x, y / G.uA.value, 0); };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('#back,#up,#out a,#out .rd')) return; const [x, y] = loc(e); P = { x, y, x0: x, y0: y, t: performance.now(), lt: performance.now(), v: 0, vx: 0, far: 0, id: e.pointerId, tag: e.target.closest('.nm'), end: e.target.closest('#again'), meet: e.target.closest('#meet') }; try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    if (e.target.closest('#back,#up,#foot a')) return; const [x, y] = loc(e); P = { x, y, x0: x, y0: y, t: performance.now(), lt: performance.now(), v: 0, vx: 0, far: 0, id: e.pointerId, tag: e.target.closest('.nm'), end: e.target.closest('#again'), meet: e.target.closest('#meet') }; try { stage.setPointerCapture(e.pointerId); } catch (_) {}
     if (view === 'reel') { reel.drag = true; reel.v = 0; P.shot = under(); P.s0 = reel.s; P.shot.fv = 0; clearTimeout(holdT); holdT = setTimeout(() => { if (P && P.far < .02) holdAt(P.x, P.y); }, 260); }
     if (view === 'el') { if (el === 'water') ring(x, y); hot = hit(x, y); }
   });
   stage.addEventListener('pointermove', e => {
     const [x, y] = loc(e); if (view === 'el' && el === 'fire') leanX = x; if (!P || P.id !== e.pointerId) return; const n = performance.now(), dt = Math.max(1, n - P.lt) / 1000, dx = x - P.x, dy = y - P.y; P.far = Math.max(P.far, Math.hypot((x - P.x0) * G.uA.value, y - P.y0)); P.v = P.v * .6 + dy / dt * .4; P.vx = P.vx * .6 + dx / dt * .4;
     if (P.far > .012 && !P.axis) P.axis = Math.abs(x - P.x0) * G.uA.value > Math.abs(y - P.y0) ? 'x' : 'y';
+    if ((view === 'room' || view === 'out') && P.axis === 'y' && !busy) { stage.classList.add('drag'); P.drag = 1; lift((view === 'out' ? 1 : 0) + (P.y0 - y) * SH / travel); }
     if (view === 'reel' && !reel.holding && P.axis === 'x' && P.shot) { const s = P.shot, ba = G.uA.value * .95, r = s.t ? ba / s.t.asp : .5, g = r / Math.max(.12, 1 - r); s.fx = clamp(s.fx - dx * g, .03, .97); s.fv = -P.vx * g; const h = looks[proj.shots.indexOf(s)]; if (h) h.classList.add('used'); s.used = 1; }
     if (view === 'reel' && !reel.holding && P.axis === 'y') { const d = clamp(P.y0 - y, -1, 1) * PP, ns = P.s0 + d; reel.s = ns < 0 ? ns * .35 : ns > reel.max ? reel.max + (ns - reel.max) * .35 : ns; }
     if (view === 'el') { if (el === 'water') { if (n - water.last > 90) { ring(x, y); water.last = n; } U('water', 'uD').value.forEach((d, i) => { const q = Math.hypot(d.x - x, (d.y - y) / G.uA.value); if (q < .34) { water.off[i].vx += dx * 5 * (1 - q / .34); water.off[i].vy += dy * 5 * (1 - q / .34); } }); } if (el === 'earth') panV += dx * 3.4; if (el === 'air') windV += dx * 9; }
     P.x = x; P.y = y; P.lt = n;
   });
   const up = e => {
-    if (!P || P.id !== e.pointerId) return; const p = P, dt = performance.now() - p.t, dy = p.y - p.y0; P = null; clearTimeout(holdT); hot = -1; const wasHold = reel.holding; reel.holding = false; reel.drag = false; if (e.type === 'pointercancel') return;
+    if (!P || P.id !== e.pointerId) return; const p = P, dt = performance.now() - p.t, dy = p.y - p.y0; P = null; clearTimeout(holdT); hot = -1; const wasHold = reel.holding; reel.holding = false; reel.drag = false; if (e.type === 'pointercancel') { if (p.drag) settle(view === 'out'); return; }
     const tap = p.far < .018 && dt < 450;
     if (view === 'invite') { if (dy < -.04 || tap) begin(); }
     else if (view === 'story') { if (dy < -.05 || tap && p.y > .8) next(); }
-    else if (view === 'out') { if (dy > .07) back(); }
-    else if (view === 'room') { if (dy < -.07 || tap && p.meet) outro(); else if (tap || p.tag && p.far < .04) { const i = p.tag ? tags.indexOf(p.tag) : near('room', p.x, p.y, .2); if (tags[i]) tags[i].act(); } }
+    else if (view === 'out') { if (p.drag) dy > .09 || p.v > .5 && dy > .02 ? closeOut() : settle(1); else if (tap && (p.meet || p.y * SH < $('out').offsetTop)) closeOut(); }
+    else if (view === 'room') { if (p.drag) dy < -.09 || p.v < -.5 && dy < -.02 ? outro() : settle(0); else if (tap && p.meet) outro(); else if (tap || p.tag && p.far < .04) { const i = p.tag ? tags.indexOf(p.tag) : near('room', p.x, p.y, .2); if (tags[i]) tags[i].act(); } }
     else if (view === 'el') { if (p.far < .025) { const i = p.tag ? tags.indexOf(p.tag) : hit(p.x, p.y); if (tags[i]) tags[i].act(); } else if (dy > .16 && p.v > 1.1) back(); }
     else if (view === 'reel' && !wasHold) { if (p.axis === 'x') return; if (p.shot) p.shot.fv = 0; if (tap && p.end) return home2(); if (p.axis === 'y') { if (dy < -.09 || dy < -.02 && p.v < -.45) turn(1); else if (dy > .09 || dy > .02 && p.v > .45) turn(-1); } }
   };
@@ -213,8 +221,7 @@
     G.uT.value = now * (calm ? .3 : 1);
     if (view === 'story') story(dt); menu += ((view === 'room' || pass && pass.a === 'room' ? 1 : 0) - menu) * (1 - Math.exp(-dt * 2.4));
     if (view === 'story' || drawn !== st) trace(); U('room', 'uMenu').value = view === 'story' || view === 'invite' ? 0 : menu;
-    // the element is seen on its own first, then it opens into its projects
-    if (el && view === 'el' && inn < 2) { inn = Math.min(2, inn + dt * 1.25); if (inn > 1.3 && opened) { opened(); opened = null; } } if (el) U(el, 'uIn').value = inn;
+    if (pass && pass.lab && pass.t / pass.d > .74) { labels(pass.lab); pass.lab = 0; }
     U('water', 'uR').value.forEach(r => { r.z += dt; });
     if (el === 'water') ELEMENTS.water.projects.forEach((p, i) => { const o = water.off[i], d = U('water', 'uD').value[i]; o.vx += (-o.x * 5 - o.vx * 2.2) * dt; o.vy += (-o.y * 5 - o.vy * 2.2) * dt; o.x = clamp(o.x + o.vx * dt, -.16, .16); o.y = clamp(o.y + o.vy * dt, -.09, .09); const [cx, cy, cs] = onPlate(p.at[0], p.at[1]); d.set(cx, cy, p.at[2] * cs * (1 + .012 * Math.sin(now * .9 + i))); });
     if (el === 'earth') { panV += (-pan * 3 - panV * 2.6) * dt; pan = clamp(pan + panV * dt, -.45, .45); U('earth', 'uPan').value.x = pan; const w = U('earth', 'uW').value; w.forEach((g, i) => { w[i] = g + ((hot === i ? 1 : 0) - g) * (1 - Math.exp(-dt * 7)); }); }
