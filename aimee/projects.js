@@ -23,5 +23,5 @@ const ELEMENTS = {
     { n: 'Greece Duplex', box: [0.4083, 0.4602, 0.9264, 0.6352], c: 'v/ca2.jpg', r: '120 122 121 123 124 125 126', f: 'Soft forms and sage. A concept.', l: [[1, 'Nothing has a hard edge'], [4, 'Quiet enough to sleep in']] },
     { n: 'Boho Loft', box: [0.0681, 0.6656, 0.6042, 0.8313], c: 'v/ca3.jpg', r: '091 088 089 092 087', f: 'Timber, rope and sea light.', l: [[1, 'Handmade, all the way up'], [3, 'Lunch, with the horizon']] }] }
 };
-// opening lines: [from second, to second, text, style]. 'hush' and 'spark' are the two large centred lines.
-const STORY = [[0, 3.8, 'Every room begins as space.'], [3.8, 7.4, 'Aimée listens first.', 'hush'], [7.4, 14.4, 'She creates second.', 'spark']];
+// opening lines: [from second, to second, text]
+const STORY = [[0, 3, 'Every room begins as space.'], [3, 6, 'Aimée listens first.'], [6, 10, 'She creates second.']];

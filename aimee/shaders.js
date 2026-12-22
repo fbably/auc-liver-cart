@@ -17,23 +17,9 @@ const GLSL = (() => {
     // an arched patch of light, positive inside. f = centre x, top y, width, height; sk = how far the sun leans it
     float arch(vec2 p,vec4 f,float sk){ float x=p.x-f.x+((p.y-f.y)/f.w-.5)*sk,r=f.z*.5,ty=(p.y-f.y)/uA; float d=ty<r?r-length(vec2(x,ty-r)):r-abs(x); return min(d,(f.y+f.w-p.y)/uA); }`;
   const wrap = b => HEAD + b;
-  const room = wrap(`uniform sampler2D uSteel,uRoom,uLines; uniform float uDraw,uFill,uMenu,uVeil,uHear,uEnd; uniform vec4 uHot;
-    float el(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.62,1.35,length((p-c)/r));}
-    // listening: three slow rings of light pass through the empty room, bending it slightly as they go
-    void main(){ vec2 p=P(),q=cov(p,.4618,uA,vec2(.4,.9)); float n=fb(q*vec2(3.,6.5)),hr=0.; if(uHear>0.){ vec2 hv=(q-vec2(.42,.47))*vec2(1.,1.35); float hl=length(hv)+1e-4,x,g; for(int i=0;i<3;i++){ x=uHear*1.75-float(i)*.30; g=exp(-sq((hl-x)*15.))*step(0.,x)*smoothstep(0.,.12,x)*exp(-x*.7); hr+=g; q+=hv/hl*g*.012; } hr*=1.-smoothstep(.86,1.,uHear); }
-      vec3 st=T2(uSteel,q).rgb; if(uVeil>0.){ vec2 z=mix(q,(q-vec2(.40,.52))*.94+vec2(.40,.52),uVeil); st=mix(st,texture2D(uSteel,vec2(z.x,1.-z.y),5.2*uVeil).rgb,min(1.,uVeil*3.)); float r=length((q-vec2(.42,.47))*vec2(1.45,.85)); float br=.92+.08*sin(uT*.9); st=mix(st,st*st*vec3(.62,.42,.40)+vec3(.05,.012,.008),uVeil*.92); st+=uVeil*(vec3(1.,.82,.55)*exp(-r*r*(17./br))*.95+vec3(.95,.46,.20)*exp(-r*r*(4.6/br))*.50); } vec2 lg=T2(uLines,q).rg*(1.-uVeil); float ln=lg.x;
-      vec2 o=vec2(0.); o.x+=sin(q.y*330.+uT*2.6)*.0016*el(q,vec2(.38,.59),vec2(.2,.07)); o.x+=sin(q.y*11.+uT*1.1)*.007*el(q,vec2(.72,.45),vec2(.13,.17)); o.x+=sin(q.y*30.+uT*.9)*.0025*el(q,vec2(.12,.72),vec2(.2,.14));
-      vec3 rm=T2(uRoom,q+o).rgb;
-      float r1=length(vec2(q.x-.4,(q.y-.5)*.9))+(n-.5)*.25; float dr=smoothstep(r1-.12,r1+.12,uDraw*1.05);
-      float r2=length(vec2((q.x-.38)*1.25,(q.y-.45)*.8))+(n-.5)*.24; float fi=smoothstep(r2-.09,r2+.09,uFill*1.05-.05);
-      float tip=exp(-sq((r1-uDraw*1.05)*14.))*step(.001,uDraw)*step(uDraw,.999);
-      vec3 c=st*mix(1.,.74,dr)+((ln*vec3(1.15,1.,.78)+lg.y*vec3(1.,.55,.25)*.7)*(dr+tip*1.6)*(.85+.15*sin(uT*6.+q.y*40.)))*(1.-fi);
-      c+=vec3(1.,.80,.52)*hr*.42; c+=vec3(.5,.42,.3)*uFill*(1.-fi)*exp(-sq((r2-uFill)*3.2))*.55; c=mix(c,rm,fi);
-      if(uMenu>0.){ vec4 e=vec4(el(q,vec2(.38,.55),vec2(.24,.16)),el(q,vec2(.15,.86),vec2(.2,.12)),el(q,vec2(.42,.765),vec2(.24,.085)),el(q,vec2(.71,.44),vec2(.13,.2)));
-        vec4 b=.9+.16*sin(uT*1.5+vec4(0.,1.6,3.1,4.7)); float s=clamp(dot(e,b+uHot*.35),0.,1.35); c=mix(c,mix(c*vec3(.42,.44,.5),c*1.14,s),uMenu); }
-      // the ending: the finished room dissolves into the same warm light the invitation opened with
-      if(uEnd>0.){ c=mix(c,texture2D(uRoom,vec2(q.x,1.-q.y),5.4*uEnd).rgb,min(1.,uEnd*2.6)); float r=length((p-vec2(.56,.26))*vec2(1.,.75)); vec3 rv=T2(uVid,vec2(cov(p,.5625,uA,vec2(.5)).x,clamp((p.y-.40)/.60,.002,.998)*.60+.17)).rgb; rv=mix(rv,rv*rv*(3.-2.*rv),.45)*1.30; c=mix(c,rv,smoothstep(.12,.95,uEnd)); c+=vec3(1.,.62,.32)*sin(uEnd*3.1416)*.55*exp(-r*r*5.); }
-      gl_FragColor=vec4(c,1.); }`);
+  // the room: raw space, then one clean wipe upward to the finished room. In the menu it is simply a little darker.
+  const room = wrap(`uniform sampler2D uSteel,uRoom; uniform float uFill,uMenu;
+    void main(){ vec2 p=P(),q=cov(p,.4618,uA,vec2(.4,.9)); float w=.0012,e=1.-uFill*(1.+2.*w)+w; vec3 c=mix(T2(uSteel,q).rgb,T2(uRoom,q).rgb,smoothstep(e-w,e+w,p.y)); gl_FragColor=vec4(c*(1.-.34*uMenu),1.); }`);
   const list = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
   // Water: the river film, then the whirls (uTwo, from ElevenLabs) rise in it and keep turning. Each photo is held in the calm middle of one.
   const water = wrap(`uniform sampler2D t0,t1,t2,t3,t4,uTwo; uniform vec3 uD[5]; uniform float uAs[5]; uniform vec3 uR[6];
