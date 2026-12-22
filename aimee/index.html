@@ -1,75 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <title>Aimée Aziz, design consultant</title>
-<meta name="description" content="Every room begins as space. Aimée listens first. She creates second. Step inside her portfolio.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d0504">
-<meta property="og:type" content="website"><meta property="og:title" content="There is a room waiting for you"><meta property="og:description" content="Aimée Aziz, design consultant. Step inside her portfolio."><meta property="og:url" content="https://fbably.github.io/auc-liver-cart/aimee/"><meta property="og:image" content="https://fbably.github.io/auc-liver-cart/aimee/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>
-
-@font-face{font-family:Newsreader;src:url(f/newsreader.woff2) format("woff2");font-display:swap}@font-face{font-family:Newsreader;font-style:italic;src:url(f/newsreader-italic.woff2) format("woff2");font-display:swap}@font-face{font-family:Manrope;src:url(f/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:"Noto Serif";src:url(f/notoserif.woff2) format("woff2");font-display:swap}
-:root{color-scheme:dark;--ink:#F5F3EF}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;width:100%;touch-action:none;background:#0d0504;color:var(--ink);font:500 16px/1.4 Manrope,system-ui,sans-serif;overscroll-behavior:none}
-#stage{position:fixed;left:0;right:0;top:0;margin:0 auto;--u:3.9px;overflow:hidden;background:#170A07;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#stage.framed{border-radius:30px;box-shadow:0 0 0 1px #ffffff2e,0 30px 80px #000}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.serif,#line,.nm,.tx{font-family:Newsreader,Georgia,serif;font-weight:400}
-#line{position:absolute;left:8%;right:8%;bottom:calc(env(safe-area-inset-bottom) + 3% + 76px);margin:0;font-size:calc(var(--u)*13);line-height:1.12;text-wrap:balance;text-shadow:0 0 3px #000c,0 1px 8px #000b,0 0 22px #000a;transition:opacity .45s;pointer-events:none}
-#line.off{opacity:0}
-#bars{position:absolute;inset:calc(env(safe-area-inset-top) + 14px) 5% auto;display:flex;gap:6px;transition:opacity .6s;pointer-events:none}#bars i{flex:1;height:3px;border-radius:3px;background:#ffffff59;overflow:hidden}#bars i::after{content:"";display:block;height:100%;background:#fff;width:calc(var(--p,0)*100%)}
-#up{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 3.2%);width:60px;height:56px;margin-left:-30px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .6s;}#up.gone{transition:opacity .15s}#up .fg{width:42px;height:42px;margin:auto}
-.nm{position:absolute;left:0;top:0;padding:8px 12px;margin:0;background:none;border:0;color:#FFF0DC;cursor:pointer;font:italic 400 calc(var(--u)*5.9)/1.15 Newsreader,Georgia,serif;white-space:nowrap;text-align:left;text-shadow:0 0 10px #0a040299,0 1px 3px #0a0402a6;min-height:44px;transition:opacity .45s;touch-action:none}
-.nm.big{font-size:calc(var(--u)*7.4)}
-.tx{position:absolute;left:8%;right:8%;top:0;margin:0;font-size:calc(var(--u)*9.6);line-height:1.13;text-wrap:balance;text-shadow:0 0 16px #000,0 0 6px #000,0 0 2px #000a;pointer-events:none;will-change:transform}.tx.t{font-size:calc(var(--u)*13.5)}.tx small{display:block;font:500 max(15px,calc(var(--u)*4.6))/1.4 Manrope,sans-serif;margin-top:10px;text-shadow:0 0 10px #000,0 0 4px #000}
-.tx .hint{display:flex;align-items:center;gap:10px;font:700 max(15px,calc(var(--u)*4.2))/1.2 Manrope,sans-serif;margin-top:14px;transition:opacity .5s}.hint.used{opacity:0}
-.fg{position:relative;display:block;flex:none;width:34px;height:34px}.fg svg{width:100%;height:100%;display:block;fill:#0006;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}.fg::before{content:"";position:absolute;left:33%;top:10%;width:20px;height:20px;margin:-10px;border-radius:50%;border:2px solid #fff;background:#ffffff40}
-.slide{margin-inline:14px 14px;animation:slide 2.4s ease-in-out infinite}.press svg{transform-origin:33% 90%;animation:press 2.2s ease-in-out infinite}.press::before{animation:ring 2.2s ease-out infinite}.rise{animation:rise 1.9s ease-in-out infinite}
-@keyframes slide{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}@keyframes press{0%,100%{transform:none}35%,75%{transform:scale(.88)}}@keyframes ring{0%,20%{transform:scale(.5);opacity:.4}40%,75%{transform:scale(1.35);opacity:1}100%{transform:scale(1.7);opacity:0}}@keyframes rise{0%{transform:translateY(9px);opacity:.2}30%{opacity:1}75%{transform:translateY(-10px);opacity:1}100%{transform:translateY(-14px);opacity:0}}
-.tx button{pointer-events:auto;color:inherit;text-shadow:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left}
-#inv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 8%) 8% calc(env(safe-area-inset-bottom) + 6%);background:linear-gradient(#1a0a068c,#1a0a0626 40%,#1a0a06a6);transition:opacity .5s;pointer-events:none}#inv.gone *{pointer-events:none!important}
-#inv img{width:calc(var(--u)*46);filter:drop-shadow(0 1px 5px #0009)}#inv h1{margin:auto 0 calc(var(--u)*9);font:400 calc(var(--u)*13)/1.1 Newsreader,Georgia,serif;text-wrap:balance;text-shadow:0 0 3px #0009,0 2px 14px #000a}
-#go{pointer-events:auto;background:none;border:0;color:inherit;cursor:pointer;font:700 max(16px,calc(var(--u)*4.6))/1.3 Manrope,sans-serif;text-shadow:0 0 3px #000,0 1px 8px #000b;min-height:44px;padding:0 12px}#go .fg{width:46px;height:46px;margin:0 auto 12px}
-#dim{position:absolute;inset:0;background:#120704;opacity:calc(var(--q,0)*.62);pointer-events:none}
-#out{--c:#271B19fc;position:absolute;inset:0;display:flex;flex-direction:column;background:var(--c);border-radius:30px 30px 0 0;overflow:hidden;transform:translateY(calc((1 - var(--q,0))*101%));visibility:hidden;transition:transform 1s cubic-bezier(.3,.9,.25,1),visibility 1s}#out.up{visibility:visible}#out:focus{outline:none}
-#dim{transition:opacity 1s cubic-bezier(.3,.9,.25,1)}#stage.drag #out,#stage.drag #dim{transition:none}
-.dn{position:absolute;z-index:2;left:calc(var(--u)*4);top:calc(env(safe-area-inset-top) + var(--u)*5);width:calc(var(--u)*16);height:calc(var(--u)*14);min-width:44px;min-height:44px;padding:0;background:none;border:0;cursor:pointer}.dn svg,#back svg{display:block;width:calc(var(--u)*7.5);margin:auto;filter:drop-shadow(0 0 5px #0007)}
-#meet{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--u)*7);transform:translateX(-50%);padding:10px 24px;min-height:48px;background:none;border:0;color:#FFF6EA;cursor:pointer;font:400 calc(var(--u)*5.9)/1.2 Newsreader,Georgia,serif;text-shadow:0 0 10px #0009;transition:opacity .5s}#meet svg{display:block;width:calc(var(--u)*7);margin:0 auto calc(var(--u)*1.6);fill:none;stroke:#FFF6EA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:drift 2.6s ease-in-out infinite}
-#out .bd{flex:1;min-height:0;display:flex;flex-direction:column}
-#out .ph{position:relative;flex:1 1 0;min-height:0}#out .por{display:block;width:100%;height:100%;object-fit:cover;object-position:34% 65%}#out .ph::after{content:"";position:absolute;inset:auto 0 -1px;height:26%;background:linear-gradient(#271B1900,#271B19b0 58%,#271B19)}
-#out .sg{position:absolute;z-index:1;right:5.8%;bottom:calc(var(--u)*3);width:calc(var(--u)*40)}
-#out .ob{flex:none;padding:0 5.8% calc(var(--u)*6.6)}#out h2{margin:0;font:400 calc(var(--u)*7.95)/1.2 "Noto Serif",Georgia,serif;letter-spacing:-.025em;white-space:nowrap;color:#FFF6EA}#out p{color:#F6E8DB;margin:calc(var(--u)*1.8) 0 0;font:400 max(15px,calc(var(--u)*4.25))/1.42 Manrope,sans-serif;letter-spacing:-.012em}
-#foot{flex:none;padding:0 5.8% calc(env(safe-area-inset-bottom) + var(--u)*8)}
-#foot nav{display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding-top:calc(var(--u)*5);border-top:1px solid #FFF3EC45}#foot a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);min-height:48px;color:#FFF3EC;text-decoration:none;font:600 max(11.5px,calc(var(--u)*2.95))/1 Manrope,sans-serif}#foot svg{width:max(23px,calc(var(--u)*6.1));height:max(23px,calc(var(--u)*6.1));fill:none;stroke:#FFF3EC;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#foot a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-#back{position:absolute;left:calc(var(--u)*4);top:calc(env(safe-area-inset-top) + var(--u)*3.4);width:calc(var(--u)*13);height:calc(var(--u)*13);min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;transition:opacity .5s}
-#msg{position:absolute;inset:auto 8% 40%;text-align:center}.gone{opacity:0!important;pointer-events:none!important}
-:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
-@media(prefers-reduced-motion:reduce){.fg,.fg svg,.fg::before{animation:none!important}}
-/* swipe up: two chevrons, drifting up a little */
-.chev{display:block;flex:none;width:30px;height:30px;animation:drift 2.2s ease-in-out infinite}.chev svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000a)}#up .chev{margin:12px auto}#go .chev{margin:0 auto 10px}@keyframes drift{0%,100%{transform:translateY(3px);opacity:.75}50%{transform:translateY(-3px);opacity:1}}@media(prefers-reduced-motion:reduce){.chev{animation:none}}
-/* other gesture hints stay still */
-.fg,.fg svg,.fg::before{animation:none!important}
-</style>
-</head>
-<body>
-<div id="stage">
-  <canvas id="gl" role="img" aria-label="An interior that transforms and opens into projects"></canvas>
-  <div id="bars" class="gone"><i></i><i></i><i></i><i></i></div>
-  <p id="line" class="off" aria-live="polite"></p>
-  <div id="labels"></div><div id="texts"></div>
-  <button id="up" class="gone" type="button" aria-label="Move the story on"></button>
-  <button id="meet" class="gone" type="button"></button>
-  <div id="dim"></div>
-  <section id="out" tabindex="-1" inert aria-label="About Aimée and how to reach her"><button class="dn" type="button" aria-label="Back to the room"><svg viewBox="0 0 24 24" fill="none" stroke="#FFF3E4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500l8 7.500 8-7.500"/></svg></button><div class="bd"><div class="ph"><img class="por" src="aimee.jpg" alt="Portrait of Aimée Aziz"><img class="sg" src="sig.png" alt="Aimée Aziz, design consultant"></div><div class="ob"><h2>Let’s create together</h2><p>Homes, hotels, restaurants and<br>outdoor spaces. Based in Dubai.</p></div><footer id="foot"><nav aria-label="Contact Aimée"><a href="tel:+971504860348" aria-label="Call +971 50 486 0348"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h3l1.6 4.4-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.500v3A3.500 3.500 0 0 1 17.500 21C9.500 21 3 14.500 3 6.500A3.500 3.500 0 0 1 6.500 3z"/></svg>Call</a><a href="https://wa.me/971504860348" aria-label="WhatsApp +971 50 486 0348"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/><path d="M8.500 9.500c0 3 3 6 6 6l1.200-1.500-2-1.200-1 .8a5 5 0 0 1-2.300-2.300l.8-1-1.200-2z"/></svg>WhatsApp</a><a href="mailto:contact@aimeeaziz.com?subject=Hello%20Aim%C3%A9e" aria-label="Email contact@aimeeaziz.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.500 8 6 8-6"/></svg>Email</a><a href="https://www.instagram.com/curated.byaimeeaziz" aria-label="Instagram @curated.byaimeeaziz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg>Instagram</a><a href="https://aimeeaziz.com" aria-label="Website aimeeaziz.com"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.600 6 3.600 9s-.6 6-3.600 9c-3-3-3.600-6-3.600-9S9 6 12 3z"/></svg>Website</a></nav></footer></div></section>
-  <div id="inv"><img src="sig.png" alt="Aimée Aziz, design consultant"><h1>There is a room waiting for you</h1><button id="go" type="button"></button></div>
-  <button id="back" class="gone" type="button" aria-label="Go back"><svg viewBox="0 0 24 24" fill="none" stroke="#FFF3E4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500l8 7.500 8-7.500"/></svg></button>
-</div>
-<script src="lib/three.min.js?v=1797951923"></script>
-<script src="projects.js?v=1797951923"></script>
-<script src="shaders.js?v=1797951923"></script>
-<script src="app.js?v=1797951923"></script>
-</body>
+<link rel="canonical" href="https://fbably.github.io/aimee-aziz/">
+<meta property="og:title" content="There is a room waiting for you">
+<meta property="og:image" content="https://fbably.github.io/aimee-aziz/preview.jpg">
+<meta http-equiv="refresh" content="0; url=https://fbably.github.io/aimee-aziz/">
+<style>body{background:#0d0504;color:#FFF6EA;font:18px/1.5 Georgia,serif;text-align:center;padding:40vh 24px}a{color:inherit}</style>
+<script>location.replace('https://fbably.github.io/aimee-aziz/')</script>
+<p><a href="https://fbably.github.io/aimee-aziz/">Aimée Aziz's portfolio has moved here</a></p>
 </html>
