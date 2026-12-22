@@ -20,29 +20,15 @@
   for (const k in ELEMENTS) ELEMENTS[k].projects.forEach((p, i) => p.shots.forEach((s, j) => { home[`i/${s.id}.jpg`] = (p.p0 ? s.id === p.p0 : !j) ? k : k + i; home[`d/${s.id}.jpg`] = k + i; if (s.b) home[`i/${s.b}.jpg`] = k + i; }));
 
   const M = {
-    room: mat(GLSL.room, { uSteel: blank, uRoom: blank, uSoft: blank, uL1: blank, uL2: blank, uO1: blank, uO2: blank, uDraw1: 0, uOff1: 0, uDraw2: 0, uClear: 0, uBuild: 0, uGlow: 1, uMenu: 0 }),
-    water: mat(GLSL.water, { t0: blank, t1: blank, t2: blank, t3: blank, t4: blank, uD: ELEMENTS.water.projects.map(p => v3(...p.at)), uAs: [1, 1, 1, 1, 1], uR: Array.from({ length: 6 }, () => v3(0, 0, 99)) }),
-    earth: mat(GLSL.earth, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uStill: blank, uB: ELEMENTS.earth.projects.map(p => v4(...p.box)), uAs: [1, 1, 1, 1], uW: [0, 0, 0, 0], uPan: v2() }),
-    fire: mat(GLSL.fire, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uB: ELEMENTS.fire.projects.map(p => v4(...p.box)), uAs: [1, 1, 1, 1], uW: [0, 0, 0, 0], uLean: 0 }),
-    air: mat(GLSL.air, { t0: blank, t1: blank, t2: blank, t3: blank, uMask: blank, uB: ELEMENTS.air.projects.map(p => v4(...p.box)), uW: [0, 0, 0, 0], uAs: [1, 1, 1, 1], uWd: 0 }),
+    room: mat(GLSL.room, { uSteel: blank, uRoom: blank, uSoft: blank, uL1: blank, uL2: blank, uO1: blank, uO2: blank, uDraw1: 0, uOff1: 0, uDraw2: 0, uClear: 0, uBuild: 0, uGlow: 1 }),
     reel: mat(GLSL.reel, { i0: blank, i1: blank, i2: blank, z0: mid, z1: mid, z2: mid, uBef: blank, uOn: v3(), uTa: v3(1, 1, 1), uK: 0, uS: 0, uV: 0, uHold: 0, uHs: 0, uBa: 1, uBf: .5, uFx: v3(.5, .5, .5), uHp: v2(.5, .5), uBg: v3() }),
-    pass: mat(GLSL.pass, { a: blank, b: blank, uTr: blank, k: 0, uMode: 0, uG: v4(), uG2: v2() })
+    pass: mat(GLSL.pass, { a: blank, b: blank, k: 0, uMode: 0, uG: v4() })
   };
-  for (const k in ELEMENTS) { M[k].uniforms.uVid = { value: blank }; M[k].uniforms.uIn = { value: 2 }; M[k].uniforms.uTwo = { value: blank }; }
+  for (const k in ELEMENTS) M[k] = mat(GLSL.plate, { uPic: blank, uMap: v4(0, 0, 1, 1) });
   const U = (m, k) => M[m].uniforms[k];
   const FIRST = Promise.all(Object.entries({ uSteel: 'steel', uRoom: 'room', uSoft: 'soft', uL1: 'led1', uL2: 'led2', uO1: 'led1o', uO2: 'led2o' }).map(([u, n]) => tex(n + '.jpg').then(t => { U('room', u).value = t; })));
   const covers = {};
-  // the moving element pictures (v/*.mp4, with a still of each to stand in until the film runs or if a phone refuses it)
-  const films = {}, still = {};
-  const film = k => films[k] || (films[k] = fetch(`v/${k}.mp4`).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => {
-    const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.src = URL.createObjectURL(b); const t = new T.VideoTexture(v); t.minFilter = T.LinearFilter;
-    v.addEventListener('playing', () => { setTimeout(() => { if (!v.paused) U(k, 'uVid').value = t; }, 120); }); if (roll === k) v.play().catch(() => {}); return v; }).catch(() => { delete films[k]; return null; }));
-  // the passages from the room into an element (t/<element>.mp4) and back (t/<element>r.mp4)
-  const ways = {}, way = n => ways[n] || (ways[n] = fetch(`t/${n}.mp4`).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => new Promise((ok, no) => {
-    const v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = URL.createObjectURL(b); const t = new T.VideoTexture(v); t.minFilter = T.LinearFilter;
-    v.oncanplaythrough = () => { v.oncanplaythrough = null; ok({ v, t }); }; v.onerror = no; v.load(); setTimeout(no, 9000); })).then(w => (ways[n].w = w)).catch(() => { delete ways[n]; return null; }));
-  let roll = null; const play = k => { if (roll && roll !== k && films[roll]) films[roll].then(v => v && v.pause()); roll = k; if (k) film(k).then(v => { if (v && roll === k && !calm) v.play().catch(() => {}); }); };
-  const loadEl = k => covers[k] || (setTimeout(() => pack(k), 1500), covers[k] = Promise.all([tex(`v/${k}.jpg`).then(t => { still[k] = t; if (U(k, 'uStill')) U(k, 'uStill').value = t; if (U(k, 'uVid').value === blank) U(k, 'uVid').value = t; }), ...(U(k, 'uMask') ? [tex(`v/${k}3.jpg`).then(t => { U(k, 'uMask').value = t; })] : []), ...(ELEMENTS[k].split ? [tex(`v/${k}2.jpg`).then(t => { U(k, 'uTwo').value = t; })] : []), ...ELEMENTS[k].projects.map((p, i) => tex(p.c || `i/${p.shots[0].id}.jpg`).then(t => { U(k, 't' + i).value = t; U(k, 'uAs').value[i] = t.asp || 1; }))]));
+  const loadEl = k => covers[k] || (setTimeout(() => pack(k), 1500), covers[k] = tex(k + '.jpg').then(t => { U(k, 'uPic').value = t; }));
 
   // ---- size
   let tx = [], looks = [];
@@ -53,18 +39,20 @@
     stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.classList.toggle('framed', framed); stage.style.top = framed ? Math.max(0, (vh - SH) / 2) + 'px' : 0; stage.style.setProperty('--u', Math.min(SW / 100, SH / 190) + 'px'); R.setPixelRatio(ratio); R.setSize(SW, SH, false); G.uA.value = SW / SH;
     const w = Math.round(SW * ratio), h = Math.round(SH * ratio), o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }; rtA && rtA.dispose(); rtB && rtB.dispose(); rtA = new T.WebGLRenderTarget(w, h, o); rtB = new T.WebGLRenderTarget(w, h, o);
   }
-  let again = 0; const resized = () => { cancelAnimationFrame(again); again = requestAnimationFrame(() => { size(); fit(); if (tx.length) texts(); if (ready) draw(); }); }; addEventListener('resize', resized); if (window.visualViewport) visualViewport.addEventListener('resize', resized);
+  let again = 0; const resized = () => { cancelAnimationFrame(again); again = requestAnimationFrame(() => { size(); if (tx.length) texts(); if (ready) draw(); }); }; addEventListener('resize', resized); if (window.visualViewport) visualViewport.addEventListener('resize', resized);
 
   size();
   // ---- state
-  let view = 'invite', el = null, proj = null, st = 0, rush = 0, menu = 0, pass = null, busy = false, now = 0;
+  let view = 'invite', el = null, proj = null, st = 0, rush = 0, pass = null, busy = false, now = 0;
   const reel = { s: 0, v: 0, max: 0, hold: 0, holding: false, drag: false, page: 0 };
-  const water = { off: ELEMENTS.water.projects.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), ring: 0, last: 0 }; let pan = 0, panV = 0, wind = 0, windV = 0, hot = -1, leanX = 0;
-  const PP = 1.18, bands = (k = 'earth') => { const [z, cx, cy] = ELEMENTS[k].zoom || [1, 0, 0]; return ELEMENTS[k].projects.map(p => { const f = (x, y) => onPlate((x - cx) / z + cx, (y - cy) / z + cy), [x0, y0] = f(p.box[0], p.box[1]), [x1, y1] = f(p.box[2], p.box[3]); return [x0, y0, x1, y1]; }); };
-  const toScreen = (x, y) => { const A = G.uA.value, a = .4618; return a > A ? [(x - .4) * a / A + .4, y] : [x, (y - .9) * A / a + .9]; };
 
-  // a point on a 9:16 picture that fills the screen, and how much it is enlarged across
-  const onPlate = (x, y) => { const A = G.uA.value, a = .5625; return a > A ? [(x - .5) * a / A + .5, y, a / A] : [x, y, Math.pow(a / A, .5)]; };
+  const PP = 1.18;
+  // how an element's picture sits on this screen: full width; on shorter screens its empty top and bottom are cropped first, then it is eased by a few percent at most
+  const look = k => { const e = ELEMENTS[k], r = e.asp / G.uA.value; if (r >= 1) return [(1 - 1 / r) / 2, 0, 1 / r, 1]; const h = Math.min(Math.max(r, 1 - e.free[0]), r * (r < .72 ? 1.25 : e.free[2] || 1.12)); return [0, (1 - h) * e.free[1], 1, h]; };
+  const seen = (k, x, y) => { const m = look(k); return [(x - m[0]) / m[2], (y - m[1]) / m[3]]; };
+  const bands = k => ELEMENTS[k].projects.map(p => [...seen(k, p.box[0], p.box[1]), ...seen(k, p.box[2], p.box[3])]);
+  const toScreen = (x, y) => { const A = G.uA.value, a = .4618; return a > A ? [(x - .4) * a / A + .4, y] : [x, (y - .5) * A / a + .5]; };
+
 
   // ---- words of the opening
   const UP = '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.500l7-7 7 7M5 19l7-7 7 7"/></svg></span>';
@@ -92,70 +80,51 @@
   function enterRoom() { view = 'room'; st = END; line.classList.add('off'); show('bars', false); show('up', false); labels('room'); }
 
   // ---- the ending: reached from the room at any time, and back again
-  // Aimée's card: its top edge rests above the footer; it rolls up over the room, following the finger, and the footer never moves
-  $('meet').innerHTML = `<span class="dn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500l8 7.500 8-7.500"/></svg></span>${UP.replace('class="chev"', 'class="w"><span class="chev"')}</span><span class="w">Meet Aimée</span>`; let roll01 = 0, travel = 1;
-  const lift = q => { roll01 = clamp(q); stage.style.setProperty('--q', roll01); };
-  const fit = () => { const f = $('foot').offsetHeight; travel = $('out').offsetHeight - f - 54; stage.style.setProperty('--ft', f + 'px'); stage.style.setProperty('--go', travel + 'px'); };
-  const sheet = on => { $('out').classList.toggle('hid', !on); $('foot').classList.toggle('hid', !on); };
-  const settle = up => { stage.classList.remove('drag'); void $('out').offsetWidth; lift(up ? 1 : 0); document.querySelector('#out .bd').inert = !up; $('meet').setAttribute('aria-label', up ? 'Back to the room' : 'Meet Aimée'); };
-  function outro() { if (busy || view !== 'room') return; view = 'out'; L.inert = true; settle(1); }
+  // Aimée's card: it rolls up over the room, following the finger, and brings the contacts with it
+  $('meet').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg>Meet Aimée'; let roll01 = 0;
+  const lift = q => { roll01 = clamp(q); stage.style.setProperty('--q', roll01); $('out').classList.toggle('up', roll01 > 0); };
+  const settle = up => { stage.classList.remove('drag'); void $('out').offsetWidth; lift(up ? 1 : 0); $('out').inert = !up; };
+  function outro() { if (busy || view !== 'room') return; view = 'out'; L.inert = true; settle(1); $('out').focus({ preventScroll: true }); }
   const closeOut = () => { view = 'room'; L.inert = false; settle(0); };
-  $('meet').onclick = e => { if (!e.detail) view === 'out' ? closeOut() : outro(); };
+  $('meet').onclick = e => { if (!e.detail) outro(); }; $('out').querySelector('.dn').onclick = e => { if (!e.detail) closeOut(); };
   // ---- labels that can be touched
   const L = $('labels'); let tags = [];
   function labels(kind) {
-    sheet(kind === 'room');
+    show('meet', kind === 'room');
     const old = [...L.children]; old.forEach(o => { o.classList.add('gone'); setTimeout(() => o.remove(), 500); }); tags = [];
-    const items = kind === 'room' ? Object.keys(ELEMENTS).map(k => ({ t: ELEMENTS[k].name, go: () => openEl(k) })) : kind ? ELEMENTS[kind].projects.map((p, i) => ({ t: kind === 'fire' ? p.n.replace(' ', '\n') : p.n, go: () => openProj(i) })) : [];
-    items.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nm gone' + (kind === 'room' ? ' big' : ' one'); b.textContent = it.t; b.act = it.go; b.onclick = e => { if (!e.detail) it.go(); }; L.append(b); tags.push(b); setTimeout(() => b.classList.remove('gone'), kind === 'room' ? 60 + i * 110 : 30); });
+    const items = kind === 'room' ? ROOM.map(([k]) => ({ t: ELEMENTS[k].name, go: () => openEl(k) })) : kind ? ELEMENTS[kind].projects.map((p, i) => ({ t: p.n, go: () => openProj(i) })) : [];
+    items.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nm gone' + (kind === 'room' ? ' big' : ' one'); b.textContent = it.t; b.act = it.go; b.onclick = e => { if (!e.detail) it.go(); }; L.append(b); tags.push(b); setTimeout(() => b.classList.remove('gone'), 30); });
     tags.kind = kind; place();
   }
-  function spots(kind) {
-    if (kind === 'room') return [[.38, .55], [.17, .80], [.49, .745], [.72, .44]].map(p => toScreen(...p));
-    if (kind === 'water') return U('water', 'uD').value.map(d => [clamp(d.x, .26, .74), d.y + d.z * G.uA.value * .84]);
-    if (kind === 'earth') return bands().map((b, i) => [b[0] + (b[2] - b[0]) * .53, b[1] + (b[3] - b[1]) * .80]);
-    if (kind === 'fire') return bands('fire').map(b => [(b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) * .86]);
-    if (kind === 'air') return bands('air').map(b => [(b[0] + b[2]) / 2 + wind * -.05, b[1] + (b[3] - b[1]) * .82]);
-    return kind ? ELEMENTS[kind].projects.map(p => p.at) : [];
-  }
-  fit(); document.fonts && document.fonts.ready.then(fit);
-  function place() { const p = spots(tags.kind); tags.forEach((b, i) => { b.style.transform = `translate(${clamp(p[i][0] * SW, b.offsetWidth / 2 + 2, SW - b.offsetWidth / 2 - 2)}px,${clamp(p[i][1] * SH, 70, SH - b.offsetHeight / 2 - (tags.kind === 'room' ? $('foot').offsetHeight + 62 : 6))}px) translate(-50%,-50%)`; }); }
+  // where each title is: [x, y] on the screen; titles start there, or are centred on it
+  function spots(kind) { return kind === 'room' ? ROOM.map(q => toScreen(.212, q[1])) : kind ? ELEMENTS[kind].projects.map(p => seen(kind, ...p.at)) : []; }
+  function place() { const p = spots(tags.kind), left = tags.kind === 'room' || tags.kind && ELEMENTS[tags.kind].left; tags.forEach((b, i) => { const w = b.offsetWidth, x = p[i][0] * SW - (left ? 12 : w / 2); b.style.transform = `translate(${clamp(x, 2, SW - w - 2)}px,${clamp(p[i][1] * SH, 30, SH - 24)}px) translateY(-50%)`; }); }
 
   // ---- moving between places
   const MODE = { water: 0, earth: 1, fire: 2, air: 3 };
-  async function run(o) {
-    // o.way names a filmed passage; if it has not arrived yet, or the phone will not play it, the drawn one is used
-    let w = null; if (o.way && !calm) { way(o.way); w = ways[o.way] && (ways[o.way].w || await Promise.race([ways[o.way], new Promise(r => setTimeout(r, 900, null))])); if (w) { try { w.v.currentTime = 0; await w.v.play(); } catch (e) { w = null; } } }
-    return new Promise(ok => { if (w) { M.pass.uniforms.uTr.value = w.t; pass = { ...o, mode: 8, g2: [o.rev ? 1 : 0, /^fire/.test(o.way) ? 1 : 0], rev: 0, d: w.v.duration, film: w.v, t: 0, ok }; } else pass = { ...o, t: 0, ok }; });
-  }
+  const run = o => new Promise(ok => { pass = { ...o, t: 0, ok }; });
   async function openEl(k) {
-    if (busy || view !== 'room') return; busy = true; labels(null); await loadEl(k); el = k; play(k); const sp = toScreen(...ELEMENTS[k].spot);
-    await run({ a: 'room', b: k, mode: MODE[k], g: [sp[0], sp[1] / G.uA.value, 0, 0], g2: [0, 0], d: k === 'air' ? 2.3 : 1.8, way: k, lab: k });
-    view = 'el'; busy = false; if (tags.kind !== k) labels(k); show('back', true); $('back').setAttribute('aria-label', 'Back to the room');
+    if (busy || view !== 'room') return; busy = true; labels(null); await loadEl(k); el = k;
+    await run({ a: 'room', b: k, mode: MODE[k], d: 1.25, lab: k }); view = 'el'; busy = false; if (tags.kind !== k) labels(k); show('back', true); $('back').setAttribute('aria-label', 'Back to the room');
   }
-  function origin(i) {
-    if (el === 'water') { const d = U('water', 'uD').value[i]; return [4, [d.x, d.y, d.z, 0], [0, 0]]; }
-    if (el === 'earth') { const b = bands()[i]; return [5, [b[1], b[3], i + 1, 0], [0, 0]]; }
-    if (el === 'fire') { const b = bands('fire')[i]; return [6, [(b[0] + b[2]) / 2, b[1], b[2] - b[0], b[3] - b[1]], [0, 0]]; }
-    const c = bands('air')[i]; return [7, [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2, (c[2] - c[0]) * .62, (c[3] - c[1]) * .62], [0, i]];
-  }
+  const origin = i => bands(el)[i];
   async function openProj(i) {
     if (busy || view !== 'el') return; busy = true; labels(null); show('back', false); proj = ELEMENTS[el].projects[i]; proj.i = i; Object.assign(reel, { s: 0, v: 0, hold: 0, holding: false });
     reel.max = (proj.shots.length - 1) * PP; reel.page = 0; proj.shots.forEach(s => { s.fx = .5; s.fv = 0; s.used = 0; }); U('reel', 'uBg').value.set(...ELEMENTS[el].tint); await need(0); need(1);
-    const [mode, g, g2] = origin(i); proj.o = { mode, g, g2 }; await run({ a: el, b: 'reel', mode, g, g2, d: 1.35 });
+    proj.o = { mode: 4, g: origin(i) }; await run({ a: el, b: 'reel', ...proj.o, d: .9 });
     view = 'reel'; busy = false; texts(); show('back', true); $('back').setAttribute('aria-label', ELEMENTS[el].back);
   }
   function leave() { const keep = new Set(Object.values(ELEMENTS).flatMap(e => e.projects.map(p => `i/${p.shots[0].id}.jpg`))); for (const s of proj.shots) { [`i/${s.id}.jpg`, `d/${s.id}.jpg`, s.b && `i/${s.b}.jpg`].forEach(f => f && !keep.has(f) && drop(f)); s.t = s.z = s.bt = null; s.p = null; } proj = null; }
   // from the end of a reel straight home: the element drains away and the room is there again
   async function home2() {
-    if (busy || view !== 'reel') return; busy = true; clearTexts(); reel.hold = 0; reel.holding = false; show('back', false); const sp = toScreen(...ELEMENTS[el].spot);
-    await run({ a: 'room', b: 'reel', mode: MODE[el], g: [sp[0], sp[1] / G.uA.value, 0, 0], g2: [0, 0], d: 1.7, rev: 1, way: el + 'r' }); leave(); view = 'room'; el = null; play(null); busy = false; labels('room');
+    if (busy || view !== 'reel') return; busy = true; clearTexts(); reel.hold = 0; reel.holding = false; show('back', false);
+    await run({ a: 'room', b: 'reel', mode: MODE[el], d: 1.1, rev: 1 }); leave(); view = 'room'; el = null; busy = false; labels('room');
   }
   async function back() {
     if (busy) return;
     if (view === 'out') return closeOut();
-    if (view === 'reel') { busy = true; clearTexts(); reel.hold = 0; reel.holding = false; show('back', false); await run({ a: el, b: 'reel', ...proj.o, d: 1.05, rev: 1 }); leave(); view = 'el'; busy = false; labels(el); show('back', true); $('back').setAttribute('aria-label', 'Back to the room'); }
-    else if (view === 'el') { busy = true; labels(null); show('back', false); const sp = toScreen(...ELEMENTS[el].spot); await run({ a: 'room', b: el, mode: MODE[el], g: [sp[0], sp[1] / G.uA.value, 0, 0], g2: [0, 0], d: 1.3, rev: 1, way: el + 'r' }); view = 'room'; el = null; play(null); busy = false; labels('room'); }
+    if (view === 'reel') { busy = true; clearTexts(); reel.hold = 0; reel.holding = false; show('back', false); await run({ a: el, b: 'reel', ...proj.o, d: .8, rev: 1 }); leave(); view = 'el'; busy = false; labels(el); show('back', true); $('back').setAttribute('aria-label', 'Back to the room'); }
+    else if (view === 'el') { busy = true; labels(null); show('back', false); await run({ a: 'room', b: el, mode: MODE[el], d: 1.1, rev: 1 }); view = 'room'; el = null; busy = false; labels('room'); }
   }
   $('back').onclick = back;
 
@@ -178,39 +147,32 @@
   // ---- fingers
   let P = null, holdT = 0;
   const loc = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-  const ring = (x, y) => { const r = U('water', 'uR').value[water.ring++ % 6]; r.set(x, y / G.uA.value, 0); };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('#back,#up,#foot a')) return; const [x, y] = loc(e); P = { x, y, x0: x, y0: y, t: performance.now(), lt: performance.now(), v: 0, vx: 0, far: 0, id: e.pointerId, tag: e.target.closest('.nm'), end: e.target.closest('#again'), meet: e.target.closest('#meet') }; try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    if (e.target.closest('#back,#up,#foot a')) return; const [x, y] = loc(e); P = { x, y, x0: x, y0: y, t: performance.now(), lt: performance.now(), v: 0, vx: 0, far: 0, id: e.pointerId, tag: e.target.closest('.nm'), end: e.target.closest('#again'), meet: e.target.closest('#meet'), dn: e.target.closest('.dn') }; try { stage.setPointerCapture(e.pointerId); } catch (_) {}
     if (view === 'reel') { reel.drag = true; reel.v = 0; P.shot = under(); P.s0 = reel.s; P.shot.fv = 0; clearTimeout(holdT); holdT = setTimeout(() => { if (P && P.far < .02) holdAt(P.x, P.y); }, 260); }
-    if (view === 'el') { if (el === 'water') ring(x, y); hot = hit(x, y); }
   });
   stage.addEventListener('pointermove', e => {
-    const [x, y] = loc(e); if (view === 'el' && el === 'fire') leanX = x; if (!P || P.id !== e.pointerId) return; const n = performance.now(), dt = Math.max(1, n - P.lt) / 1000, dx = x - P.x, dy = y - P.y; P.far = Math.max(P.far, Math.hypot((x - P.x0) * G.uA.value, y - P.y0)); P.v = P.v * .6 + dy / dt * .4; P.vx = P.vx * .6 + dx / dt * .4;
+    const [x, y] = loc(e); if (!P || P.id !== e.pointerId) return; const n = performance.now(), dt = Math.max(1, n - P.lt) / 1000, dx = x - P.x, dy = y - P.y; P.far = Math.max(P.far, Math.hypot((x - P.x0) * G.uA.value, y - P.y0)); P.v = P.v * .6 + dy / dt * .4; P.vx = P.vx * .6 + dx / dt * .4;
     if (P.far > .012 && !P.axis) P.axis = Math.abs(x - P.x0) * G.uA.value > Math.abs(y - P.y0) ? 'x' : 'y';
-    if ((view === 'room' || view === 'out') && P.axis === 'y' && !busy) { stage.classList.add('drag'); P.drag = 1; lift((view === 'out' ? 1 : 0) + (P.y0 - y) * SH / travel); }
+    if ((view === 'room' || view === 'out') && P.axis === 'y' && !busy) { stage.classList.add('drag'); P.drag = 1; lift((view === 'out' ? 1 : 0) + P.y0 - y); }
     if (view === 'reel' && !reel.holding && P.axis === 'x' && P.shot) { const s = P.shot, ba = G.uA.value * .95, r = s.t ? ba / s.t.asp : .5, g = r / Math.max(.12, 1 - r); s.fx = clamp(s.fx - dx * g, .03, .97); s.fv = -P.vx * g; const h = looks[proj.shots.indexOf(s)]; if (h) h.classList.add('used'); s.used = 1; }
     if (view === 'reel' && !reel.holding && P.axis === 'y') { const d = clamp(P.y0 - y, -1, 1) * PP, ns = P.s0 + d; reel.s = ns < 0 ? ns * .35 : ns > reel.max ? reel.max + (ns - reel.max) * .35 : ns; }
-    if (view === 'el') { if (el === 'water') { if (n - water.last > 90) { ring(x, y); water.last = n; } U('water', 'uD').value.forEach((d, i) => { const q = Math.hypot(d.x - x, (d.y - y) / G.uA.value); if (q < .34) { water.off[i].vx += dx * 5 * (1 - q / .34); water.off[i].vy += dy * 5 * (1 - q / .34); } }); } if (el === 'earth') panV += dx * 3.4; if (el === 'air') windV += dx * 9; }
     P.x = x; P.y = y; P.lt = n;
   });
   const up = e => {
-    if (!P || P.id !== e.pointerId) return; const p = P, dt = performance.now() - p.t, dy = p.y - p.y0; P = null; clearTimeout(holdT); hot = -1; const wasHold = reel.holding; reel.holding = false; reel.drag = false; if (e.type === 'pointercancel') { if (p.drag) settle(view === 'out'); return; }
+    if (!P || P.id !== e.pointerId) return; const p = P, dt = performance.now() - p.t, dy = p.y - p.y0; P = null; clearTimeout(holdT); const wasHold = reel.holding; reel.holding = false; reel.drag = false; if (e.type === 'pointercancel') { if (p.drag) settle(view === 'out'); return; }
     const tap = p.far < .018 && dt < 450;
     if (view === 'invite') { if (dy < -.04 || tap) begin(); }
     else if (view === 'story') { if (dy < -.05 || tap && p.y > .8) next(); }
-    else if (view === 'out') { if (p.drag) dy > .09 || p.v > .5 && dy > .02 ? closeOut() : settle(1); else if (tap && (p.meet || p.y * SH < $('out').offsetTop)) closeOut(); }
+    else if (view === 'out') { if (p.drag) dy > .09 || p.v > .5 && dy > .02 ? closeOut() : settle(1); else if (tap && p.dn) closeOut(); }
     else if (view === 'room') { if (p.drag) dy < -.09 || p.v < -.5 && dy < -.02 ? outro() : settle(0); else if (tap && p.meet) outro(); else if (tap || p.tag && p.far < .04) { const i = p.tag ? tags.indexOf(p.tag) : near('room', p.x, p.y, .2); if (tags[i]) tags[i].act(); } }
     else if (view === 'el') { if (p.far < .025) { const i = p.tag ? tags.indexOf(p.tag) : hit(p.x, p.y); if (tags[i]) tags[i].act(); } else if (dy > .16 && p.v > 1.1) back(); }
     else if (view === 'reel' && !wasHold) { if (p.axis === 'x') return; if (p.shot) p.shot.fv = 0; if (tap && p.end) return home2(); if (p.axis === 'y') { if (dy < -.09 || dy < -.02 && p.v < -.45) turn(1); else if (dy > .09 || dy > .02 && p.v > .45) turn(-1); } }
   };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('contextmenu', e => e.preventDefault());
+  stage.addEventListener('dragstart', e => e.preventDefault());
   const near = (k, x, y, m) => { let b = -1, d = m; spots(k).forEach((s, i) => { const q = Math.hypot(s[0] - x, (s[1] - y) / G.uA.value); if (q < d) { d = q; b = i; } }); return b; };
-  function hit(x, y) {
-    if (el === 'earth') return bands().findIndex(b => y > b[1] - .03 && y < b[3] + .05);
-    if (el === 'water') return U('water', 'uD').value.findIndex(d => Math.hypot(d.x - x, (d.y - y) / G.uA.value) < d.z * 1.05);
-    if (el === 'air') return bands('air').findIndex(b => x > b[0] && x < b[2] && y > b[1] && y < b[3] + .04);
-    return bands('fire').findIndex(b => x > b[0] - .05 && x < b[2] + .05 && y > b[1] - .02 && y < b[3] + .06);
-  }
+  const hit = (x, y) => { const i = near(el, x, y, .1); return i >= 0 ? i : bands(el).findIndex(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]); };
   let wheelT = 0;
   stage.addEventListener('wheel', e => { e.preventDefault(); const n = performance.now(); if (view === 'reel') { const s = under(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { s.fx = clamp(s.fx + e.deltaX / SW * .7, .03, .97); return; } if (Math.abs(e.deltaY) > 12 && n - wheelT > 620) { wheelT = n; turn(e.deltaY > 0 ? 1 : -1); } } else if (view === 'invite' && e.deltaY > 8) { wheelT = n; begin(); } else if (view === 'story' && e.deltaY > 8 && n - wheelT > 700) { wheelT = n; next(); } else if (view === 'room' && e.deltaY > 12 && n - wheelT > 900) { wheelT = n; outro(); } else if (view === 'out' && e.deltaY < -12 && n - wheelT > 900) { wheelT = n; back(); } }, { passive: false });
   addEventListener('keydown', e => { if (e.key === 'Escape') back(); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const d = e.key === 'ArrowDown' ? 1 : -1; if (view === 'reel') { e.preventDefault(); turn(d); } else if (view === 'invite') begin(); else if (view === 'story') next(); else if (view === 'room' && d > 0) outro(); else if (view === 'out' && d < 0) back(); } });
@@ -219,15 +181,10 @@
   const paint = (m, target) => { quad.material = M[m]; R.setRenderTarget(target || null); R.render(scene, cam); };
   function step(dt) {
     G.uT.value = now * (calm ? .3 : 1);
-    if (view === 'story') story(dt); menu += ((view === 'room' || pass && pass.a === 'room' ? 1 : 0) - menu) * (1 - Math.exp(-dt * 2.4));
-    if (view === 'story' || drawn !== st) trace(); U('room', 'uMenu').value = view === 'story' || view === 'invite' ? 0 : menu;
-    if (pass && pass.lab && pass.t / pass.d > .74) { labels(pass.lab); pass.lab = 0; }
-    U('water', 'uR').value.forEach(r => { r.z += dt; });
-    if (el === 'water') ELEMENTS.water.projects.forEach((p, i) => { const o = water.off[i], d = U('water', 'uD').value[i]; o.vx += (-o.x * 5 - o.vx * 2.2) * dt; o.vy += (-o.y * 5 - o.vy * 2.2) * dt; o.x = clamp(o.x + o.vx * dt, -.16, .16); o.y = clamp(o.y + o.vy * dt, -.09, .09); const [cx, cy, cs] = onPlate(p.at[0], p.at[1]); d.set(cx, cy, p.at[2] * cs * (1 + .012 * Math.sin(now * .9 + i))); });
-    if (el === 'earth') { panV += (-pan * 3 - panV * 2.6) * dt; pan = clamp(pan + panV * dt, -.45, .45); U('earth', 'uPan').value.x = pan; const w = U('earth', 'uW').value; w.forEach((g, i) => { w[i] = g + ((hot === i ? 1 : 0) - g) * (1 - Math.exp(-dt * 7)); }); }
-    if (el === 'fire') { const w = U('fire', 'uW').value, u = U('fire', 'uLean'); u.value += ((leanX ? leanX - .5 : 0) + Math.sin(now * .3) * .15 - u.value) * (1 - Math.exp(-dt * 3)); [0, 1, 2, 3].forEach(i => { w[i] += ((hot === i ? 1 : 0) - w[i]) * (1 - Math.exp(-dt * 7)); }); }
-    windV += (-wind * 9 - windV * 1.5) * dt; wind = clamp(wind + windV * dt, -.7, .7); U('air', 'uWd').value = wind;
-    if (el === 'air') { const w = U('air', 'uW').value; w.forEach((g, i) => { w[i] = g + ((hot === i ? 1 : 0) - g) * (1 - Math.exp(-dt * 7)); }); }
+    if (view === 'story') story(dt);
+    if (view === 'story' || drawn !== st) trace();
+    if (pass && pass.lab && pass.t / pass.d > .62) { labels(pass.lab); pass.lab = 0; }
+    if (el) U(el, 'uMap').value.set(...look(el));
     if (proj) {
       if (!reel.drag && view === 'reel') { const f = reel.page * PP - reel.s; reel.v += (f * 170 - reel.v * 26) * Math.min(dt, .03); reel.s += reel.v * Math.min(dt, .03); if (Math.abs(f) < .0006 && Math.abs(reel.v) < .01) { reel.s = reel.page * PP; reel.v = 0; } }
       if (view === 'reel') bars.forEach((b, i) => b.style.setProperty('--p', clamp(reel.s / PP - i + 1)));
@@ -239,16 +196,16 @@
     place();
   }
   function draw() {
-    if (pass) { paint(pass.a, rtA); paint(pass.b, rtB); const t = clamp(pass.t / pass.d), e = pass.film ? t : t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, u = M.pass.uniforms; u.a.value = rtA.texture; u.b.value = rtB.texture; u.k.value = pass.rev ? 1 - e : e; u.uMode.value = pass.mode; u.uG.value.set(...pass.g); u.uG2.value.set(...pass.g2); paint('pass'); }
+    if (pass) { paint(pass.a, rtA); paint(pass.b, rtB); const t = clamp(pass.t / pass.d), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2, u = M.pass.uniforms; u.a.value = rtA.texture; u.b.value = rtB.texture; u.k.value = pass.rev ? 1 - e : e; u.uMode.value = pass.mode; if (pass.g) u.uG.value.set(...pass.g); paint('pass'); }
     else paint(view === 'invite' || view === 'story' || view === 'room' || view === 'out' ? 'room' : view === 'el' ? el : 'reel');
   }
   let was = 0, slow = 0, cnt = 0, ready = false;
-  function advance(dt) { now += dt; step(dt); if (pass) { if (pass.film) { pass.age = (pass.age || 0) + dt; pass.t = pass.film.ended || pass.age > pass.d + 1.5 ? pass.d : Math.min(pass.film.currentTime, pass.d - .001); } else pass.t += dt; if (pass.t >= pass.d) { const q = pass; draw(); pass = null; q.ok(); return; } } draw(); }
+  function advance(dt) { now += dt; step(dt); if (pass) { pass.t += dt; if (pass.t >= pass.d) { const q = pass; draw(); pass = null; q.ok(); return; } } draw(); }
   const tick = t => {
     requestAnimationFrame(tick); const raw = (t - was) / 1000; was = t; if (!ready || document.hidden || window.HALT) return; advance(Math.min(.05, raw));
     if (raw < .3) { slow = slow * .95 + raw * .05; if (++cnt > 90 && slow > .030 && ratio > .8) { ratio = Math.max(.8, ratio * .78); cnt = 0; size(); draw(); } }
   };
-  FIRST.then(() => { ready = true; (async () => { for (const k in ELEMENTS) await loadEl(k); for (const k in ELEMENTS) await way(k); for (const k in ELEMENTS) { await film(k); await way(k + 'r'); } })(); });
+  FIRST.then(() => { ready = true; (async () => { for (const [k] of ROOM) await loadEl(k); })(); });
   requestAnimationFrame(t => { was = t; tick(t); });
   addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && view === 'reel') under(.5).fv = d * 1.4; });
   window.APP = { advance, get proj() { return proj; }, openEl, openProj, back, get view() { return view; }, get reel() { return reel; }, begin, set st(v) { st = v; const i = STORY.findIndex(q => v < q[1]); at0 = i < 0 ? STORY.length - 1 : i; }, get st() { return st; }, holdAt };
